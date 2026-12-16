@@ -81,3 +81,20 @@ export function clientRowFromForm(f, userId) {
     category: String(f.category || 'Autre').trim() || 'Autre', website: normalizeWebsite(f.website),
   };
 }
+
+// Ajout depuis le registre officiel (recherche par SIRET, sans fiche Google) :
+// les coordonnées officielles sont conservées dans `details`, avec le SIRET et le SIREN.
+export function clientRowFromSirene(b, userId) {
+  const category = String(b.category || 'Autre').trim() || 'Autre';
+  return {
+    user_id: userId, name: String(b.name || '').trim(), city: String(b.city || '').trim(),
+    category, website: null, phone: null,
+    details: {
+      place_id: null, address: b.address || '', category, primaryType: '', phone: null,
+      rating: null, reviews: 0, status: b.closed ? 'CLOSED_PERMANENTLY' : '', hours: null,
+      website: null, editorialSummary: '', photoCount: null, domainCreated: null,
+      siret: b.siret || '', siren: b.siren || '',
+      source: 'Registre officiel (SIRET)', fetchedAt: new Date().toISOString(),
+    },
+  };
+}

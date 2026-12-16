@@ -5,7 +5,7 @@ import { escHtml, safeHttpUrl } from '../../core/utils.js';
 import { nearbyOpportunity } from '../../api/places-model.js';
 import { CATEGORIES, filterLabels, findDuplicate } from '../../data/places-search.js';
 
-const TABS = [['nl', 'Recherche'], ['nearby', 'Autour de moi'], ['manual', 'Ajout manuel']];
+const TABS = [['nl', 'Recherche'], ['nearby', 'Autour de moi'], ['siret', 'Par SIRET'], ['manual', 'Ajout manuel']];
 const EXAMPLES = ['Restaurants à Narbonne sans site web', 'Plombiers dans l’Aude avec au moins 20 avis', 'Coiffeurs près de Carcassonne mal notés'];
 
 function tabsHtml(tab) {
@@ -103,7 +103,47 @@ function nearbyOut(s, clients) {
   return notes([], extra) + `<p class="ds-row__meta" aria-live="polite">${n.rows.length} commerce${n.rows.length > 1 ? 's' : ''} ${where}, classés par opportunité (points publics à vérifier)</p>` + resultsList(n.rows, 'nearby', clients, s.adding);
 }
 
-// ---------- onglet 3 : ajout manuel ----------
+// ---------- onglet 3 : recherche par SIRET ----------
+function siretForm(s) {
+  return `<form class="ds-card ds-psearch" id="psSiretForm" novalidate>
+    <label class="ds-field"><span class="ds-field__label">Numéro SIRET (14 chiffres) ou SIREN (9 chiffres)</span>
+      <input class="ds-input" name="siret" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Ex. 509 853 396 00034" value="${escHtml(s.siret.q)}" data-ps-siretq></label>
+    <p class="ds-note">Le registre officiel de l’État donne le nom et l’adresse exacts de l’entreprise, même quand sa fiche Google est absente ou incomplète.</p>
+    <div class="ds-d-actions">${btn({ label: s.siret.status === 'loading' ? 'Recherche…' : 'Rechercher', variant: 'primary', type: 'submit', attrs: s.siret.status === 'loading' ? 'disabled' : '' })}</div>
+  </form>`;
+}
+
+function siretBusinessCard(b, clients, adding) {
+  const dup = findDuplicate(clients, { name: b.name, city: b.city });
+  const meta = [b.activity || b.category, b.address].filter(Boolean).join(' · ');
+  const action = dup
+    ? `<span class="ds-place__dup">${badge('Déjà dans votre portefeuille', 'good')}</span>${btn({ label: 'Voir la fiche', attrs: `data-open-client="${escHtml(dup.client.id)}"` })}`
+    : btn({ label: adding ? 'Ajout…' : 'Ajouter au portefeuille', variant: 'primary', attrs: `data-ps-add-siret${adding ? ' disabled' : ''}` });
+  return `<article class="ds-card ds-place">
+    <div class="ds-place__head">${avatar(b.name)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(b.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
+    <div class="ds-place__badges">${badge('Registre officiel')}${badge('SIRET ' + b.siret)}${b.closed ? badge('Fermé', 'danger') : ''}${badge('Aucune fiche Google trouvée', 'warn')}</div>
+    <p class="ds-note">Entreprise trouvée au registre officiel, mais Google ne remonte pas sa fiche : l’audit Google complet n’est pas possible pour le moment. Vous pouvez quand même l’ajouter à votre portefeuille avec ses coordonnées officielles.</p>
+    <div class="ds-place__actions">${action}</div>
+  </article>`;
+}
+
+function siretOut(s, clients) {
+  const n = s.siret;
+  if (n.status === 'loading') return spinnerCard('Recherche dans le registre officiel…');
+  if (n.status === 'error') return errorCard({ title: 'Recherche impossible', text: n.error, attrs: 'data-ps-retry="siret"' });
+  if (n.status !== 'done') return emptyState({ title: 'Retrouver une entreprise par son numéro', text: 'SIRET ou SIREN : utile quand la recherche par nom ne trouve rien sur Google.' });
+  if (!n.business) return emptyState({ title: 'Aucun résultat', text: 'Le registre officiel ne connaît pas ce numéro. Vérifiez les chiffres, puis réessayez.' });
+  const parts = [];
+  if (n.googleRows && n.googleRows.length) {
+    parts.push(`<p class="ds-row__meta" aria-live="polite">Entreprise retrouvée au registre officiel, fiche Google correspondante ci-dessous</p>`);
+    parts.push(resultsList(n.googleRows, 'siret', clients, s.adding));
+  } else {
+    parts.push(siretBusinessCard(n.business, clients, s.adding));
+  }
+  return parts.join('');
+}
+
+// ---------- onglet 4 : ajout manuel ----------
 function addForm(s, clients) {
   const p = s.manual.picked;
   const dup = p.placeId || p.name ? findDuplicate(clients, p) : null;
@@ -161,6 +201,7 @@ export function noticeHtml(n) {
 export function outHtml(s, clients) {
   if (s.tab === 'nl') return s.key.status === 'missing' ? configCard('') : nlOut(s, clients);
   if (s.tab === 'nearby') return s.key.status === 'missing' ? configCard('') : nearbyOut(s, clients);
+  if (s.tab === 'siret') return siretOut(s, clients);
   return manualOut(s, clients);
 }
 
@@ -169,8 +210,9 @@ export function prospectsView(s, clients) {
   if (s.key.status === 'error') return errorCard({ title: 'Clé Google Places illisible', text: s.key.error, attrs: 'data-ps-keyretry' });
   const head = s.tab === 'nl' ? nlForm(s)
     : s.tab === 'nearby' ? `<div class="ds-card ds-psearch"><p class="ds-empty__text">Les commerces autour de vous, classés par score d’opportunité.</p><div class="ds-d-actions">${btn({ label: s.nearby.status === 'loading' ? 'Recherche…' : 'Chercher autour de moi', variant: 'primary', attrs: 'data-ps-nearby' + (s.nearby.status === 'loading' ? ' disabled' : '') })}</div></div>`
-      : manualHead(s);
-  const body = keyBusy && s.tab !== 'manual' ? spinnerCard('Préparation de la recherche…') : outHtml(s, clients);
+      : s.tab === 'siret' ? siretForm(s)
+        : manualHead(s);
+  const body = keyBusy && s.tab !== 'manual' && s.tab !== 'siret' ? spinnerCard('Préparation de la recherche…') : outHtml(s, clients);
   return `<div class="ds-d-stack">${tabsHtml(s.tab)}<div id="psNotice">${noticeHtml(s.notice)}</div>
-    <div class="ds-psplit"><div class="ds-psplit__form">${s.key.status === 'missing' && s.tab !== 'manual' ? '' : head}</div><div class="ds-psplit__out ds-d-stack" id="psOut">${body}</div></div></div>`;
+    <div class="ds-psplit"><div class="ds-psplit__form">${s.key.status === 'missing' && s.tab !== 'manual' && s.tab !== 'siret' ? '' : head}</div><div class="ds-psplit__out ds-d-stack" id="psOut">${body}</div></div></div>`;
 }

@@ -3,7 +3,9 @@
 // Migration LOT 8 : les appels Google passent par le proxy serveur (secure-api). Le navigateur ne lit plus aucune clé.
 // Si la clé n'est pas configurée côté serveur, le proxy répond 424 : l'erreur est affichée avec errKind 'config'.
 import { PlacesError, searchText, searchNearby, autocomplete, placeDetails, getBrowserPosition } from '../api/places.js';
-import { parseTarget, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm } from '../data/places-search.js';
+import { parseTarget, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene } from '../data/places-search.js';
+import { cleanSiret, isValidSiret, searchSirene } from '../api/sirene.js';
+import { norm } from '../core/utils.js';
 import { insertClient, dataErrorMessage } from '../data/queries.js';
 import { prospectsView, outHtml, noticeHtml } from './views/prospects.js';
 
@@ -11,6 +13,7 @@ const fresh = () => ({
   tab: 'nl', key: { status: 'idle', error: '' }, notice: null, adding: false, last: null,
   nl: { q: '', status: 'idle', rows: [], parsed: null, raw: 0, removed: 0, error: '', errKind: '' },
   nearby: { status: 'idle', rows: [], raw: 0, error: '', errKind: '', city: '', mode: 'gps', msg: '' },
+  siret: { q: '', status: 'idle', business: null, googleRows: [], error: '' },
   manual: { q: '', status: 'idle', suggestions: [], error: '', picked: null, pickStatus: 'idle', pickError: '' },
 });
 
@@ -109,6 +112,44 @@ export function createSearchController(ctx) {
     ctx.rerender();
   }
 
+  // ----- recherche par SIRET : registre officiel, puis fiche Google correspondante -----
+  async function runSiret(q) {
+    const num = cleanSiret(q);
+    if (!num) return;
+    s.siret.q = String(q || '');
+    if (!isValidSiret(num)) {
+      s.siret = { ...s.siret, status: 'error', business: null, googleRows: [], error: 'Numéro invalide : un SIRET compte 14 chiffres, un SIREN 9 chiffres. Vérifiez la saisie.' };
+      ctx.rerender(); return;
+    }
+    s.last = { type: 'siret', arg: num }; s.notice = null;
+    const g = gen;
+    s.siret = { ...s.siret, status: 'loading', business: null, googleRows: [], error: '' };
+    ctx.rerender();
+    try {
+      const business = await searchSirene(num);
+      if (!live(g)) return;
+      if (!business) { s.siret = { ...s.siret, status: 'done', business: null, googleRows: [] }; ctx.rerender(); return; }
+      // Enchaînement Google : on cherche la fiche avec le nom commercial et la ville officiels.
+      let googleRows = [];
+      try {
+        const found = await searchText(getClient, { query: business.name + ' ' + business.city, type: '' });
+        if (!live(g)) return;
+        const bn = norm(business.name), ln = norm(business.legalName), bc = norm(business.city);
+        googleRows = found.filter(p => {
+          const pn = norm(p.name);
+          const nameOk = pn && (pn === bn || pn === ln || bn.includes(pn) || pn.includes(bn));
+          const cityOk = !bc || !p.city || norm(p.city) === bc;
+          return nameOk && cityOk;
+        });
+      } catch (e) { googleRows = []; }
+      s.siret = { ...s.siret, status: 'done', business, googleRows };
+    } catch (e) {
+      if (!live(g)) return;
+      s.siret = { ...s.siret, status: 'error', error: e.message || 'Une erreur est survenue. Réessayez.' };
+    }
+    ctx.rerender();
+  }
+
   // ----- ajout manuel : auto-complétion et fiche -----
   function onAcInput(value) {
     s.manual.q = value;
@@ -179,7 +220,7 @@ export function createSearchController(ctx) {
     if (n && s.notice) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
-  function rowsFor(src) { return src === 'nearby' ? s.nearby.rows : s.nl.rows; }
+  function rowsFor(src) { return src === 'nearby' ? s.nearby.rows : src === 'siret' ? s.siret.googleRows : s.nl.rows; }
 
   return {
     reset() { gen++; acSeq++; clearTimeout(acTimer); s = fresh(); },
@@ -195,7 +236,11 @@ export function createSearchController(ctx) {
       if (t.closest('[data-ps-keyretry]')) { s.key = { status: 'idle', error: '' }; ensureKey(); ctx.rerender(); return true; }
       if (t.closest('[data-ps-retry]')) {
         const l = s.last || { type: s.tab };
-        if (l.type === 'city') runCity(l.arg); else if (l.type === 'nearby') runNearby(); else runNl(l.arg || s.nl.q);
+        if (l.type === 'city') runCity(l.arg); else if (l.type === 'nearby') runNearby(); else if (l.type === 'siret') runSiret(l.arg); else runNl(l.arg || s.nl.q);
+        return true;
+      }
+      if (t.closest('[data-ps-add-siret]')) {
+        if (s.siret.business) add(clientRowFromSirene(s.siret.business, ctx.getUser().id), 'siret:' + (s.siret.business.siret || s.siret.business.name));
         return true;
       }
       const pk = t.closest('[data-ps-pick]');
@@ -212,6 +257,7 @@ export function createSearchController(ctx) {
     },
     onSubmit(form) {
       if (form.id === 'psNlForm') { runNl(form.elements.query.value); return true; }
+      if (form.id === 'psSiretForm') { runSiret(form.elements.siret.value); return true; }
       if (form.id === 'psCityForm') { runCity(form.elements.city.value); return true; }
       if (form.id === 'psAddForm') {
         const f = form.elements, p = s.manual.picked || {};
@@ -223,6 +269,7 @@ export function createSearchController(ctx) {
     },
     onInput(el) {
       if (el.matches('[data-ps-nlq]')) { s.nl.q = el.value; return true; }
+      if (el.matches('[data-ps-siretq]')) { s.siret.q = el.value; return true; }
       if (el.matches('[data-ps-ac]')) { onAcInput(el.value); return true; }
       return false;
     },
