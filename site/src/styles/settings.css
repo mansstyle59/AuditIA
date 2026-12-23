@@ -98,15 +98,6 @@
 /* Onglet Marque : aperçu vivant + sections repliables */
 .ds-brandtab, .ds-setform { display: grid; gap: var(--ds-s-4); min-width: 0; }
 .ds-brandtab > * { min-width: 0; }
-.ds-cover { position: relative; display: grid; gap: var(--ds-s-5); padding: var(--ds-s-5); border-radius: var(--ds-r-lg); overflow: hidden; color: #FFFFFF; background: linear-gradient(180deg, var(--d) 0 72%, #FFFFFF 72%); box-shadow: 0 0 0 1px var(--ds-line), var(--ds-shadow-pop); }
-.ds-cover small { display: block; font-size: var(--ds-fs-xs); opacity: .85; overflow-wrap: anywhere; }
-.ds-cover__top { display: flex; align-items: center; gap: var(--ds-s-3); } .ds-cover__top b { display: block; line-height: 1.2; }
-.ds-cover__top img { width: auto; max-width: 112px; height: 40px; object-fit: contain; padding: 3px; border-radius: 8px; background: #FFFFFF; } .ds-cover__top .ds-cover__mark { padding: 0; background: none; }
-.ds-cover__mid i { display: block; width: 44px; height: 4px; margin-bottom: var(--ds-s-2); border-radius: 2px; background: var(--a); }
-.ds-cover__mid strong { font-family: var(--ds-font-title); font-size: 1.75rem; line-height: 1.15; }
-.ds-cover__card { display: flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-4); border-radius: var(--ds-r-md); background: #FFFFFF; color: #17124A; border: 1px solid #E4E6F3; }
-.ds-cover__card > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.ds-cover__ring { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 6px solid var(--p); font-family: var(--ds-font-title); font-weight: 750; font-size: 1.125rem; }
 .ds-complete { display: grid; gap: var(--ds-s-3); margin-top: var(--ds-s-4); }
 .ds-setsec { border: 1px solid var(--ds-line-soft); border-radius: var(--ds-r-md); background: var(--ds-surface); box-shadow: var(--ds-shadow-card); }
 .ds-setsec > summary { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--ds-s-3); align-items: center; padding: var(--ds-s-3) var(--ds-s-4); cursor: pointer; list-style: none; border-radius: inherit; }

@@ -61,6 +61,7 @@ export function btn({ label, variant = 'default', block = false, type = 'button'
 // Une même rubrique porte la même icône et la même couleur sur toutes les pages.
 const TOPICS = {
   'Ce que voit un client': ['user', 'violet'], 'À faire en premier': ['bolt', 'yellow'], 'Vous et vos voisins': ['shop', 'pink'], 'Message prêt à envoyer': ['chat', 'blue'], 'S’il vous demande…': ['chat', 'green'],
+  'Vos notes sur 100': ['gauge', 'violet'], 'Votre rue': ['gauge', 'violet'], 'Ils progressent': ['chart', 'green'], 'Ce qui fait un bon prospect': ['star', 'yellow'],
   'Derniers audits': ['file', 'blue'], 'Audits de ce client': ['file', 'blue'], 'Historique des audits': ['clock', 'blue'],
   'À améliorer en priorité': ['bolt', 'yellow'], 'Plan d’action': ['bolt', 'yellow'], 'Recommandations': ['star', 'yellow'],
   'Niveau des commerces': ['gauge', 'violet'], 'Score de visibilité': ['gauge', 'violet'], 'Performance du site (mobile)': ['gauge', 'pink'],

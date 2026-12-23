@@ -326,11 +326,13 @@ export function auditActions(a,c,diag){
       const d=(c&&c.details)||{}, site=String((c&&c.website)||d.website||'').trim();
       const weights={seo:0,geo:0};
       (diag.items||[]).filter(x=>x.measured).forEach(x=>{weights[x.pillar]=(weights[x.pillar]||0)+x.weight;});
+      // La note est la moyenne des volets mesurés : un point gagné dans un volet compte pour moitié quand les deux le sont.
+      const pillars=Math.max(1,['seo','geo'].filter(k=>weights[k]>0).length);
       const effort=l=>/Note Google|Volume d’avis|Avis publics/.test(l)?'Continu':/^Site web$|Performance mobile|Classement|Contenu lisible|Référencement technique/.test(l)?'Projet':/Données structurées|annuaires|multi-réseaux|Prise de contact|Infos clés|Balises/.test(l)?'1 h':'15 min';
       const where=l=>/Fiche Google|Note Google|avis|Horaires|Téléphone|Photos|Présence reconnue/i.test(l)?{href:'https://business.google.com/',t:'Ouvrir Google Business'}:(site&&!/^Site web$/.test(l)&&/Site|Balises|Compatible|Réseaux sociaux|Données structurées|Contenu|Infos clés|Cohérence|Description|Performance|Référencement|Prise de contact|HTTPS|Fichier llms|robots/i.test(l))?{href:site,t:'Ouvrir le site'}:null;
       const fromDiagnostic=(diag.items||[]).filter(x=>x.measured&&x.ok===false&&x.gap).map(x=>{
         const denominator=Math.max(1,weights[x.pillar]||0);
-        const gain=Math.round(x.weight*(1-(x.val==null?0:x.val))/denominator*500)/10;
+        const gain=Math.round(x.weight*(1-(x.val==null?0:x.val))/denominator/pillars*500)/10;
         const ef=effort(x.label);
         return {label:x.label,advice:x.gap,axis:x.pillar==='geo'?'GEO':'SEO',gain,impact:gain>=4?'Élevé':gain>=2?'Moyen':'Faible',effort:ef,quick:(ef==='15 min'||ef==='1 h')&&gain>=1.5,where:where(x.label),source:x.source||'Diagnostic'};
       });

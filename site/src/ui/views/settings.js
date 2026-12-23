@@ -99,7 +99,7 @@ function brandCard(s) {
   const dis = !s.canEdit || s.saving ? 'disabled' : '';
   const logoBody = `<div class="ds-logo-edit"><span class="ds-logo-edit__box">${s.logo ? `<img src="${escHtml(s.logo)}" alt="Votre logo">` : '<span>Aucun logo</span>'}</span>
     <div class="ds-logo-edit__act"><label class="ds-btn${dis ? ' is-disabled' : ''}">${icon('plus')}${s.logo ? 'Changer le logo' : 'Ajouter un logo'}<input class="ds-sr-only" type="file" accept="image/png,image/jpeg,image/webp" data-logo-file ${dis}></label>${s.logo ? `<button type="button" class="ds-btn" data-logo-remove ${dis}>Retirer</button>` : ''}</div>
-    <p class="ds-hint" role="status">${escHtml(s.logoMsg || 'PNG, JPEG ou WebP. Il apparaît sur la couverture de vos rapports.')}</p></div>`;
+    <p class="ds-hint" role="status">${escHtml(s.logoMsg || 'PNG, JPEG ou WebP. Il apparaît en haut de vos audits. Sans logo ici, c’est celui de WebbIA.')}</p></div>`;
   const text = (keys, empty) => keys.map(k => s.draft[k]).filter(Boolean).join(', ') || empty;
   const SECTIONS = [
     ['logo', 'Logo', 'star', 'yellow', s.logo ? 'Logo ajouté' : 'À ajouter', logoBody],
@@ -120,7 +120,7 @@ function brandCard(s) {
 }
 
 // Ce qui manque encore pour des rapports complets
-const NEEDED = [['logo', 'Logo', 'logo', ''], ['company_name', 'Nom', 'identity'], ['contact_email', 'E-mail', 'contact'], ['phone', 'Téléphone', 'contact'], ['website', 'Site web', 'contact'], ['signature_name', 'Nom affiché', 'signature'], ['signature_role', 'Fonction', 'signature']];
+const NEEDED = [['logo', 'Logo', 'logo', ''], ['company_name', 'Nom', 'identity'], ['contact_email', 'E-mail', 'contact'], ['phone', 'Téléphone', 'contact'], ['website', 'Site web', 'contact'], ['address', 'Ville', 'contact'], ['signature_name', 'Nom affiché', 'signature'], ['signature_role', 'Fonction', 'signature']];
 
 // Aperçu fidèle de la couverture du PDF (mêmes règles : brandFrom), rafraîchi pendant la saisie
 export function brandLiveHtml(s) {
@@ -128,14 +128,16 @@ export function brandLiveHtml(s) {
   const missing = NEEDED.filter(([k]) => (k === 'logo' ? !s.logo : !String(d[k] || '').trim())), pct = Math.round((NEEDED.length - missing.length) / NEEDED.length * 100);
   const wanted = String(d.primary_color || '').toLowerCase();
   const refused = /^#[0-9a-f]{6}$/.test(wanted) && !['#7657ed', '#5b5fef'].includes(wanted) && b.primary.toLowerCase() !== wanted;
-  return `<div class="ds-cover" style="--p:${escHtml(b.primary)};--d:${escHtml(b.deep)};--a:${escHtml(b.accent || '#C4B5FD')}" role="img" aria-label="Aperçu de la couverture de vos rapports">
-    <div class="ds-cover__top">${b.logo ? `<img src="${escHtml(b.logo)}" alt="">` : '<img class="ds-cover__mark" src="./auditia-icon.svg?v=9" alt="">'}<span><b>${escHtml(b.appName)}</b><small>${escHtml(b.company)}</small></span></div>
-    <div class="ds-cover__mid"><i></i><small>Rapport de visibilité numérique</small><strong>Votre client</strong></div>
-    <div class="ds-cover__card"><span class="ds-cover__ring">72</span><span><b>${escHtml(b.signature.name || b.company || 'Votre nom')}</b><small>${escHtml([b.signature.role, b.contact.phone].filter(Boolean).join(', ') || 'Votre fonction, votre téléphone')}</small></span></div>
+  const own = !/^#5b35e5$/i.test(b.primary), webbia = !b.company || /webb\s?ia/i.test(b.company);
+  return `<div class="ds-doc" style="--p:${escHtml(own ? b.primary : '#8B1FD9')};--t:${escHtml(own ? b.primary : '#9B00C8')}" role="img" aria-label="Aperçu de la première page de vos audits PDF">
+    ${b.logo || webbia ? `<img class="ds-doc__logo" src="${escHtml(b.logo || './assets/webbia-logo.png')}" alt="">` : `<b class="ds-doc__co">${escHtml(b.company)}</b>`}
+    <div class="ds-doc__arc"></div><div class="ds-doc__band">AUDIT COMPLET</div>
+    <div class="ds-doc__t">Votre client :<em>être trouvé et choisi par vos clients, expliqué simplement.</em></div>
+    <div class="ds-doc__row"><div class="ds-doc__note"><small>VOTRE NOTE DE VISIBILITÉ</small><b>72</b> / 100</div><div class="ds-doc__by"><b>${escHtml(b.signature.name || b.company || 'Votre nom')}</b><small>${escHtml([b.company, b.contact.email, b.contact.phone].filter(Boolean).join(', ') || 'Vos coordonnées')}</small></div></div>
   </div>
   <div class="ds-complete"><b>${pct === 100 ? 'Votre enseigne est complète' : `Enseigne complète à ${pct} %`}</b><span class="ds-bar__track"><span class="ds-bar__fill ds-bar__fill--${pct === 100 ? 'good' : 'warn'}" style="--pct:${pct}%"></span></span>
     ${missing.length ? `<div class="ds-chips">${missing.map(([k, l, sec]) => `<button type="button" class="ds-chip" data-set-goto="${k === 'logo' ? '' : 'st_' + k}" data-sec="${sec}">${l} à ajouter</button>`).join('')}</div>` : ''}
-    ${refused ? '<p class="ds-note ds-note--warn">Cette couleur est trop claire pour du texte blanc : vos rapports garderont le violet. Choisissez-en une plus foncée.</p>' : ''}</div>`;
+    ${refused ? '<p class="ds-note ds-note--warn">Cette couleur est trop claire pour du texte blanc : vos audits garderont le violet. Choisissez-en une plus foncée.</p>' : ''}</div>`;
 }
 
 function appearanceCard() {

@@ -15,7 +15,7 @@ function streetFor(clients, audits, max) {
   return [...list.slice(0, Math.ceil(max / 2)), ...list.slice(-Math.floor(max / 2))];
 }
 
-export function heroBand({ withReload = false, clients = [], audits = [], max = 3 } = {}) {
+export function heroBand({ withReload = false, clients = [], audits = [], max = 3, todo = 0, first = '' } = {}) {
   const h = new Date().getHours();
   const hello = h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
   const shops = streetFor(clients, audits, max);
@@ -25,9 +25,9 @@ export function heroBand({ withReload = false, clients = [], audits = [], max = 
   const street = shops.length ? shops : [{ id: 'boulangerie', score: null }, { id: 'coiffure', score: null }, { id: 'restaurant', score: null }].slice(0, max);
   return `<section class="ds-hero" aria-label="Présentation">
     <div class="ds-hero__text">
-      <h2 class="ds-hero__title">${hello}, prêt à auditer&nbsp;?</h2>
-      <p class="ds-hero__lead">${shops.length ? 'Plus un commerce est visible, plus sa vitrine est allumée. Rideau baissé : il attend son audit.' : 'Trouvez un commerce, lancez un audit complet et remettez un rapport PDF professionnel.'}</p>
-    <div class="ds-hero__actions">${btn({ label: 'Trouver des commerces', variant: 'primary', ico: 'search', attrs: 'data-nav="prospects"' })}${btn({ label: 'Voir les audits', ico: 'file', attrs: 'data-nav="audits"' })}${withReload ? btn({ label: 'Actualiser', ico: 'refresh', attrs: 'data-reload' }) : ''}</div>
+      <h2 class="ds-hero__title">${!shops.length ? `${hello}, prêt à auditer&nbsp;?` : todo ? `${hello}, ${todo} chose${todo > 1 ? 's' : ''} à faire` : `${hello}, tout est à jour`}</h2>
+      <p class="ds-hero__lead">${shops.length ? (todo ? `Commencez par ${escHtml(first)}.` : 'Rien ne presse : c’est le bon moment pour trouver un nouveau commerce.') : 'Trouvez un commerce, lancez un audit complet et remettez un rapport PDF professionnel.'}</p>
+    <div class="ds-hero__actions">${btn({ label: 'Trouver des commerces', variant: 'primary', ico: 'search', attrs: 'data-nav="prospects"' })}${withReload ? btn({ label: 'Actualiser', ico: 'refresh', attrs: 'data-reload' }) : ''}</div>
     </div>
     ${streetSvg(street, { label })}
   </section>`;

@@ -182,7 +182,6 @@ html.rp-lock, html.rp-lock body { overflow: hidden; }
 .rp-det > summary:focus-visible, .rp-bar .ds-btn:focus-visible, .rp-link:focus-visible { outline: 3px solid #A78BFA; outline-offset: 2px; }
 
 /* Actions d'audit : deux boutons dans la liste */
-.ds-audit-row__act { display: flex; gap: var(--ds-s-2); flex-wrap: wrap; justify-content: flex-end; }
 
 @media (min-width: 640px) {
   .rp-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -209,3 +208,22 @@ html.rp-lock, html.rp-lock body { overflow: hidden; }
 .rp-brief { list-style: none; margin: 0; padding: 0; }
 .rp-brief li { padding: 12px 0; border-top: 1px solid #E4DFF0; }
 .rp-brief p { margin: 4px 0; }
+
+/* Choix du document et aperçu des pages exactes du PDF */
+.rp-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-2); max-width: 880px; margin: 0 auto var(--ds-s-4); }
+.rp-kind { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 60px; padding: var(--ds-s-3) var(--ds-s-2); border: 1px solid var(--ds-line); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-text); }
+.rp-kind small { font-size: var(--ds-fs-xs); line-height: 1.25; color: var(--ds-muted); } .rp-kind.is-on { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); } .rp-kind.is-on small { color: inherit; }
+.rp-kind:hover:not(.is-on) { border-color: var(--ds-primary); } .rp-kind:focus-visible { outline: 3px solid var(--ds-lavender); outline-offset: 2px; }
+.rp-zoom { display: flex; justify-content: center; margin-bottom: var(--ds-s-3); }
+.rp-pages { display: grid; gap: var(--ds-s-4); max-width: 880px; margin: 0 auto; }
+.rp-a4 { display: block; width: 100%; max-width: none; height: auto; background: #FFFFFF; border-radius: 6px; box-shadow: 0 0 0 1px var(--ds-line), 0 8px 26px rgba(23, 18, 74, .12); }
+.rp-pages.is-zoom { max-width: none; overflow-x: auto; -webkit-overflow-scrolling: touch; justify-content: start; padding: 2px; } .rp-pages.is-zoom .rp-a4 { width: max(860px, 100%); }
+@media (min-width: 900px) { .rp-zoom { display: none; } .rp-kind { padding: var(--ds-s-3) var(--ds-s-4); } }
+/* Réglages : première page du document, en petit */
+.ds-doc { display: grid; gap: var(--ds-s-3); padding: var(--ds-s-4); border-radius: var(--ds-r-md); background: #FFFFFF; color: #14142B; box-shadow: 0 0 0 1px var(--ds-line), var(--ds-shadow-pop); font-family: Helvetica, Arial, sans-serif; overflow: hidden; }
+.ds-doc__logo { height: 34px; width: auto; max-width: 160px; object-fit: contain; object-position: left center; } .ds-doc__co { font-size: 1.25rem; font-weight: 700; }
+.ds-doc__arc { height: 8px; background: linear-gradient(90deg, #00B4E6 0 16.6%, #2563EB 0 33.3%, #7C3AED 0 50%, #B517C9 0 66.6%, #E91E9C 0 83.3%, #F5B921 0); }
+.ds-doc__band { padding: 6px; background: #14142B; color: #FFFFFF; text-align: center; font-size: .75rem; font-weight: 700; letter-spacing: .2em; }
+.ds-doc__t { font-size: 1.125rem; font-weight: 700; line-height: 1.15; } .ds-doc__t em { display: block; font-style: normal; color: var(--t); }
+.ds-doc__row { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--ds-s-2); } .ds-doc__note { padding: var(--ds-s-3); background: var(--p); color: #FFFFFF; } .ds-doc__note b { font-size: 2rem; line-height: 1; } .ds-doc small { display: block; font-size: .6875rem; line-height: 1.35; overflow-wrap: anywhere; }
+.ds-doc__by { padding: var(--ds-s-3); background: #F3EFFF; border: 1px solid #D9C8FF; } .ds-doc__by b { font-size: .8125rem; overflow-wrap: anywhere; }

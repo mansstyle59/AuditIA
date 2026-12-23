@@ -47,3 +47,14 @@ export async function insertAudit(client, row) {
   if (r.error) throw r.error;
   return r.data;
 }
+
+// Suivi commercial : relit la fiche, change uniquement `suivi`, puis vérifie que la ligne a bien été écrite.
+export async function saveFollow(client, id, etat) {
+  const r = await client.from('clients').select('details').eq('id', id).single();
+  if (r.error) throw r.error;
+  const details = { ...(r.data.details || {}) };
+  if (etat) details.suivi = { etat, le: new Date().toISOString() }; else delete details.suivi;
+  const w = await client.from('clients').update({ details }).eq('id', id).select('details').single();
+  if (w.error) throw w.error;
+  return w.data.details || details;
+}

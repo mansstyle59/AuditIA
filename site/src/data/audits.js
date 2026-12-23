@@ -1,6 +1,7 @@
 // AuditIA — données d'audit pour la nouvelle interface (logique pure, sans affichage ni réseau).
 // Réutilise le moteur de score existant : visibilityAudit, actionPlan, improvementPlan, auditUnmeasured…
 import { auditHasAnalysis, visibilityAudit, visibilityVerdict, visibilityLabel, actionPlan, auditActions, improvementPlan, unifiedRecommendations, auditUnmeasured } from '../audit/scoring.js';
+import { simpleAudit } from '../audit/simple-audit.js';
 import { clientBrief } from '../audit/client-brief.js';
 import { checklistTemplate } from '../core/config.js';
 
@@ -21,23 +22,6 @@ export function newAuditRow(userId, clientId, title) {
     status: 'À démarrer', score: 0,
     checklist: checklistTemplate.map(([label, detail]) => ({ label, detail, done: false })),
   };
-}
-
-// Liste des audits (onglet Audits) : du plus récent au plus ancien, avec filtre par état et recherche.
-export function auditList(audits, clients, { q = '', state = '' } = {}) {
-  const byId = new Map(clients.map(c => [String(c.id), c]));
-  const needle = String(q || '').trim().toLowerCase();
-  const rows = audits.map(a => {
-    const c = byId.get(String(a.client_id)) || null;
-    return { audit: a, client: c, done: auditHasAnalysis(a), score: Math.max(0, Math.min(100, Math.round(Number(a.score) || 0))) };
-  }).filter(r => {
-    if (state === 'done' && !r.done) return false;
-    if (state === 'todo' && r.done) return false;
-    if (!needle) return true;
-    return [r.client && r.client.name, r.client && r.client.city, r.audit.title].filter(Boolean).join(' ').toLowerCase().includes(needle);
-  });
-  rows.sort((x, y) => stamp(y.audit).localeCompare(stamp(x.audit)));
-  return rows;
 }
 
 // Date de l'analyse : celle réellement enregistrée par le moteur, sinon la dernière mise à jour.
@@ -67,6 +51,7 @@ export function auditAnalysis(a, c) {
     site: a.site || null,
   };
   an.brief = clientBrief(a, c, an); // résumé client en mots simples, calculé à partir des mêmes mesures
+  an.simple = simpleAudit(a, c, an); // audit en mots simples : écran, Audit express et Audit complet
   return an;
 }
 

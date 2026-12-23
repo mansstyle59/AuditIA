@@ -1,8 +1,11 @@
 // AuditIA — onglet Audits (liste) et dossier d'audit (résultats), nouvelle interface, lot 4.
 // Tout est calculé par le moteur existant (visibilityAudit, actionPlan, improvementPlan…) : aucune valeur ajoutée à la main.
 // Un critère non mesuré est affiché « non mesuré », jamais comme un défaut.
-import { icon, btn, card, badge, scoreBadge, scoreTone, bar, emptyState, avatar, searchField } from '../components/ui.js';
-import { auditList, auditAnalysis, auditDate, clientAuditHistory } from '../../data/audits.js';
+import { icon, btn, card, badge, scoreBadge, scoreTone, bar, emptyState, searchField } from '../components/ui.js';
+import { auditGroups } from '../../data/pipeline.js';
+import { auditHasAnalysis } from '../../audit/scoring.js';
+import { shopRow, followCard } from './client-row.js';
+import { auditAnalysis, auditDate, clientAuditHistory } from '../../data/audits.js';
 import { escHtml, safeHttpUrl } from '../../core/utils.js';
 import { clientCategory } from '../../data/portfolio.js';
 import { plainTitle } from '../../audit/client-brief.js';
@@ -19,38 +22,37 @@ export function noticeBlock(n) {
   return `<div class="${cls}" role="${n.kind === 'error' ? 'alert' : 'status'}">${escHtml(n.text)} <button type="button" class="ds-linkbtn" data-audit-dismiss>Fermer</button></div>`;
 }
 
-/* ---------- Liste des audits ---------- */
+/* ---------- Liste des audits : une ligne par commerce ---------- */
+const scored = o => auditHasAnalysis(o) ? scoreBadge(Math.max(0, Math.min(100, Math.round(Number(o.score) || 0)))) : badge('À analyser');
+function auditRow(g, runningId) {
+  const { client: c, main: a, stat } = g, name = (c && c.name) || 'Commerce', id = a && a.id;
+  const busy = runningId != null && a && [a, ...g.older].some(x => String(x.id) === String(runningId));
+  const actions = busy ? `<button type="button" class="ds-btn ds-btn--primary" data-open-audit="${escHtml(runningId)}">Suivre</button>`
+    : g.done ? `<button type="button" class="ds-btn" data-report-pdf="${escHtml(id)}" aria-label="Télécharger le rapport PDF de ${escHtml(name)}">PDF</button><button type="button" class="ds-btn ds-btn--soft" data-open-audit="${escHtml(id)}">Ouvrir</button>`
+      : `<button type="button" class="ds-btn ds-btn--soft" ${c ? `data-audit-launch="${escHtml(c.id)}"` : `data-audit-run="${escHtml(id)}"`} ${runningId ? 'disabled' : ''}>Analyser</button>`;
+  const n = g.older.length;
+  const more = n ? `<details class="ds-older"><summary>${n} autre${n > 1 ? 's' : ''} audit${n > 1 ? 's' : ''}</summary><ul>${g.older.map(o => `<li><button type="button" data-open-audit="${escHtml(o.id)}"><span>${escHtml(fmtDate(auditDate(o)))}</span>${scored(o)}</button></li>`).join('')}</ul></details>` : '';
+  return shopRow({
+    client: c, stat, open: id ? `data-open-audit="${escHtml(id)}"` : `data-open-client="${escHtml(c.id)}"`, noteTone: g.done ? (g.old ? 'follow' : '') : 'analyze',
+    note: g.done ? `<b>${escHtml(fmtDate(auditDate(a)))}</b>${g.old ? '<small>Plus de 60 jours : à refaire</small>' : ''}` : '<b>Pas encore analysé</b>',
+    right: busy ? badge('En cours', 'warn') : null, actions, more,
+  });
+}
+
 export function auditsResultsHtml(d, f, runningId) {
-  const rows = auditList(d.audits, d.clients, f);
-  if (!d.audits.length) return emptyState({ title: 'Aucun audit', text: 'Aucun audit pour le moment. Ouvrez la fiche d’un client pour lancer son premier audit, ou ajoutez un commerce depuis Prospects.' });
-  if (!rows.length) return emptyState({ title: 'Aucun résultat', text: 'Aucun audit ne correspond à cette recherche.' });
-  const items = rows.map(({ audit: a, client: c, done, score }) => {
-    const busy = String(runningId) === String(a.id);
-    const date = fmtDate(auditDate(a));
-    const right = busy ? badge('En cours', 'warn') : done ? scoreBadge(score) : badge('À analyser');
-    const action = busy ? `<button type="button" class="ds-btn ds-btn--primary" data-open-audit="${escHtml(a.id)}">Suivre</button>`
-      : done ? `<button type="button" class="ds-btn" data-open-audit="${escHtml(a.id)}">Ouvrir</button><button type="button" class="ds-btn" data-report-pdf="${escHtml(a.id)}" aria-label="Télécharger le rapport PDF de ${escHtml((c && c.name) || 'ce commerce')}">PDF</button>`
-        : `<button type="button" class="ds-btn ds-btn--primary" data-audit-run="${escHtml(a.id)}" ${runningId ? 'disabled' : ''}>Analyser</button>`;
-    return `<li class="ds-audit-row">
-      <button type="button" class="ds-audit-row__main" data-open-audit="${escHtml(a.id)}">${avatar(c && c.name, c ? clientCategory(c) : '')}
-        <span class="ds-row__main"><span class="ds-row__title">${escHtml((c && c.name) || 'Commerce')}</span><span class="ds-row__meta">${escHtml([c && c.city, a.title].filter(Boolean).join(' · '))}</span></span></button>
-      <span class="ds-audit-row__date">${escHtml(done ? date : 'Pas encore analysé')}</span>
-      <span class="ds-audit-row__score">${right}</span>
-      <span class="ds-audit-row__act">${action}</span></li>`;
-  }).join('');
-  return `<div class="ds-audit-head" aria-hidden="true"><span>Commerce</span><span>Date</span><span>Score</span><span></span></div><ul class="ds-audit-rows">${items}</ul>`;
+  const { rows, counts } = auditGroups(d.clients, d.audits, f);
+  if (!counts.all) return emptyState({ title: 'Aucun audit', text: 'Ajoutez un commerce depuis Prospects : il apparaîtra ici, prêt à être analysé.' });
+  if (!rows.length) return emptyState({ title: 'Aucun résultat', text: f.q ? `Aucun commerce pour « ${f.q} ».` : f.state === 'old' ? 'Aucun audit de plus de 60 jours : tout est récent.' : f.state === 'todo' ? 'Tous vos commerces ont été analysés.' : 'Aucun audit dans ce filtre.' });
+  return `<ul class="ds-shoprows">${rows.map(g => auditRow(g, runningId)).join('')}</ul>`;
 }
 
 export function auditsView(d, f, notice, snap) {
-  const done = d.audits.filter(a => auditList([a], d.clients).some(r => r.done)).length;
-  const mk = (v, label) => `<button type="button" class="ds-chip${f.state === v ? ' is-on' : ''}" data-audit-state="${v}" aria-pressed="${f.state === v}">${label}</button>`;
-  const todo = d.audits.length - done;
-  return `${pageBand({ title: `${done} audit${done > 1 ? 's' : ''} analysé${done > 1 ? 's' : ''}`, text: todo ? `${todo} commerce${todo > 1 ? 's attendent' : ' attend'} encore son analyse.`.replace(/attendent encore son/, 'attendent encore leur') : 'Tous vos audits sont à jour : les rapports sont prêts à remettre.', shop: 'restaurant', actions: btn({ label: 'Auditer un client', variant: 'primary', ico: 'search', attrs: 'data-nav="clients"' }) })}
+  const { counts: n } = auditGroups(d.clients, d.audits);
+  const mk = (v, label, k) => `<button type="button" class="ds-chip${f.state === v ? ' is-on' : ''}" data-audit-state="${v}" aria-pressed="${f.state === v}">${label} <b>${k}</b></button>`;
+  return `${pageBand({ title: n.done ? `${n.done} commerce${n.done > 1 ? 's' : ''} analysé${n.done > 1 ? 's' : ''}` : 'Aucune analyse pour l’instant', text: n.todo ? (n.todo > 1 ? `${n.todo} attendent encore leur score.` : 'Un seul attend encore son score.') : n.old ? 'Certains audits datent : refaites-les pour suivre l’évolution.' : n.all ? 'Tout est à jour : les rapports sont prêts à remettre.' : 'Ajoutez un commerce, puis lancez son premier audit.', shop: 'restaurant' })}
     ${bannerSlot(snap)}${noticeBlock(notice)}
-    <section class="ds-card ds-d-stack">
-      ${searchField({ value: f.q, placeholder: 'Commerce, ville…', label: 'Rechercher un audit', attrs: 'data-audit-filter' })}
-      <div class="ds-chips" role="group" aria-label="Filtrer par état">${mk('', 'Tous')}${mk('done', 'Analysés')}${mk('todo', 'À analyser')}</div>
-    </section>
+    <div class="ds-filters">${searchField({ value: f.q, placeholder: 'Commerce, ville…', label: 'Rechercher un audit', attrs: 'data-audit-filter' })}
+      <div class="ds-chips" role="group" aria-label="Filtrer les audits">${mk('', 'Tous', n.all)}${mk('todo', 'À analyser', n.todo)}${mk('done', 'Rapports prêts', n.done)}${mk('old', 'À refaire', n.old)}</div></div>
     <div id="auditsResults">${auditsResultsHtml(d, f, snap && snap.status === 'running' ? snap.auditId : null)}</div>`;
 }
 
@@ -243,7 +245,7 @@ function clientCard(c) {
   return card({ title: 'Fiche complète du commerce', body: '<dl class="ds-info">' + rows.map(([k, v]) => '<div><dt>' + escHtml(k) + '</dt><dd>' + escHtml(Array.isArray(v) ? v.join(' · ') : v) + '</dd></div>').join('') + '</dl>' + legal + btn({ label: 'Ouvrir la fiche client', attrs: 'data-open-client="' + escHtml(c.id) + '"' }) });
 }
 
-export function auditDossierView(a, c, d, ctl) {
+export function auditDossierView(a, c, d, ctl, fs) {
   const snap = ctl.snapshot();
   const mine = snap && String(snap.auditId) === String(a.id) ? snap : null;
   const busyElsewhere = snap && snap.status === 'running' && !mine;
@@ -254,7 +256,7 @@ export function auditDossierView(a, c, d, ctl) {
   const head = shopBand({
     name: (c && c.name) || 'Commerce', category: c ? clientCategory(c) : '', score: an.done && an.hasScore ? an.score : null,
     lines: [[c && c.city, a.title].filter(Boolean).join(' · '), an.done ? 'Analysé le ' + date : 'Pas encore analysé'],
-    actions: `${an.done && canRun ? btn({ label: 'Télécharger le rapport PDF', variant: 'primary', ico: 'download', attrs: `data-report-pdf="${escHtml(a.id)}"` }) + btn({ label: 'Aperçu', ico: 'file', attrs: `data-report-preview="${escHtml(a.id)}" aria-label="Prévisualiser le rapport"` }) : ''}
+    actions: `${an.done && canRun ? btn({ label: 'Audit en PDF', variant: 'primary', ico: 'download', attrs: `data-report-pdf="${escHtml(a.id)}"` }) : ''}
       ${canRun ? btn({ label: an.done ? 'Relancer' : 'Lancer l’analyse', variant: an.done ? 'default' : 'primary', ico: an.done ? 'refresh' : 'search', attrs: `data-audit-run="${escHtml(a.id)}"${an.done ? ' aria-label="Relancer l’analyse"' : ''}` }) : ''}
       ${c ? btn({ label: 'Fiche client', ico: 'shop', attrs: `data-open-client="${escHtml(c.id)}"` }) : ''}`,
   });
@@ -281,6 +283,6 @@ export function auditDossierView(a, c, d, ctl) {
   const cols = (main, side) => `<div class="ds-detail ds-dossier"><div class="ds-d-stack ds-detail__main">${main}</div><div class="ds-d-stack ds-detail__side">${side}</div></div>`;
   const panel = tab === 'plan' ? cols(planCard(an), recoCard(an) || strengthsCard(an))
     : tab === 'detail' ? cols(`${scoreCard(an)}${criteriaCard(an)}${lighthouseCard(an)}`, `${strengthsCard(an)}${competitorsCard(an)}${rankingsCard(an)}${presenceCard(an)}${unavailableCard(an, run)}${historyCard(clientAuditHistory(d.audits, a.client_id), a.id)}${clientCard(c)}`)
-      : briefView(an.brief, a.id);
+      : briefView(an.brief, a.id, an.simple) + followCard(c, fs);
   return `${common}${head}${ended}${tabs}<div class="ds-d-stack" role="tabpanel">${panel}</div>`;
 }

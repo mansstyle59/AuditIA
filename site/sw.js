@@ -2,7 +2,7 @@
    Stratégie « cache d'abord, mise à jour en arrière-plan » (stale-while-revalidate) :
    l'app s'affiche tout de suite depuis le cache, et la dernière version est
    récupérée en arrière-plan pour la prochaine ouverture. */
-const CACHE = 'auditia-v154';
+const CACHE = 'auditia-v156';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './auditia-icon.svg', './favicon-32.png',
@@ -25,6 +25,10 @@ const ASSETS = [
   './src/report/report-model.js',
   './src/report/report-charts.js',
   './src/report/report-pdf.js',
+  './src/report/simple-layout.js',
+  './src/report/simple-render.js',
+  './src/audit/simple-audit.js',
+  './assets/webbia-logo.png',
   './src/report/report-view.js',
   './src/ui/report-controller.js',
   './src/ui/settings-controller.js',
@@ -53,6 +57,7 @@ const ASSETS = [
   './src/api/audit-sources.js',
   './src/data/audits.js',
   './src/api/places.js',
+  './src/api/places-sweep.js',
   './src/api/secure-api.js',
   './src/ui/layout-desktop.js',
   './src/ui/layout-mobile.js',
@@ -68,6 +73,9 @@ const ASSETS = [
   './src/styles/settings.css',
   './src/styles/landing.css',
   './src/styles/dark.css',
+  './src/data/pipeline.js',
+  './src/ui/follow-controller.js',
+  './src/ui/views/client-row.js',
   './src/core/theme.js',
   './src/settings/logo-file.js',
   './src/ui/screens/landing.js',

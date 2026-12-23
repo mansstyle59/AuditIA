@@ -1,96 +1,39 @@
-// AuditIA — accueil alimenté par les données réelles (aucune donnée de démonstration).
-// Mêmes composants pour mobile et ordinateur, compositions différentes.
-import { btn, stat, card, badge, scoreBadge, bar, sectionTitle, emptyState, linkBtn, linkRow, avatar } from '../components/ui.js';
-import { auditHasAnalysis } from '../../audit/scoring.js';
-import { homeStats, portfolio, priorityClients, clientCategory, ageLabel } from '../../data/portfolio.js';
+// AuditIA — accueil : ce qu'il y a à faire maintenant, où en est chaque commerce, puis l'état du portefeuille.
+// Chiffres réels uniquement ; mêmes étapes et mêmes lignes que les pages Clients et Audits.
+import { btn, card, emptyState, linkRow, avatar } from '../components/ui.js';
+import { portfolio, clientCategory } from '../../data/portfolio.js';
+import { pipeline } from '../../data/pipeline.js';
+import { clientRow, stepStrip, deltaHtml } from './client-row.js';
 import { heroBand } from './hero.js';
+import { escHtml } from '../../core/utils.js';
 
-function auditRows(audits, clients, empty) {
-  if (!audits.length) return `<p class="ds-row__meta">${empty}</p>`;
-  const byId = new Map(clients.map(c => [String(c.id), c]));
-  return `<ul class="ds-list">${audits.map(a => {
-    const c = byId.get(String(a.client_id));
-    const name = (c && c.name) || a.title || 'Commerce';
-    const done = auditHasAnalysis(a);
-    const score = Math.max(0, Math.min(100, Math.round(Number(a.score) || 0)));
-    const when = ageLabel(a.updated_at || a.created_at);
-    return linkRow({
-      title: name,
-      meta: [c && c.city, done ? 'Audit terminé' : 'À analyser', when].filter(Boolean).join(' · '),
-      right: done ? scoreBadge(score) : badge('À analyser'),
-      lead: avatar(name, c ? clientCategory(c) : ''),
-      attrs: c ? `data-open-client="${String(c.id).replace(/"/g, '&quot;')}"` : 'disabled',
-    });
-  }).join('')}</ul>`;
-}
+const welcome = () => heroBand() + emptyState({ title: 'Bienvenue sur AuditIA', text: 'Trois étapes : trouvez un commerce, lancez son audit, présentez-lui le résultat.' });
 
-// Commerces à améliorer en priorité (vide s'il n'y en a pas)
-function priorityRows(data) {
-  const list = priorityClients(data.clients, data.audits, 3);
-  if (!list.length) return '';
-  return `<ul class="ds-list">${list.map(({ client: c, stat }) => {
-    const name = c.name || 'Commerce';
-    return linkRow({
-      title: name,
-      meta: [c.city, clientCategory(c)].filter(Boolean).join(' · '),
-      right: scoreBadge(Math.round(stat.sc)),
-      lead: avatar(name, clientCategory(c)),
-      attrs: `data-open-client="${String(c.id).replace(/"/g, '&quot;')}"`,
-    });
-  }).join('')}</ul>`;
-}
-
-function levels(data) {
+const LEVELS = { low: 'moins de 50', good: '50 à 74', top: '75 et plus', none: 'pas de score' };
+function streetCard(data) {
   const p = portfolio(data.clients, data.audits);
-  if (!p.total) return '';
-  return p.tiers.map(([key, label, n]) => bar({ tone: { low: 'danger', good: 'warn', top: 'good', none: 'none' }[key], label: `${label} (${n})`, pct: Math.round((n / p.total) * 100) })).join('');
+  return card({ title: 'Votre rue', body: `<div class="ds-mix"><p class="ds-mix__avg"><b>${p.avg == null ? '–' : p.avg}</b><span>${p.avg == null ? 'Le score moyen apparaît après un premier audit.' : 'sur 100, score moyen de vos commerces'}</span></p>
+    <div class="ds-mix__bar" aria-hidden="true">${p.tiers.filter(x => x[2]).map(([k, , n]) => `<i class="is-${k}" style="flex-grow:${n}"></i>`).join('')}</div>
+    <div class="ds-mix__legend">${p.tiers.map(([k, label, n]) => `<button type="button" data-goto-tier="${k}"${n ? '' : ' disabled'}><i class="is-${k}"></i><span>${label}<small>${LEVELS[k]}</small></span><b>${n}</b></button>`).join('')}</div></div>` });
 }
 
-function kpis(s) {
-  return [
-    stat({ label: s.clientCount > 1 ? 'Commerces suivis' : 'Commerce suivi', value: String(s.clientCount), ico: 'shop', tone: 'violet' }),
-    stat({ label: s.doneCount > 1 ? 'Audits analysés' : 'Audit analysé', value: String(s.doneCount), ico: 'file', tone: 'blue' }),
-    stat({ label: 'Score moyen', value: s.avg == null ? '—' : s.avg + '/100', ico: 'gauge', tone: 'green' }),
-    stat({ label: 'À analyser', value: String(s.waitingCount), ico: 'clock', tone: 'yellow' }),
-  ].join('');
+function progressCard(rows) {
+  const up = rows.filter(r => r.stat.delta > 0).sort((a, b) => b.stat.delta - a.stat.delta).slice(0, 3);
+  if (!up.length) return '';
+  return card({ title: 'Ils progressent', body: `<ul class="ds-list">${up.map(({ client: c, stat }) => linkRow({ title: c.name || 'Commerce', meta: `De ${Math.round(stat.sc - stat.delta)} à ${Math.round(stat.sc)} sur 100`, right: deltaHtml(stat.delta), lead: avatar(c.name, clientCategory(c)), attrs: `data-open-client="${escHtml(c.id)}"` })).join('')}</ul>` });
 }
 
-function welcome() {
-  return heroBand() + emptyState({
-    title: 'Bienvenue sur AuditIA',
-    text: "Aucun commerce n'est encore enregistré. Recherchez un commerce pour l'ajouter à votre portefeuille.",
-  }) + `<div class="ds-d-actions">${btn({ label: 'Trouver des commerces', variant: 'primary', attrs: 'data-nav="prospects"' })}</div>`;
+function home(data, { max, shops, withReload }) {
+  if (!data.clients.length) return welcome();
+  const p = pipeline(data.clients, data.audits), rest = p.todo.length - max, first = p.todo[0];
+  const todo = p.todo.length
+    ? `<ul class="ds-shoprows">${p.todo.slice(0, max).map(r => clientRow(r, true)).join('')}</ul>${rest > 0 ? btn({ label: `Voir ${rest > 1 ? `les ${rest} autres` : 'le suivant'}`, block: true, attrs: 'data-goto-step=""' }) : ''}`
+    : `<div class="ds-card"><p>Aucune relance, aucun audit en attente. Trouvez un nouveau commerce pour continuer.</p></div>`;
+  return `${heroBand({ withReload, clients: data.clients, audits: data.audits, max: shops, todo: p.todo.length, first: first ? `${first.step.action.toLowerCase()} ${first.client.name || 'ce commerce'}` : '' })}
+    ${stepStrip(p.count, { attr: 'data-goto-step' })}
+    <div class="ds-d-split"><section class="ds-d-stack"><h2 class="ds-section-title ds-section-title--flush">À faire maintenant</h2>${todo}</section>
+      <div class="ds-d-stack">${streetCard(data)}${progressCard(p.rows)}</div></div>`;
 }
 
-export function homeMobile(data) {
-  const s = homeStats(data.clients, data.audits);
-  if (!s.clientCount && !s.auditCount) return welcome();
-  const prio = priorityRows(data);
-  return `${heroBand({ clients: data.clients, audits: data.audits, max: 3 })}
-    <div class="ds-grid">${kpis(s)}</div>
-    ${prio ? sectionTitle('À améliorer en priorité') + card({ body: prio }) : ''}
-    ${sectionTitle('Derniers audits', btn({ label: 'Voir les audits', attrs: 'data-nav="audits"' }))}
-    ${card({ body: auditRows(s.latest.slice(0, 3), data.clients, 'Aucun audit pour le moment.') })}
-    ${s.clientCount ? sectionTitle('Niveau des commerces') + card({ body: `<div class="ds-d-stack">${levels(data)}</div>` }) : ''}
-    ${s.waitingCount ? sectionTitle('À analyser') + card({ body: auditRows(s.waiting.slice(0, 3), data.clients, '') }) : ''}
-  `;
-}
-
-export function homeDesktop(data) {
-  const s = homeStats(data.clients, data.audits);
-  if (!s.clientCount && !s.auditCount) return welcome();
-  const prio = priorityRows(data);
-  return `${heroBand({ withReload: true, clients: data.clients, audits: data.audits, max: 5 })}
-    <div class="ds-grid ds-d-kpis">${kpis(s)}</div>
-    <div class="ds-d-split">
-      <div class="ds-d-stack">
-        ${card({ title: 'Derniers audits', actions: btn({ label: 'Voir les audits', attrs: 'data-nav="audits"' }), body: auditRows(s.latest, data.clients, 'Aucun audit pour le moment.') })}
-      </div>
-      <div class="ds-d-stack">
-        ${prio ? card({ title: 'À améliorer en priorité', body: prio }) : ''}
-        ${s.clientCount ? card({ title: 'Niveau des commerces', body: `<div class="ds-d-stack">${levels(data)}</div>` }) : ''}
-        ${s.waitingCount ? card({ title: 'À analyser', body: auditRows(s.waiting, data.clients, '') }) : ''}
-      </div>
-    </div>
-  `;
-}
+export const homeMobile = data => home(data, { max: 3, shops: 3, withReload: false });
+export const homeDesktop = data => home(data, { max: 5, shops: 5, withReload: true });

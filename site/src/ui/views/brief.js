@@ -4,6 +4,7 @@ import { icon, btn, card } from '../components/ui.js';
 import { storefrontSvg } from '../illustrations.js';
 import { tradeId } from '../components/trades.js';
 import { offerCards } from '../../settings/offer.js';
+import { gainText } from '../../audit/simple-audit.js';
 import { escHtml as e } from '../../core/utils.js';
 
 const TONE = { good: ['green', 'Bien'], warn: ['yellow', 'À améliorer'], bad: ['red', 'À corriger'], none: ['grey', 'Pas mesuré'] };
@@ -21,11 +22,18 @@ function neighboursChart(n) {
 }
 const neighboursNote = n => `${n.avgReviews != null ? `${n.avgReviews} avis Google en moyenne chez les ${n.count} autres commerces comparés. ` : ''}Comparaison du nombre d’avis, pas du classement Google Maps.`;
 
-export function briefView(b, auditId) {
-  const prios = b.priorities.length ? `<ol class="ds-prios">${b.priorities.map(priorityRow).join('')}</ol>` : '<p>Rien d’urgent : les points mesurés sont corrects.</p>';
-  return `<section class="ds-card ds-brief__top"><div><h2>${e(b.headline)}</h2><p class="ds-row__meta">L’essentiel en une minute, avec les mots de votre client.</p></div>${btn({ label: 'Présenter au client', variant: 'primary', ico: 'play', attrs: `data-brief-present="${e(auditId)}"` })}</section>
+// **gras** du modèle commun → balise, après échappement
+const md = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const noteTone = n => (n >= 75 ? 'good' : n >= 50 ? 'warn' : 'danger');
+const noteRow = n => `<li><div class="ds-note-row"><span>${e(n.label)}</span><b>${n.score}</b></div><span class="ds-bar__track"><span class="ds-bar__fill ds-bar__fill--${noteTone(n.score)}" style="--pct:${n.score}%"></span></span><p>${md(n.text)}</p></li>`;
+const actionRow = (a, i) => `<li class="ds-prio"><span class="ds-prio__n">${i + 1}</span><div><h3>${e(a.title)}</h3><p><b>Aujourd’hui :</b> ${e(a.today)}</p><p class="ds-prio__fix">${icon('check')}<span>${e(a.todo.charAt(0).toUpperCase() + a.todo.slice(1))}${gainText(a.gain) ? ` <em>${e(gainText(a.gain))}</em>` : ''}</span></p></div></li>`;
+
+export function briefView(b, auditId, s = null) {
+  const prios = s && s.actions.length ? `<ol class="ds-prios">${s.actions.map(actionRow).join('')}</ol><p class="ds-row__meta">Les montées de note sont des estimations, pas une promesse.</p>` : '<p>Rien d’urgent : les points mesurés sont corrects.</p>';
+  const notes = s && s.notes.length ? card({ title: 'Vos notes sur 100', body: `<ul class="ds-notes">${s.notes.map(noteRow).join('')}</ul><p class="ds-row__meta">${md(s.unmeasured)}</p>` }) : '';
+  return `<section class="ds-card ds-brief__top"><div><h2>${e(s && s.problem !== 'ok' ? 'Le vrai problème : ' + s.problemTitle : b.headline)}</h2><p>${e(s ? s.lead : 'L’essentiel en une minute, avec les mots de votre client.')}</p></div><div class="ds-brief__act">${btn({ label: 'Présenter au client', variant: 'primary', ico: 'play', attrs: `data-brief-present="${e(auditId)}"` })}${btn({ label: 'Audit express', ico: 'file', attrs: `data-report-pdf="${e(auditId)}" data-kind="express"` })}${btn({ label: 'Audit complet', ico: 'file', attrs: `data-report-pdf="${e(auditId)}" data-kind="complet"` })}</div></section>
   <div class="ds-detail"><div class="ds-d-stack">
-    ${card({ title: 'Ce que voit un client', body: `<ul class="ds-qs">${b.questions.map(questionRow).join('')}</ul><p class="ds-row__meta">Touchez une ligne pour voir le détail.</p>` })}
+    ${notes}${card({ title: 'Ce que voit un client', body: `<ul class="ds-qs">${b.questions.map(questionRow).join('')}</ul><p class="ds-row__meta">Touchez une ligne pour voir le détail.</p>` })}
     ${card({ title: 'À faire en premier', body: prios })}
   </div><div class="ds-d-stack">
     ${b.neighbours ? card({ title: 'Vous et vos voisins', body: neighboursChart(b.neighbours) + `<p class="ds-row__meta">${e(neighboursNote(b.neighbours))}</p>` }) : ''}

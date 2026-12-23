@@ -2,13 +2,11 @@
 // Port fidèle de l'ancienne interface : mêmes champs demandés, mêmes délais, même rayon (5 km), mêmes messages.
 // Aucune clé Google n'est lue ni envoyée depuis le navigateur : le serveur la lit dans ses secrets.
 // Premier paramètre des fonctions : getClient (renvoie le client Supabase, dont la session sert d'accès).
-import { normalizePlace, nearbyOpportunity } from './places-model.js';
+import { normalizePlace } from './places-model.js';
 import { secureApi, PlacesError } from './secure-api.js';
 
 export { PlacesError };
 
-const NEARBY_TYPES = ['restaurant', 'cafe', 'bakery', 'store', 'shopping_mall', 'beauty_salon', 'hair_salon', 'car_repair', 'plumber', 'electrician', 'florist', 'pharmacy', 'clothing_store', 'lodging'];
-export const NEARBY_RADIUS_M = 5000;
 export const MAX_RESULTS = 20;
 
 const MSG_TEXT_403 = 'Google refuse la recherche : vérifiez Places API (New) et les restrictions de la clé.';
@@ -24,15 +22,12 @@ export async function searchText(getClient, parsed) {
   return (data.places || []).map(normalizePlace).filter(p => p.placeId && p.name);
 }
 
-// Commerces proches (équivalent de loadNearbyBusinesses), triés par score d'opportunité puis par moins d'avis.
-export async function searchNearby(getClient, pos) {
+// Une demande « à proximité » : au plus 20 fiches, des plus proches aux plus lointaines (voir places-sweep.js pour la liste complète).
+export async function nearbyPage(getClient, { lat, lng, r, types }) {
   const data = await secureApi(getClient, {
-    action: 'places_searchNearby', latitude: pos.latitude, longitude: pos.longitude,
-    includedTypes: NEARBY_TYPES, maxResultCount: MAX_RESULTS, radius: NEARBY_RADIUS_M,
+    action: 'places_searchNearby', latitude: lat, longitude: lng, includedTypes: types, maxResultCount: MAX_RESULTS, radius: r,
   }, 15000, MSG_NEARBY_403);
-  const rows = (data.places || []).map(normalizePlace).filter(p => p.placeId && p.name);
-  rows.sort((a, b) => nearbyOpportunity(b).score - nearbyOpportunity(a).score || ((a.reviews || 0) - (b.reviews || 0)));
-  return rows;
+  return (data.places || []).map(normalizePlace).filter(p => p.placeId && p.name);
 }
 
 // Auto-complétion (équivalent de autocompletePlaces) : retourne [{ placeId, main, secondary }].
