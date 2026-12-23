@@ -1,9 +1,10 @@
 // AuditIA — onglet Audits (liste) et dossier d'audit (résultats), nouvelle interface, lot 4.
 // Tout est calculé par le moteur existant (visibilityAudit, actionPlan, improvementPlan…) : aucune valeur ajoutée à la main.
 // Un critère non mesuré est affiché « non mesuré », jamais comme un défaut.
-import { btn, card, badge, scoreBadge, scoreTone, bar, emptyState, avatar, searchField } from '../components/ui.js';
+import { icon, btn, card, badge, scoreBadge, scoreTone, bar, emptyState, avatar, searchField } from '../components/ui.js';
 import { auditList, auditAnalysis, auditDate, clientAuditHistory } from '../../data/audits.js';
 import { escHtml, safeHttpUrl } from '../../core/utils.js';
+import { clientCategory } from '../../data/portfolio.js';
 import { liveHtml, bannerSlot } from './audit-live.js';
 
 const fmtDate = d => d ? d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
@@ -28,7 +29,7 @@ export function auditsResultsHtml(d, f, runningId) {
       : done ? `<button type="button" class="ds-btn" data-open-audit="${escHtml(a.id)}">Ouvrir</button><button type="button" class="ds-btn" data-report-pdf="${escHtml(a.id)}" aria-label="Télécharger le rapport PDF de ${escHtml((c && c.name) || 'ce commerce')}">PDF</button>`
         : `<button type="button" class="ds-btn ds-btn--primary" data-audit-run="${escHtml(a.id)}" ${runningId ? 'disabled' : ''}>Analyser</button>`;
     return `<li class="ds-audit-row">
-      <button type="button" class="ds-audit-row__main" data-open-audit="${escHtml(a.id)}">${avatar(c && c.name)}
+      <button type="button" class="ds-audit-row__main" data-open-audit="${escHtml(a.id)}">${avatar(c && c.name, c ? clientCategory(c) : '')}
         <span class="ds-row__main"><span class="ds-row__title">${escHtml((c && c.name) || 'Commerce')}</span><span class="ds-row__meta">${escHtml([c && c.city, a.title].filter(Boolean).join(' · '))}</span></span></button>
       <span class="ds-audit-row__date">${escHtml(done ? date : 'Pas encore analysé')}</span>
       <span class="ds-audit-row__score">${right}</span>
@@ -99,6 +100,7 @@ function criteriaCard(an) {
   const categories = Array.isArray(an.diag.categories) ? an.diag.categories : [];
   const scored = categories.filter(x => x.scored);
   const tone = score => score == null ? 'neutral' : score >= 75 ? 'good' : score >= 50 ? 'warn' : 'danger';
+  const catIcon = id => { const [n, tone] = { google: ['google', 'blue'], reputation: ['star', 'yellow'], website: ['globe', 'violet'], local_seo: ['search', 'green'], social: ['share', 'pink'], geo: ['spark', 'violet'], context: ['chart', 'blue'] }[id] || ['chart', 'violet']; return `<span class="ds-tile ds-tile--${tone}">${icon(n)}</span>`; };
   const categoryRows = scored.map((cat, i) => {
     const items = Array.isArray(cat.items) ? cat.items : [];
     const measured = items.filter(x => x.measured).length;
@@ -113,7 +115,7 @@ function criteriaCard(an) {
       return `<li class="ds-crit"><div class="ds-crit__top"><span class="ds-crit__name">${escHtml(x.label)}</span>${st}</div><p class="ds-row__meta">${escHtml(txt)}</p><span class="ds-row__meta ds-crit__src">Source : ${escHtml(x.source)}</span></li>`;
     }).join('') : '<li class="ds-crit"><p class="ds-row__meta">Aucun contrôle exploitable pour cette catégorie lors de cet audit.</p></li>';
     return `<details class="ds-crit-group ds-cat-group"${i === 0 ? ' open' : ''}>
-      <summary class="ds-cat-summary"><span class="ds-cat-summary__main"><b>${escHtml(cat.label)}</b><small>${escHtml(cat.description || '')}</small><span class="ds-cat-summary__state">${escHtml(stateText)}</span></span>
+      <summary class="ds-cat-summary">${catIcon(cat.id)}<span class="ds-cat-summary__main"><b>${escHtml(cat.label)}</b><small>${escHtml(cat.description || '')}</small><span class="ds-cat-summary__state">${escHtml(stateText)}</span></span>
         <span class="ds-cat-summary__score">${badge(scoreText, tone(cat.score))}<small>${measured}/${items.length} mesurés</small></span>
       </summary>
       ${meter}<ul class="ds-crits">${rows}</ul>
@@ -126,7 +128,7 @@ function criteriaCard(an) {
     const st = x.status === 'measured' ? badge('Donnée disponible', 'good') : x.status === 'na' ? badge('Sans objet') : badge('Non mesuré');
     return `<li class="ds-crit"><div class="ds-crit__top"><span class="ds-crit__name">${escHtml(x.label)}</span>${st}</div><p class="ds-row__meta">${escHtml(x.detail)}</p><span class="ds-row__meta ds-crit__src">Source : ${escHtml(x.source)}</span></li>`;
   }).join('') : '';
-  const contextBlock = contextRows ? `<details class="ds-crit-group ds-cat-group"><summary class="ds-cat-summary"><span class="ds-cat-summary__main"><b>${escHtml(context.label)}</b><small>${escHtml(context.description)}</small><span class="ds-cat-summary__state">Informations de contexte · non notées</span></span><span class="ds-cat-summary__score">${badge((context.measuredCount || 0) + '/' + (context.totalCount || 0) + ' disponibles')}</span></summary><ul class="ds-crits">${contextRows}</ul><p class="ds-cat-foot">Ces éléments apportent du contexte. Ils n’augmentent ni ne diminuent le score global.</p></details>` : '';
+  const contextBlock = contextRows ? `<details class="ds-crit-group ds-cat-group"><summary class="ds-cat-summary">${catIcon('context')}<span class="ds-cat-summary__main"><b>${escHtml(context.label)}</b><small>${escHtml(context.description)}</small><span class="ds-cat-summary__state">Informations de contexte · non notées</span></span><span class="ds-cat-summary__score">${badge((context.measuredCount || 0) + '/' + (context.totalCount || 0) + ' disponibles')}</span></summary><ul class="ds-crits">${contextRows}</ul><p class="ds-cat-foot">Ces éléments apportent du contexte. Ils n’augmentent ni ne diminuent le score global.</p></details>` : '';
   const measured = an.diag.measuredCount, total = an.diag.totalCount;
   return card({
     title: 'Diagnostic détaillé par catégorie',
@@ -246,7 +248,7 @@ export function auditDossierView(a, c, d, ctl) {
   const date = fmtDateTime(auditDate(a));
   const canRun = !(snap && snap.status === 'running');
   const head = `<section class="ds-card ds-dossier-head">
-    <div class="ds-client-id">${avatar(c && c.name)}<div class="ds-client-id__txt"><h2>${escHtml((c && c.name) || 'Commerce')}</h2>
+    <div class="ds-client-id">${avatar(c && c.name, c ? clientCategory(c) : '')}<div class="ds-client-id__txt"><h2>${escHtml((c && c.name) || 'Commerce')}</h2>
       <p class="ds-row__meta">${escHtml([c && c.city, a.title].filter(Boolean).join(' · '))}</p>
       <p class="ds-row__meta">${an.done ? 'Analysé le ' + escHtml(date) : 'Pas encore analysé'}</p></div></div>
     <div class="ds-d-actions">

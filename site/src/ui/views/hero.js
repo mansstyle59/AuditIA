@@ -1,15 +1,33 @@
-// AuditIA — bandeau d'accueil de l'espace connecté : sobre, aux couleurs de la marque, sans illustration fictive.
+// AuditIA — bandeau d'accueil de l'espace connecté : la rue du portefeuille à la tombée du jour (données réelles uniquement).
 import { btn } from '../components/ui.js';
+import { tradeId } from '../components/trades.js';
+import { streetSvg } from '../illustrations.js';
+import { clientStat, clientCategory } from '../../data/portfolio.js';
 
-export function heroBand({ withReload = false } = {}) {
+// La rue du portefeuille : jusqu'à cinq vrais commerces, avec leur vrai dernier score.
+// Les commerces analysés passent en premier (du meilleur au plus faible), puis ceux qui restent à analyser.
+function streetFor(clients, audits, max) {
+  const list = clients.map(c => ({ name: c.name || 'Commerce', id: tradeId(c.name, clientCategory(c)), score: clientStat(c, audits).sc }))
+    .sort((a, b) => (b.score == null ? -1 : b.score) - (a.score == null ? -1 : a.score));
+  if (list.length <= max) return list;
+  // Garder des contrastes parlants : les mieux placés et les plus en retard.
+  return [...list.slice(0, Math.ceil(max / 2)), ...list.slice(-Math.floor(max / 2))];
+}
+
+export function heroBand({ withReload = false, clients = [], audits = [], max = 3 } = {}) {
   const h = new Date().getHours();
   const hello = h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
+  const shops = streetFor(clients, audits, max);
+  const label = shops.length
+    ? 'Vos commerces : ' + shops.map(s => s.name + (s.score == null ? ', à analyser' : ', ' + Math.round(s.score) + ' sur 100')).join(' ; ')
+    : 'Une rue dont les boutiques attendent leur premier audit';
+  const street = shops.length ? shops : [{ id: 'boulangerie', score: null }, { id: 'coiffure', score: null }, { id: 'restaurant', score: null }].slice(0, max);
   return `<section class="ds-hero" aria-label="Présentation">
     <div class="ds-hero__text">
-      <p class="ds-hero__kicker">Espace de travail</p>
       <h2 class="ds-hero__title">${hello}, prêt à auditer&nbsp;?</h2>
-      <p class="ds-hero__lead">Trouvez un commerce, lancez un audit complet et remettez un rapport PDF professionnel.</p>
+      <p class="ds-hero__lead">${shops.length ? 'Plus un commerce est visible, plus sa vitrine est allumée. Rideau baissé : il attend son audit.' : 'Trouvez un commerce, lancez un audit complet et remettez un rapport PDF professionnel.'}</p>
+    <div class="ds-hero__actions">${btn({ label: 'Trouver des commerces', variant: 'primary', ico: 'search', attrs: 'data-nav="prospects"' })}${btn({ label: 'Voir les audits', ico: 'file', attrs: 'data-nav="audits"' })}${withReload ? btn({ label: 'Actualiser', ico: 'refresh', attrs: 'data-reload' }) : ''}</div>
     </div>
-    <div class="ds-hero__actions">${btn({ label: 'Trouver des commerces', variant: 'primary', attrs: 'data-nav="prospects"' })}${btn({ label: 'Voir les audits', attrs: 'data-nav="audits"' })}${withReload ? btn({ label: 'Actualiser', attrs: 'data-reload' }) : ''}</div>
+    ${streetSvg(street, { label })}
   </section>`;
 }

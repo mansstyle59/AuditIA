@@ -2,7 +2,7 @@
 // Mêmes composants pour mobile et ordinateur, compositions différentes.
 import { btn, stat, card, badge, scoreBadge, bar, sectionTitle, emptyState, linkBtn, linkRow, avatar } from '../components/ui.js';
 import { auditHasAnalysis } from '../../audit/scoring.js';
-import { homeStats, portfolio, priorityClients, ageLabel } from '../../data/portfolio.js';
+import { homeStats, portfolio, priorityClients, clientCategory, ageLabel } from '../../data/portfolio.js';
 import { heroBand } from './hero.js';
 
 function auditRows(audits, clients, empty) {
@@ -18,7 +18,7 @@ function auditRows(audits, clients, empty) {
       title: name,
       meta: [c && c.city, done ? 'Audit terminé' : 'À analyser', when].filter(Boolean).join(' · '),
       right: done ? scoreBadge(score) : badge('À analyser'),
-      lead: avatar(name),
+      lead: avatar(name, c ? clientCategory(c) : ''),
       attrs: c ? `data-open-client="${String(c.id).replace(/"/g, '&quot;')}"` : 'disabled',
     });
   }).join('')}</ul>`;
@@ -34,7 +34,7 @@ function priorityRows(data) {
       title: name,
       meta: [c.city, 'Dernier score ' + Math.round(stat.sc) + '/100'].filter(Boolean).join(' · '),
       right: scoreBadge(Math.round(stat.sc)),
-      lead: avatar(name),
+      lead: avatar(name, clientCategory(c)),
       attrs: `data-open-client="${String(c.id).replace(/"/g, '&quot;')}"`,
     });
   }).join('')}</ul>`;
@@ -43,15 +43,15 @@ function priorityRows(data) {
 function levels(data) {
   const p = portfolio(data.clients, data.audits);
   if (!p.total) return '';
-  return p.tiers.map(([, label, n]) => bar({ label: `${label} (${n})`, pct: Math.round((n / p.total) * 100) })).join('');
+  return p.tiers.map(([key, label, n]) => bar({ tone: { low: 'danger', good: 'warn', top: 'good', none: 'none' }[key], label: `${label} (${n})`, pct: Math.round((n / p.total) * 100) })).join('');
 }
 
 function kpis(s) {
   return [
-    stat({ label: s.clientCount > 1 ? 'Commerces suivis' : 'Commerce suivi', value: String(s.clientCount) }),
-    stat({ label: s.doneCount > 1 ? 'Audits analysés' : 'Audit analysé', value: String(s.doneCount) }),
-    stat({ label: 'Score moyen', value: s.avg == null ? '—' : s.avg + '/100' }),
-    stat({ label: 'À analyser', value: String(s.waitingCount) }),
+    stat({ label: s.clientCount > 1 ? 'Commerces suivis' : 'Commerce suivi', value: String(s.clientCount), ico: 'shop', tone: 'violet' }),
+    stat({ label: s.doneCount > 1 ? 'Audits analysés' : 'Audit analysé', value: String(s.doneCount), ico: 'file', tone: 'blue' }),
+    stat({ label: 'Score moyen', value: s.avg == null ? '—' : s.avg + '/100', ico: 'gauge', tone: 'green' }),
+    stat({ label: 'À analyser', value: String(s.waitingCount), ico: 'clock', tone: 'yellow' }),
   ].join('');
 }
 
@@ -66,7 +66,7 @@ export function homeMobile(data) {
   const s = homeStats(data.clients, data.audits);
   if (!s.clientCount && !s.auditCount) return welcome();
   const prio = priorityRows(data);
-  return `${heroBand()}
+  return `${heroBand({ clients: data.clients, audits: data.audits, max: 3 })}
     <div class="ds-grid">${kpis(s)}</div>
     ${prio ? sectionTitle('À améliorer en priorité') + card({ body: prio }) : ''}
     ${sectionTitle('Derniers audits', btn({ label: 'Voir les audits', attrs: 'data-nav="audits"' }))}
@@ -80,7 +80,7 @@ export function homeDesktop(data) {
   const s = homeStats(data.clients, data.audits);
   if (!s.clientCount && !s.auditCount) return welcome();
   const prio = priorityRows(data);
-  return `${heroBand({ withReload: true })}
+  return `${heroBand({ withReload: true, clients: data.clients, audits: data.audits, max: 5 })}
     <div class="ds-grid ds-d-kpis">${kpis(s)}</div>
     <div class="ds-d-split">
       <div class="ds-d-stack">

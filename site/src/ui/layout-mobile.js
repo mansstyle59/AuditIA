@@ -1,7 +1,7 @@
 // AuditIA — coquille mobile : en-tête opaque, contenu, barre de navigation fixe en bas.
 import { NAV, icon } from './components/ui.js';
 import { escHtml } from '../core/utils.js';
-import { brandNameHtml } from './components/brand.js';
+import { brandMarkHtml, brandNameHtml } from './components/brand.js';
 
 export function mobileShell({ title, active, body, brand = null }) {
   const tabs = NAV.map(item => {
@@ -13,8 +13,9 @@ export function mobileShell({ title, active, body, brand = null }) {
 
   return `<div class="ds-mobile">
     <header class="ds-m-header">
-      <span class="ds-m-brand" data-brand-name>${brandNameHtml(brand)}</span>
-      <h1 class="ds-m-title">${escHtml(title)}</h1>
+      <span class="ds-m-mark" aria-hidden="true" data-brand-mark>${brandMarkHtml(brand)}</span>
+      <div class="ds-m-head"><span class="ds-m-brand" data-brand-name>${brandNameHtml(brand)}</span>
+      <h1 class="ds-m-title">${escHtml(title)}</h1></div>
     </header>
     <main class="ds-m-main" id="contenu">${body}</main>
     <nav class="ds-m-tabbar" aria-label="Navigation principale">${tabs}</nav>

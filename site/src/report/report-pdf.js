@@ -281,6 +281,12 @@ export function buildReportPdf(JsPDF, m) {
       fill(WHITE); pdf.roundedRect(M, 15, lw + 5, lh2 + 5, 1.6, 1.6, 'F'); pdf.addImage(B.logo, logoFormat(B.logo), M + 2.5, 17.5, lw, lh2);
       nameX = M + lw + 10;
     } catch (e) { nameX = M; }
+  } else if (APP === 'AuditIA') {   // repère AuditIA dessiné en vectoriel : store de boutique et trois barres de score
+    const x = M, y = 15.2, u = 10.4 / 512, p = (a, b, w, h, r) => pdf.roundedRect(x + a * u, y + b * u, w * u, h * u, r * u, r * u, 'F');
+    fill(C.primary); p(0, 0, 512, 512, 116);
+    fill(WHITE); p(96, 108, 320, 108, 22); [124, 212, 300, 388].forEach(cx => pdf.circle(x + cx * u, y + 214 * u, 42 * u, 'F'));
+    p(112, 346, 72, 62, 18); p(220, 316, 72, 92, 18); fill([255, 201, 60]); p(328, 286, 72, 122, 18);
+    nameX = M + 13.6;
   } else { fill(C.primary); pdf.roundedRect(M, 16.4, 8, 8, 1.8, 1.8, 'F'); font('bold', 8, WHITE); pdf.text(T(APP.slice(0, 2)).toUpperCase(), M + 4, 21.6, { align: 'center' }); nameX = M + 11.5; }
   font('bold', 13, WHITE); pdf.text(fit(APP, 90, 13, 'bold'), nameX, 22.4);
   if (B.company) { font('normal', 8.5, mix(C.deep, WHITE, 0.7)); pdf.text(fit(B.company, 90, 8.5), nameX, 27); }

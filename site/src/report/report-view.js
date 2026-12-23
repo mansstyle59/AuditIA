@@ -41,7 +41,7 @@ export function reportPreviewHtml(m) {
   /* Couverture */
   const author = (B.signature && B.signature.name) || B.company || B.appName;
   out.push(`<header class="rp-cover">
-    <div class="rp-cover__top">${B.logo ? `<img class="rp-logo" src="${e(B.logo)}" alt="">` : `<span class="rp-mark">${e(String(B.appName || 'AI').slice(0, 2).toUpperCase())}</span>`}<span class="rp-brand">${e(B.appName)}${B.company ? `<small class="rp-co">${e(B.company)}</small>` : ''}</span><span class="rp-conf">Document confidentiel</span></div>
+    <div class="rp-cover__top">${B.logo ? `<img class="rp-logo" src="${e(B.logo)}" alt="">` : B.appName === 'AuditIA' ? '<img class="rp-mark" src="./auditia-icon.svg?v=9" alt="">' : `<span class="rp-mark">${e(String(B.appName || 'AI').slice(0, 2).toUpperCase())}</span>`}<span class="rp-brand">${e(B.appName)}${B.company ? `<small class="rp-co">${e(B.company)}</small>` : ''}</span><span class="rp-conf">Document confidentiel</span></div>
     <p class="rp-kicker rp-kicker--cover">${e(m.meta.title)}</p>
     <h2 class="rp-biz">${e(m.meta.business)}</h2>
     ${[m.meta.sector, m.meta.city].filter(Boolean).length ? `<p class="rp-sub">${e([m.meta.sector, m.meta.city].filter(Boolean).join(' · '))}</p>` : ''}
