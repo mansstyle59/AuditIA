@@ -346,7 +346,7 @@ export function buildReportPdf(JsPDF, m) {
   section('Synthèse', { over: 'L’essentiel en une page', minAfter: 120 });
   if (m.score.value != null) para(`${m.meta.business} obtient ${m.score.value}/100 : ${m.score.label.toLowerCase()}.`, { size: 13, style: 'bold', color: C.deep, gap: 1.6, k: 1.3 });
   else para('Les données mesurées sont insuffisantes pour établir un score.', { size: 13, style: 'bold', color: C.deep, gap: 1.6 });
-  para(m.summary.slice(1, 3).join(' '), { size: 9.4, color: C.muted, gap: 5 });
+  para(m.brief.headline, { size: 9.8, color: C.muted, gap: 4 });
 
   const cats = m.criteria.categories || [];
   const catScore = id => { const c = cats.find(x => x.id === id); return c && c.score != null ? Math.round(c.score) : null; };
@@ -356,13 +356,30 @@ export function buildReportPdf(JsPDF, m) {
       return { label, value: v != null ? String(v) : '-', suffix: v != null ? '/100' : '', sub: levelOf(v), tone: toneOf(v), bar: v };
     }));
   }
-  twoLists(
-    { title: 'Ce qui fonctionne', tone: 'good', items: m.strengths.items.slice(0, 4), empty: 'Aucun point fort n’a pu être établi sur les critères mesurés.' },
-    { title: 'Ce qui vous freine', tone: 'bad', items: m.weaknesses.items.slice(0, 4), empty: 'Aucun point faible relevé sur les critères mesurés.' },
-  );
-  sub('Vos 3 priorités', { minAfter: 30 });
-  if (m.plan.length) m.plan.slice(0, 3).forEach((p, i, a) => actionItem(p, i === a.length - 1));
-  else para('Aucune action prioritaire : tous les contrôles mesurés sont conformes.', { color: C.muted });
+  sub('Ce que voit un client', { minAfter: 40 });
+  const briefWord = { good: 'Bien', warn: 'À améliorer', bad: 'À corriger', none: 'Pas mesuré' };
+  m.brief.questions.forEach(x => {
+    const lab = x.short + ' · ' + briefWord[x.tone], tl = wrap(x.text, CW, 8.9), pl2 = x.proof ? wrap(x.proof, CW, 7.6) : [];
+    const h = 6.4 + tl.length * lh(8.9, 1.36) + pl2.length * lh(7.6, 1.36) + 3.6;
+    ensure(h);
+    font('bold', 9.8, C.ink); pdf.text(fit(x.q, CW - pillW(lab) - 4, 9.8, 'bold'), M, y + base(9.8) + 0.4);
+    pill(lab, x.tone, M + CW - pillW(lab), y - 0.2); y += 6.2;
+    tl.forEach(l => { font('normal', 8.9, C.ink); pdf.text(l, M, y + base(8.9)); y += lh(8.9, 1.36); });
+    pl2.forEach(l => { font('normal', 7.6, C.muted); pdf.text(l, M, y + base(7.6)); y += lh(7.6, 1.36); });
+    y += 1.6; stroke(C.line, 0.25); pdf.line(M, y, M + CW, y); y += 2.4;
+  });
+  y += 2;
+  sub('À faire en premier', { minAfter: 30 });
+  if (m.brief.priorities.length) m.brief.priorities.forEach((p, i) => {
+    const wl = wrap(p.why, CW - 12, 8.9), fl = wrap(p.fix + (p.time ? ' (' + p.time + ')' : ''), CW - 12, 8.9, 'bold');
+    ensure(6 + (wl.length + fl.length) * lh(8.9, 1.36) + 3);
+    fill(C.primary); pdf.circle(M + 3.6, y + 3, 3.5, 'F'); font('bold', 9, WHITE); pdf.text(String(i + 1), M + 3.6, y + 4.2, { align: 'center' });
+    font('bold', 10, C.ink); pdf.text(fit(p.title, CW - 12, 10, 'bold'), M + 12, y + base(10) + 0.6); y += 5.6;
+    wl.forEach(l => { font('normal', 8.9, C.muted); pdf.text(l, M + 12, y + base(8.9)); y += lh(8.9, 1.36); });
+    fl.forEach(l => { font('bold', 8.9, C.ink); pdf.text(l, M + 12, y + base(8.9)); y += lh(8.9, 1.36); });
+    y += 3;
+  });
+  else para('Rien d’urgent : les points mesurés sont corrects.', { color: C.muted });
   para('Estimations fondées sur des données publiques : elles ne garantissent aucun résultat.', { size: 7.8, color: C.muted });
 
   /* =============== DIAGNOSTIC =============== */
@@ -373,6 +390,10 @@ export function buildReportPdf(JsPDF, m) {
     { label: 'SEO · être trouvé sur Google', value: m.pillars.seo.value != null ? String(m.pillars.seo.value) : '-', suffix: m.pillars.seo.value != null ? '/100' : '', sub: levelOf(m.pillars.seo.value) + ' · ' + m.pillars.seo.measured + ' contrôles', tone: toneOf(m.pillars.seo.value), bar: m.pillars.seo.value },
     { label: 'GEO · être cité par les assistants IA', value: m.pillars.geo.value != null ? String(m.pillars.geo.value) : '-', suffix: m.pillars.geo.value != null ? '/100' : '', sub: levelOf(m.pillars.geo.value) + ' · ' + m.pillars.geo.measured + ' contrôles', tone: toneOf(m.pillars.geo.value), bar: m.pillars.geo.value },
   ]);
+  twoLists(
+    { title: 'Ce qui fonctionne', tone: 'good', items: m.strengths.items.slice(0, 4), empty: 'Aucun point fort n’a pu être établi sur les critères mesurés.' },
+    { title: 'Ce qui vous freine', tone: 'bad', items: m.weaknesses.items.slice(0, 4), empty: 'Aucun point faible relevé sur les critères mesurés.' },
+  );
   if (m.score.range) para(`Fourchette possible selon les contrôles non mesurés : ${m.score.range.low} à ${m.score.range.high} /100.`, { size: 8.4, color: C.muted });
   if (cats.length) {
     table([{ w: 70 }, { w: 58 }, { w: 22, align: 'right' }, { w: 28 }], ['Catégorie', 'Score', 'Mesurés', 'Niveau'],

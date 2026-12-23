@@ -121,10 +121,9 @@
   background: var(--ds-bg-1); border-top: 1px solid var(--ds-line-soft); box-shadow: var(--ds-shadow-nav);
 }
 .ds-l-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: var(--ds-touch); padding: var(--ds-s-2) 2px; border: 0; background: transparent; color: var(--ds-muted); font-size: 0.75rem; font-weight: 600; line-height: 1.1; }
-.ds-l-tab .ds-icon { width: 24px; height: 24px; }
-.ds-l-tab__ico { display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--ds-r-pill); }
+.ds-l-tab__ico { display: grid; place-items: center; width: 56px; height: 34px; border-radius: var(--ds-r-pill); }
 .ds-l-tab.is-active { color: var(--ds-text); font-weight: 700; }
-.ds-l-tab.is-active .ds-l-tab__ico { background: var(--ds-sun); color: var(--ds-on-sun); }
+.ds-l-tab.is-active .ds-l-tab__ico { background: var(--ds-accent-soft); }
 
 /* ---------- Bandeau d'accueil de l'espace connecté : la rue du portefeuille ---------- */
 .ds-hero { display: grid; gap: var(--ds-s-5); padding: var(--ds-s-5) 0 0; border-radius: var(--ds-r-lg); background: var(--ds-grad-hero); color: var(--ds-brand-text); overflow: hidden; }

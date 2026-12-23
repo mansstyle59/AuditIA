@@ -5,7 +5,9 @@
 // pas de non analysé ; puis, par le moteur, mise à jour de `clients.details` et de `audits`.
 import { createAuditEngine } from '../audit/engine.js';
 import { insertAudit, dataErrorMessage } from '../data/queries.js';
-import { reusableAudit, newAuditRow, applyAuditResult, AUDIT_TITLE } from '../data/audits.js';
+import { reusableAudit, newAuditRow, applyAuditResult, auditAnalysis, AUDIT_TITLE } from '../data/audits.js';
+import { clientCategory } from '../data/portfolio.js';
+import { openPresentation } from './views/brief.js';
 import { liveHtml, bannerHtml } from './views/audit-live.js';
 import { auditsResultsHtml } from './views/audits.js';
 import { escHtml } from '../core/utils.js';
@@ -13,7 +15,7 @@ import { escHtml } from '../core/utils.js';
 /* ctx : getUser(), getData(), setData(data), getSupabase(), rerender(), reload(), open(auditId)
          → rerender = recomposition complète de l'écran courant ; reload = rechargement silencieux des données. */
 export function createAuditController(ctx) {
-  const s = { notice: null, launching: false, tick: null, filter: { q: '', state: '' } };
+  const s = { notice: null, launching: false, tick: null, filter: { q: '', state: '' }, tab: 'brief', tabFor: null };
   let gen = 0, sb = null;   // client Supabase résolu au lancement (le moteur le lit de façon synchrone)
 
   const engine = createAuditEngine({
@@ -121,6 +123,20 @@ export function createAuditController(ctx) {
     el.querySelector('[data-confirm-yes]').focus();
   }
 
+  // Message client : rien n'est envoyé par AuditIA ; on copie, ou on ouvre le partage du téléphone.
+  async function sendBrief(share) {
+    const box = document.getElementById('briefMsg'), out = document.getElementById('briefMsgState');
+    if (!box) return;
+    const say = x => { if (out) out.textContent = x; };
+    try {
+      if (share && navigator.share) { await navigator.share({ text: box.value }); say('Partage ouvert.'); return; }
+      await navigator.clipboard.writeText(box.value); say('Message copié : collez-le dans WhatsApp, un SMS ou un e-mail.');
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      box.focus(); box.select(); say('Copie automatique impossible : le texte est sélectionné, copiez-le.');
+    }
+  }
+
   return {
     engine, state: s,
     runningId: () => engine.runningAuditId(),
@@ -138,6 +154,8 @@ export function createAuditController(ctx) {
       return true;
     },
     filter: () => s.filter,
+    // Onglet du dossier : chaque dossier s'ouvre sur le résumé client
+    dossierTab(id) { if (String(s.tabFor) !== String(id)) { s.tabFor = id; s.tab = 'brief'; } return s.tab; },
     /* Clic : renvoie true si le clic a été traité. */
     onClick(t) {
       const l = t.closest('[data-audit-launch]');
@@ -146,6 +164,17 @@ export function createAuditController(ctx) {
       if (r) { run(r.dataset.auditRun); return true; }
       if (t.closest('[data-audit-ack]')) { engine.dismiss(); ctx.rerender(); return true; }
       if (t.closest('[data-audit-dismiss]')) { s.notice = null; ctx.rerender(); return true; }
+      const dt = t.closest('[data-dossier-tab]');
+      if (dt) { s.tab = dt.dataset.dossierTab; ctx.rerender(); return true; }
+      const pr = t.closest('[data-brief-present]');
+      if (pr) {
+        const data = ctx.getData(), a = data.audits.find(x => String(x.id) === String(pr.dataset.briefPresent));
+        const c = a && data.clients.find(x => String(x.id) === String(a.client_id)) || null;
+        const an = a && auditAnalysis(a, c);
+        if (an && an.done) openPresentation(an.brief, c ? clientCategory(c) : '');
+        return true;
+      }
+      if (t.closest('[data-brief-copy]') || t.closest('[data-brief-share]')) { sendBrief(!!t.closest('[data-brief-share]')); return true; }
       const st = t.closest('[data-audit-state]');
       if (st) { s.filter.state = s.filter.state === st.dataset.auditState ? '' : st.dataset.auditState; ctx.rerender(); return true; }
       return false;

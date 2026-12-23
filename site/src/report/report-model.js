@@ -272,6 +272,7 @@ export function buildReport(audit, client, allAudits = [], now = new Date()) {
     rankings: buildRankings(si),
     presence,
     history: null, summary: [],
+    brief: an.brief,   // résumé en mots simples, identique à celui de l'écran
   };
   m.history = buildHistory(audit, allAudits, scoreVal);
   m.summary = summaryText(m);

@@ -5,6 +5,8 @@ import { icon, btn, card, badge, scoreBadge, scoreTone, bar, emptyState, avatar,
 import { auditList, auditAnalysis, auditDate, clientAuditHistory } from '../../data/audits.js';
 import { escHtml, safeHttpUrl } from '../../core/utils.js';
 import { clientCategory } from '../../data/portfolio.js';
+import { plainTitle } from '../../audit/client-brief.js';
+import { briefView } from './brief.js';
 import { pageBand, shopBand } from './hero.js';
 import { liveHtml, bannerSlot } from './audit-live.js';
 
@@ -81,8 +83,8 @@ function planCard(an) {
   const items = an.plan.map((x, i) => {
     const e = extra.get(x.t) || {};
     const href = e.where && safeHttpUrl(e.where.href);
-    const meta = [x.axis, e.effort ? 'Effort : ' + e.effort : '', e.gain != null ? 'Gain estimé : +' + e.gain + ' pts' : ''].filter(Boolean).join(' · ');
-    return `<li class="ds-plan"><span class="ds-plan__n">${i + 1}</span><div class="ds-plan__body"><div class="ds-plan__top"><b>${escHtml(x.t)}</b>${badge('Priorité ' + x.p.toLowerCase(), tone(x.p))}</div>
+    const meta = [plainTitle(x.t) ? x.t : '', x.axis, e.effort ? 'Effort : ' + e.effort : '', e.gain != null ? 'Gain estimé : +' + e.gain + ' pts' : ''].filter(Boolean).join(' · ');
+    return `<li class="ds-plan"><span class="ds-plan__n">${i + 1}</span><div class="ds-plan__body"><div class="ds-plan__top"><b>${escHtml(plainTitle(x.t) || x.t)}</b>${badge('Priorité ' + x.p.toLowerCase(), tone(x.p))}</div>
       <p>${escHtml(x.d)}</p><span class="ds-row__meta">${escHtml(meta)}</span>${href ? `<a class="ds-linkbtn" href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${escHtml(e.where.t)} ↗</a>` : ''}</div></li>`;
   }).join('');
   return card({ title: 'Plan d’action', body: `<ol class="ds-plans">${items}</ol><p class="ds-row__meta">Actions issues des seuls contrôles mesurés et non conformes.</p>` });
@@ -274,7 +276,11 @@ export function auditDossierView(a, c, d, ctl) {
     });
     return `${common}${head}${ended}${intro}${c ? clientCard(c) : ''}`;
   }
-  const main = `${scoreCard(an)}${planCard(an)}${recoCard(an)}${criteriaCard(an)}`;
-  const side = `${strengthsCard(an)}${unavailableCard(an, run)}${lighthouseCard(an)}${competitorsCard(an)}${rankingsCard(an)}${presenceCard(an)}${historyCard(clientAuditHistory(d.audits, a.client_id), a.id)}${clientCard(c)}`;
-  return `${common}${head}${ended}<div class="ds-detail ds-dossier"><div class="ds-d-stack ds-detail__main">${main}</div><div class="ds-d-stack ds-detail__side">${side}</div></div>`;
+  const tab = ctl.dossierTab ? ctl.dossierTab(a.id) : 'brief';
+  const tabs = `<div class="ds-seg ds-seg--3" role="tablist" aria-label="Contenu du dossier">${[['brief', 'Résumé client'], ['plan', 'À faire'], ['detail', 'Détails']].map(([id, label]) => `<button type="button" role="tab" class="ds-seg__btn${tab === id ? ' is-on' : ''}" aria-selected="${tab === id}" data-dossier-tab="${id}">${label}</button>`).join('')}</div>`;
+  const cols = (main, side) => `<div class="ds-detail ds-dossier"><div class="ds-d-stack ds-detail__main">${main}</div><div class="ds-d-stack ds-detail__side">${side}</div></div>`;
+  const panel = tab === 'plan' ? cols(planCard(an), recoCard(an) || strengthsCard(an))
+    : tab === 'detail' ? cols(`${scoreCard(an)}${criteriaCard(an)}${lighthouseCard(an)}`, `${strengthsCard(an)}${competitorsCard(an)}${rankingsCard(an)}${presenceCard(an)}${unavailableCard(an, run)}${historyCard(clientAuditHistory(d.audits, a.client_id), a.id)}${clientCard(c)}`)
+      : briefView(an.brief, a.id);
+  return `${common}${head}${ended}${tabs}<div class="ds-d-stack" role="tabpanel">${panel}</div>`;
 }

@@ -3,6 +3,7 @@
 // Aucune statistique commerciale : seuls des faits du produit sont affichés. Les rapports montrés sont des exemples fictifs.
 import { streetSvg, storefrontSvg, featIcon, reportPreviewHtml, EXAMPLE_STREET } from '../illustrations.js';
 import { icon } from '../components/ui.js';
+import { navIcon } from '../components/nav-icons.js';
 
 const TAGLINE = 'Auditer mieux, décider plus clairement';
 
@@ -145,7 +146,7 @@ export function landingScreen({ loginCard }) {
       <section class="ds-l-login ds-l-wrap" id="connexion" aria-label="Connexion">${loginCard}</section>
     </main>
     <footer class="ds-l-foot ds-l-wrap"><p>AuditIA par WebbIA. ${TAGLINE}.</p><p>Les illustrations et rapports présentés sont des exemples fictifs de démonstration.</p></footer>
-    <nav class="ds-l-tabbar" aria-label="Navigation principale">${TABS.map((t, i) => `<button type="button" class="ds-l-tab${i === 0 ? ' is-active' : ''}" data-scroll="${t.id}"><span class="ds-l-tab__ico">${icon(t.ico)}</span><span>${t.label}</span></button>`).join('')}</nav>
+    <nav class="ds-l-tabbar" aria-label="Navigation principale">${TABS.map((t, i) => `<button type="button" class="ds-l-tab${i === 0 ? ' is-active' : ''}" data-scroll="${t.id}"><span class="ds-l-tab__ico">${navIcon(t.ico)}</span><span>${t.label}</span></button>`).join('')}</nav>
   </div>`;
 }
 

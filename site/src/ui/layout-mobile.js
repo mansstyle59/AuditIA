@@ -1,5 +1,6 @@
 // AuditIA — coquille mobile : en-tête opaque, contenu, barre de navigation fixe en bas.
-import { NAV, icon, navBadge } from './components/ui.js';
+import { NAV, navBadge } from './components/ui.js';
+import { navIcon } from './components/nav-icons.js';
 import { escHtml } from '../core/utils.js';
 import { brandMarkHtml, brandNameHtml } from './components/brand.js';
 
@@ -7,7 +8,7 @@ export function mobileShell({ title, active, body, brand = null, counts = {} }) 
   const tabs = NAV.map(item => {
     const current = item.id === active;
     return `<button type="button" class="ds-m-tab${current ? ' is-active' : ''}" data-nav="${item.id}"${current ? ' aria-current="page"' : ''}>
-      <span class="ds-m-tab__ico">${icon(item.icon)}${navBadge(counts[item.id])}</span><span>${escHtml(item.label)}</span>
+      <span class="ds-m-tab__ico">${navIcon(item.icon)}${navBadge(counts[item.id])}</span><span>${escHtml(item.label)}</span>
     </button>`;
   }).join('');
 
