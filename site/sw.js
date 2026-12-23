@@ -53,6 +53,7 @@ const ASSETS = [
   './src/api/audit-sources.js',
   './src/data/audits.js',
   './src/api/places.js',
+  './src/api/places-sweep.js',
   './src/api/secure-api.js',
   './src/ui/layout-desktop.js',
   './src/ui/layout-mobile.js',

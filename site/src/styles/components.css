@@ -480,7 +480,8 @@ button.ds-tier { cursor: pointer; }
 .ds-follow { display: grid; gap: var(--ds-s-3); } .ds-follow__btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-2); } .ds-follow__btns .ds-chip { min-height: var(--ds-touch); padding-inline: var(--ds-s-2); font-size: var(--ds-fs-sm); } .ds-follow .ds-hint { margin: 0; }
 /* Prospects */
 .ds-setnav.ds-setnav--row { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ds-setnav--row .ds-setnav__btn b { font-size: clamp(0.6875rem, 3.1vw, 0.875rem); }
-.ds-checks { display: grid; gap: var(--ds-s-1); margin: 0; padding: 0; border: 0; min-width: 0; } .ds-check { display: flex; align-items: center; gap: var(--ds-s-3); min-height: var(--ds-touch); cursor: pointer; } .ds-check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ds-primary); }
+.ds-more { display: grid; gap: var(--ds-s-3); border-color: var(--ds-primary); } .ds-more .ds-hint { margin: 0; }
+.ds-note--ok { background: var(--ds-ok-bg); color: var(--ds-ok-fg); padding: var(--ds-s-3) var(--ds-s-4); border-radius: var(--ds-r-sm); font-size: var(--ds-fs-sm); }
 .ds-place__contact { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); } .ds-place__contact .ds-btn { flex: 1 1 130px; padding-inline: var(--ds-s-2); font-size: var(--ds-fs-sm); }
 .ds-why { list-style: none; margin: 0 0 var(--ds-s-4); padding: 0; display: grid; gap: var(--ds-s-4); } .ds-why li { display: flex; gap: var(--ds-s-3); align-items: center; } .ds-why small { display: block; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
 /* Très petits écrans : le texte et le bouton du bandeau d'abord ; tablettes : la rue garde une hauteur raisonnable */

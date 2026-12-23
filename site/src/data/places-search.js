@@ -16,12 +16,10 @@ export function parseTarget(raw) {
   return parsed;
 }
 
-// Recherche guidée (métier, ville, critères) : construit la phrase que parseTarget sait lire.
+// Recherche guidée (métier, ville)
 export const JOBS = ['Restaurants', 'Boulangeries', 'Cafés', 'Coiffeurs', 'Instituts de beauté', 'Fleuristes', 'Garages', 'Plombiers', 'Électriciens', 'Hôtels', 'Pharmacies', 'Salles de sport', 'Agences immobilières'];
-export function buildTarget({ job = '', city = '', noSite = false, low = false, known = false }) {
-  const where = String(city).trim();
-  return [`${job || 'Commerces'}${where ? ' à ' + where : ''}`, noSite && 'sans site web', low && 'mal notés', known && 'au moins 20 avis'].filter(Boolean).join(' ');
-}
+// Tri des résultats déjà reçus : aucun nouvel appel à Google
+export const VIEWS = [['', 'Tous', () => true], ['noSite', 'Sans site web', p => !p.website], ['low', 'Note sous 4', p => p.rating != null && p.rating < 4], ['few', 'Moins de 30 avis', p => Number(p.reviews || 0) < 30]];
 
 // Meilleur potentiel d'abord ; les commerces déjà suivis passent à la fin.
 export function sortProspects(rows, clients) {

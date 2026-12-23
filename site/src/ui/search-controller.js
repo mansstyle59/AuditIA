@@ -2,8 +2,9 @@
 // Aucune écriture hors de l'ajout d'un commerce (table clients). Les résultats périmés sont ignorés.
 // Migration LOT 8 : les appels Google passent par le proxy serveur (secure-api). Le navigateur ne lit plus aucune clé.
 // Si la clé n'est pas configurée côté serveur, le proxy répond 424 : l'erreur est affichée avec errKind 'config'.
-import { PlacesError, searchText, searchNearby, autocomplete, placeDetails, getBrowserPosition } from '../api/places.js';
-import { parseTarget, buildTarget, sortProspects, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene } from '../data/places-search.js';
+import { PlacesError, searchText, autocomplete, placeDetails, getBrowserPosition } from '../api/places.js';
+import { parseTarget, sortProspects, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene } from '../data/places-search.js';
+import { startSweep, runPass, findTown, CALLS_PER_PASS } from '../api/places-sweep.js';
 import { cleanSiret, isValidSiret, searchSirene } from '../api/sirene.js';
 import { norm } from '../core/utils.js';
 import { insertClient, dataErrorMessage } from '../data/queries.js';
@@ -11,9 +12,9 @@ import { prospectsView, outHtml, noticeHtml } from './views/prospects.js';
 
 const fresh = () => ({
   tab: 'nl', key: { status: 'idle', error: '' }, notice: null, adding: false, last: null,
-  guide: { job: '', city: null, noSite: true, low: false, known: false },
-  nl: { q: '', status: 'idle', rows: [], parsed: null, raw: 0, removed: 0, error: '', errKind: '' },
-  nearby: { status: 'idle', rows: [], raw: 0, error: '', errKind: '', city: '', mode: 'gps', msg: '' },
+  guide: { job: '', city: null }, near: { job: '', km: 5 }, view: '', shown: 30,
+  nl: { q: '', status: 'idle', rows: [], parsed: null, raw: 0, removed: 0, error: '', errKind: '', sweep: null, where: '', msg: '' },
+  nearby: { status: 'idle', rows: [], raw: 0, error: '', errKind: '', city: '', msg: '', sweep: null, where: '' },
   siret: { q: '', status: 'idle', business: null, googleRows: [], error: '' },
   manual: { q: '', status: 'idle', suggestions: [], error: '', picked: null, pickStatus: 'idle', pickError: '' },
 });
@@ -57,8 +58,8 @@ export function createSearchController(ctx) {
     const text = String(q || '').trim();
     if (!text) return;
     s.nl.q = text; s.last = { type: 'nl', arg: text }; s.notice = null;
-    const g = gen, parsed = parseTarget(text);
-    s.nl = { ...s.nl, status: 'loading', rows: [], parsed, error: '', errKind: '' };
+    const g = gen, parsed = parseTarget(text); s.view = ''; s.shown = 30;
+    s.nl = { ...s.nl, status: 'loading', rows: [], parsed, sweep: null, msg: '', error: '', errKind: '' };
     ctx.rerender();
     try {
       const raw = await searchText(getClient, parsed);
@@ -72,51 +73,65 @@ export function createSearchController(ctx) {
     ctx.rerender(); showOut();
   }
 
-  // ----- commerces proches -----
-  async function runNearby() {
-    if (s.nearby.status === 'loading') return;
-    s.last = { type: 'nearby' }; s.notice = null;
-    const g = gen;
-    s.nearby = { ...s.nearby, status: 'loading', rows: [], error: '', errKind: '', mode: 'gps', msg: 'Autorisez la localisation si le navigateur vous le demande…' };
-    ctx.rerender();
-    let pos;
-    try { pos = await getBrowserPosition(); }
-    catch (e) {
-      if (!live(g)) return;
-      // Position refusée ou indisponible : repli sur la recherche par ville
-      s.nearby = { ...s.nearby, status: 'denied', error: msgOf(e), errKind: 'geo' };
-      ctx.rerender(); return;
-    }
-    if (!live(g)) return;
-    s.nearby.msg = 'Recherche des établissements proches…'; ctx.rerender();
+  // ----- recherche complète d'une zone (ville choisie ou position) : slot = 'nl' ou 'nearby' -----
+  const keepTown = town => p => !town || !p.city || norm(p.city) === norm(town);
+  async function pass(slot) {
+    const st = s[slot], g = gen, sw = st.sweep;
+    if (!sw || st.status === 'loading') return;
+    const first = !st.rows.length, total = Math.min(CALLS_PER_PASS, sw.queue.length), before = sw.calls;
+    const rows = () => sortProspects([...sw.found.values()].filter(keepTown(st.town)), clients());
+    const say = () => { s[slot].msg = `${rows().length} commerces trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
+    s[slot] = { ...st, status: 'loading', more: !first, error: '', errKind: '', msg: 'Google est interrogé métier par métier…' };
+    ctx.rerender(); if (first) showOut();
     try {
-      const rows = await searchNearby(getClient, pos);
+      await runPass(getClient, sw, { onProgress: () => { if (live(g) && s[slot].sweep === sw) say(); }, alive: () => live(g) });
+      if (!live(g) || s[slot].sweep !== sw) return;
+      s[slot] = { ...s[slot], status: 'done', more: false, rows: rows(), raw: sw.found.size, removed: 0, parsed: null };
+    } catch (e) {
+      if (!live(g) || s[slot].sweep !== sw) return;
+      s[slot] = { ...s[slot], status: 'error', more: false, errKind: kindOf(e), error: msgOf(e) };
+    }
+    ctx.rerender(); if (first) showOut();
+  }
+  function begin(slot, zone, where, town = '') {
+    s.view = ''; s.shown = 30; s.notice = null; s.last = { type: 'sweep', slot, zone, where, town };
+    s[slot] = { ...s[slot], status: 'idle', rows: [], sweep: startSweep(zone), where, town };
+    return pass(slot);
+  }
+
+  async function runCity(slot, city, job) {
+    const g = gen;
+    s.last = { type: 'city', slot, city, job };
+    s[slot] = { ...s[slot], status: 'loading', more: false, rows: [], sweep: null, msg: 'Localisation de la ville…', error: '', errKind: '' };
+    ctx.rerender();
+    try {
+      const t = await findTown(city);
       if (!live(g)) return;
-      s.nearby = { ...s.nearby, status: 'done', rows: sortProspects(rows, clients()), raw: rows.length, mode: 'gps' };
+      if (t) return begin(slot, { lat: t.lat, lng: t.lng, radius: t.radius, job }, `à ${t.name} (${t.dep})`, t.name);
+      s[slot] = { ...s[slot], status: 'error', errKind: 'town', error: `« ${city} » n’est pas une commune connue. Vérifiez l’orthographe, ou indiquez son code postal.` };
     } catch (e) {
       if (!live(g)) return;
-      s.nearby = { ...s.nearby, status: 'error', errKind: kindOf(e), error: msgOf(e) };
+      s[slot] = { ...s[slot], status: 'error', errKind: kindOf(e), error: msgOf(e) };
     }
     ctx.rerender(); showOut();
   }
 
-  async function runCity(city) {
-    const c = String(city || '').trim();
-    s.nearby.city = c;
-    if (!c) return;
-    s.last = { type: 'city', arg: c }; s.notice = null;
-    const g = gen;
-    s.nearby = { ...s.nearby, status: 'loading', rows: [], error: '', errKind: '', mode: 'city', msg: 'Recherche des commerces de ' + c + '…' };
+  async function runNearby() {
+    if (s.nearby.status === 'loading') return;
+    s.last = { type: 'nearby' }; s.notice = null;
+    const g = gen, { job, km } = s.near;
+    s.nearby = { ...s.nearby, status: 'loading', more: false, rows: [], sweep: null, error: '', errKind: '', msg: 'Autorisez la localisation si le navigateur vous le demande…' };
     ctx.rerender();
     try {
-      const rows = await searchText(getClient, parseTarget('commerces ' + c));
+      const pos = await getBrowserPosition();
       if (!live(g)) return;
-      s.nearby = { ...s.nearby, status: 'done', rows: sortProspects(rows, clients()), raw: rows.length, mode: 'city' };
+      return begin('nearby', { lat: pos.latitude, lng: pos.longitude, radius: km * 1000, job }, `à moins de ${km} km`);
     } catch (e) {
       if (!live(g)) return;
-      s.nearby = { ...s.nearby, status: 'error', errKind: kindOf(e), error: msgOf(e) };
+      // Position refusée ou indisponible : repli sur la recherche par ville
+      s.nearby = { ...s.nearby, status: 'denied', error: msgOf(e), errKind: 'geo' };
+      ctx.rerender(); showOut();
     }
-    ctx.rerender();
   }
 
   // ----- recherche par SIRET : registre officiel, puis fiche Google correspondante -----
@@ -250,6 +265,10 @@ export function createSearchController(ctx) {
     onClick(t) {
       const tab = t.closest('[data-ps-tab]');
       if (tab) { s.tab = tab.dataset.psTab; s.notice = null; ctx.rerender(); return true; }
+      if (t.closest('[data-ps-continue]')) { pass(s.tab === 'nearby' ? 'nearby' : 'nl'); return true; }
+      if (t.closest('[data-ps-showmore]')) { s.shown += 30; refresh(); return true; }
+      const vw = t.closest('[data-ps-view]');
+      if (vw) { s.view = vw.dataset.psView; s.shown = 30; refresh(); return true; }
       const ct = t.closest('[data-ps-city]');
       if (ct) { s.guide.city = ct.dataset.psCity; const i = document.querySelector('[data-psg="city"]'); if (i) i.value = s.guide.city; return true; }
       const ex = t.closest('[data-ps-example]');
@@ -258,7 +277,7 @@ export function createSearchController(ctx) {
       if (t.closest('[data-ps-keyretry]')) { s.key = { status: 'idle', error: '' }; ensureKey(); ctx.rerender(); return true; }
       if (t.closest('[data-ps-retry]')) {
         const l = s.last || { type: s.tab };
-        if (l.type === 'city') runCity(l.arg); else if (l.type === 'nearby') runNearby(); else if (l.type === 'siret') runSiret(l.arg); else runNl(l.arg || s.nl.q);
+        if (l.type === 'city') runCity(l.slot, l.city, l.job); else if (l.type === 'sweep') begin(l.slot, l.zone, l.where, l.town); else if (l.type === 'nearby') runNearby(); else if (l.type === 'siret') runSiret(l.arg); else runNl(l.arg || s.nl.q);
         return true;
       }
       if (t.closest('[data-ps-add-siret]')) {
@@ -280,13 +299,14 @@ export function createSearchController(ctx) {
     onSubmit(form) {
       if (form.id === 'psGuideForm') {
         const f = form.elements;
-        s.guide = { job: f.job.value, city: f.city.value.trim(), noSite: f.noSite.checked, low: f.low.checked, known: f.known.checked };
+        s.guide = { job: f.job.value, city: f.city.value.trim() };
         if (!s.guide.city) { s.notice = { kind: 'error', text: 'Indiquez une ville pour lancer la recherche.' }; refresh(); f.city.focus(); return true; }
-        runNl(buildTarget(s.guide)); return true;
+        s.notice = null; runCity('nl', s.guide.city, s.guide.job); return true;
       }
       if (form.id === 'psNlForm') { runNl(form.elements.query.value); return true; }
       if (form.id === 'psSiretForm') { runSiret(form.elements.siret.value); return true; }
-      if (form.id === 'psCityForm') { runCity(form.elements.city.value); return true; }
+      if (form.id === 'psCityForm') { const c = form.elements.city.value.trim(); s.nearby.city = c; if (c) runCity('nearby', c, s.near.job); return true; }
+      if (form.id === 'psNearForm') { s.near = { job: form.elements.job.value, km: Number(form.elements.km.value) || 5 }; runNearby(); return true; }
       if (form.id === 'psAddForm') {
         const f = form.elements, p = s.manual.picked || {};
         const over = { name: f.name.value, city: f.city.value, category: f.category.value, website: f.website.value };
@@ -296,7 +316,8 @@ export function createSearchController(ctx) {
       return false;
     },
     onInput(el) {
-      if (el.matches('[data-psg]')) { s.guide[el.dataset.psg] = el.type === 'checkbox' ? el.checked : el.value; return true; }
+      if (el.matches('[data-psg]')) { s.guide[el.dataset.psg] = el.value; return true; }
+      if (el.matches('[data-psn]')) { s.near[el.dataset.psn] = el.dataset.psn === 'km' ? Number(el.value) : el.value; return true; }
       if (el.matches('[data-ps-nlq]')) { s.nl.q = el.value; return true; }
       if (el.matches('[data-ps-siretq]')) { s.siret.q = el.value; return true; }
       if (el.matches('[data-ps-ac]')) { onAcInput(el.value); return true; }
