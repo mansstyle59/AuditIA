@@ -48,6 +48,6 @@ export function clientsResultsHtml(data, ui) {
 }
 
 export function clientsView(data, ui) {
-  return `${card({ body: `<div class="ds-d-stack">${clientsToolbarHtml(ui)}<div class="ds-d-actions">${btn({ label: 'Ajouter un commerce', attrs: 'data-nav="prospects"' })}</div></div>` })}
+  return `${card({ body: `<div class="ds-d-stack">${clientsToolbarHtml(ui)}<div class="ds-d-actions">${btn({ label: 'Ajouter un commerce', ico: 'plus', attrs: 'data-nav="prospects"' })}</div></div>` })}
     <div class="ds-d-stack" id="clientsResults">${clientsResultsHtml(data, ui)}</div>`;
 }

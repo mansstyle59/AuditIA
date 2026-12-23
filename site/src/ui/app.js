@@ -136,12 +136,12 @@ function busy(btn, on, label) {
 
 const val = id => (document.getElementById(id)?.value || '').trim();
 
-/* Thème de la page : sombre pour l'accueil public et la connexion, clair pour l'espace de travail.
-   La couleur de la barre du navigateur suit l'en-tête affiché (blanc ou violet nuit). */
+/* Thème de la page : même thème clair partout, tailles plus généreuses sur la page publique.
+   La couleur de la barre du navigateur suit l'en-tête affiché (blanc). */
 function setLayout(name) {
   document.documentElement.dataset.layout = name;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', name === 'auth' ? '#1A0838' : '#FFFFFF');
+  if (meta) meta.setAttribute('content', '#FFFFFF');
 }
 
 /* ---------- Espace protégé ---------- */

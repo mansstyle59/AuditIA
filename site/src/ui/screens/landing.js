@@ -1,7 +1,8 @@
 // AuditIA — page d'accueil publique (avant connexion) : composition marketing, affichage uniquement.
 // Mobile et ordinateur ont des compositions différentes (menu, illustration, grille) ; le texte est commun.
 // Aucune statistique commerciale : seuls des faits du produit sont affichés. Les rapports montrés sont des exemples fictifs.
-import { laptopSvg, phoneSvg, featIcon, reportPreviewHtml } from '../illustrations.js';
+import { streetSvg, storefrontSvg, featIcon, reportPreviewHtml, EXAMPLE_STREET } from '../illustrations.js';
+import { icon } from '../components/ui.js';
 
 const TAGLINE = 'Auditer mieux, décider plus clairement';
 
@@ -14,29 +15,23 @@ const NAV = [
 ];
 
 const WHY = [
-  { ico: 'search', title: 'Audit complet', text: 'Analyse de votre visibilité et de votre présence en ligne.' },
-  { ico: 'chart', title: 'Rapport pro', text: 'Un rapport clair, illustré et prêt à remettre à vos clients.' },
-  { ico: 'bolt', title: 'Plan d’action', text: 'Des recommandations concrètes et priorisées pour progresser.' },
-  { ico: 'target', title: 'Visibilité locale', text: 'Repérez ce qui freine un commerce local et ce qu’il faut corriger en premier.' },
-];
-
-const FACTS = [
-  { ico: 'chart', value: 'SEO + GEO', label: 'Deux axes d’analyse' },
-  { ico: 'target', value: '/100', label: 'Score et plan d’action' },
-  { ico: 'shop', value: 'PDF', label: 'Rapport à remettre' },
+  { ico: 'search', tone: 'blue', title: 'Audit complet', text: 'Analyse de votre visibilité et de votre présence en ligne.' },
+  { ico: 'file', tone: 'violet', title: 'Rapport pro', text: 'Un rapport clair, illustré et prêt à remettre à vos clients.' },
+  { ico: 'bolt', tone: 'yellow', title: 'Plan d’action', text: 'Des recommandations concrètes et priorisées pour progresser.' },
+  { ico: 'target', tone: 'pink', title: 'Visibilité locale', text: 'Repérez ce qui freine un commerce local et ce qu’il faut corriger en premier.' },
 ];
 
 const FOR_WHO = [
-  { ico: 'shop', label: 'Commerçants indépendants' },
-  { ico: 'chef', label: 'Restaurants & Cafés' },
-  { ico: 'tools', label: 'Artisans & Services' },
+  { shop: 'mode', score: 80, label: 'Commerçants indépendants', text: 'Boutiques, fleuristes, bijouteries, coiffeurs' },
+  { shop: 'restaurant', score: 80, label: 'Restaurants et cafés', text: 'Restaurants, boulangeries, bars, traiteurs' },
+  { shop: 'artisan', score: 80, label: 'Artisans et services', text: 'Plombiers, électriciens, garages, multiservices' },
 ];
 
 const TABS = [
-  { id: 'top', label: 'Accueil', d: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
-  { id: 'fonctionnalites', label: 'Fonctions', d: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>' },
-  { id: 'exemples', label: 'Exemples', d: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>' },
-  { id: 'connexion', label: 'Connexion', d: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' },
+  { id: 'top', label: 'Accueil', ico: 'home' },
+  { id: 'fonctionnalites', label: 'Fonctions', ico: 'bolt' },
+  { id: 'exemples', label: 'Exemples', ico: 'chart' },
+  { id: 'connexion', label: 'Connexion', ico: 'user' },
 ];
 
 const svgIcon = d => `<svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
@@ -45,7 +40,7 @@ const scrollBtn = (id, label, cls) => `<button type="button" class="${cls}" data
 function header() {
   return `<header class="ds-l-head" id="top">
     <div class="ds-l-wrap ds-l-head__in">
-      <a class="ds-l-logo" href="./" aria-label="AuditIA par WebbIA — accueil"><img src="./auditia-logo-dark.svg?v=4" alt="AuditIA par WebbIA" width="250" height="72"></a>
+      <a class="ds-l-logo" href="./" aria-label="AuditIA par WebbIA — accueil"><img src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></a>
       <nav class="ds-l-nav" aria-label="Navigation du site">${NAV.map((n, i) => scrollBtn(n.id, n.label, 'ds-l-nav__item' + (i === 0 ? ' is-active' : ''))).join('')}</nav>
       <div class="ds-l-cta">${scrollBtn('connexion', 'Connexion', 'ds-btn ds-l-btn')}${scrollBtn('connexion', 'Lancer un audit', 'ds-btn ds-btn--primary ds-l-btn')}</div>
       <button type="button" class="ds-l-burger" data-menu-toggle aria-expanded="false" aria-controls="lMenu" aria-label="Ouvrir le menu">${svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
@@ -58,26 +53,25 @@ function header() {
 }
 
 function hero() {
-  return `<section class="ds-l-hero ds-l-wrap" aria-labelledby="lTitle">
+  return `<section class="ds-l-hero" aria-labelledby="lTitle"><div class="ds-l-wrap ds-l-hero__in">
     <div class="ds-l-hero__text">
-      <p class="ds-l-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.6 5.2 3.2 7.8 8.4 8.4-5.2.6-7.8 3.2-8.4 8.4-.6-5.2-3.2-7.8-8.4-8.4C8.8 10.8 11.4 8.2 12 3z" fill="currentColor"/></svg>Portfolio – AuditIA</p>
-      <h1 id="lTitle" class="ds-l-title">L’outil d’audit complet pour les <span class="ds-l-grad">commerçants</span></h1>
-      <p class="ds-l-lead">Analyse, visibilité, performance et plan d’action pour développer votre activité locale.</p>
-      <div class="ds-l-actions">${scrollBtn('fonctionnalites', 'Découvrir AuditIA', 'ds-btn ds-btn--primary ds-l-btn ds-l-btn--lg')}${scrollBtn('exemples', 'Voir un exemple', 'ds-btn ds-l-btn ds-l-btn--lg')}</div>
-      <ul class="ds-l-facts">${FACTS.map(f => `<li>${featIcon(f.ico)}<strong>${f.value}</strong><span>${f.label}</span></li>`).join('')}</ul>
+      <h1 id="lTitle" class="ds-l-title">Votre vitrine est-elle allumée sur Google et dans les IA&nbsp;?</h1>
+      <p class="ds-l-lead">AuditIA mesure la visibilité d’un commerce local, lui donne un score sur 100 et prépare le plan d’action pour l’améliorer.</p>
+      <div class="ds-l-actions">${scrollBtn('exemples', 'Voir un exemple', 'ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}${scrollBtn('fonctionnalites', 'Découvrir AuditIA', 'ds-btn ds-btn--ghost ds-l-btn ds-l-btn--lg')}</div>
     </div>
-    <div class="ds-l-hero__visual">${laptopSvg()}${phoneSvg()}<p class="ds-l-caption">Illustration de démonstration — exemple fictif</p></div>
-  </section>`;
+    <div class="ds-l-hero__visual">${streetSvg(EXAMPLE_STREET, { cls: 'ds-street--wide', label: 'Illustration : une rue de cinq commerces. Les plus visibles ont leur vitrine allumée. Scores fictifs.' })}${streetSvg(EXAMPLE_STREET.slice(0, 3), { cls: 'ds-street--narrow', label: 'Illustration : une rue de trois commerces. Les plus visibles ont leur vitrine allumée. Scores fictifs.' })}</div>
+  </div></section>
+  <p class="ds-l-caption ds-l-wrap">Scores fictifs, pour l’illustration.</p>`;
 }
 
 function why() {
   return `<section class="ds-l-split ds-l-wrap" id="fonctionnalites" aria-labelledby="lWhy">
     <div>
-      <h2 id="lWhy" class="ds-l-h2">Pourquoi choisir AuditIA ?</h2>
-      <ul class="ds-l-why">${WHY.map(w => `<li class="ds-l-why__card">${featIcon(w.ico)}<h3>${w.title}</h3><p>${w.text}</p></li>`).join('')}</ul>
+      <h2 id="lWhy" class="ds-l-h2">Pourquoi choisir AuditIA&nbsp;?</h2>
+      <ul class="ds-l-why">${WHY.map(w => `<li>${featIcon(w.ico, w.tone)}<div><h3>${w.title}</h3><p>${w.text}</p></div></li>`).join('')}</ul>
     </div>
     <div id="exemples">
-      <h2 class="ds-l-h2">Aperçu d’un rapport AuditIA</h2>
+      <h2 class="ds-l-h2">Aperçu d’un rapport</h2>
       ${reportPreviewHtml()}
     </div>
   </section>`;
@@ -85,32 +79,31 @@ function why() {
 
 function forWho() {
   return `<section class="ds-l-forwho ds-l-wrap" aria-labelledby="lFor">
-    <h2 id="lFor" class="ds-l-h2">Pour qui ?</h2>
-    <ul class="ds-l-for">${FOR_WHO.map(f => `<li class="ds-l-for__card">${featIcon(f.ico)}<span>${f.label}</span></li>`).join('')}</ul>
+    <h2 id="lFor" class="ds-l-h2">Pour qui&nbsp;?</h2>
+    <ul class="ds-l-for">${FOR_WHO.map(f => `<li class="ds-l-for__card"><span class="ds-l-for__art">${storefrontSvg(f.shop, f.score)}</span><span class="ds-l-for__txt"><strong>${f.label}</strong><span>${f.text}</span></span></li>`).join('')}</ul>
   </section>`;
 }
 
-
 function auditDetails() {
   const areas = [
-    ['search', 'Fiche établissement', 'Informations, catégories, coordonnées, horaires et cohérence des données publiques.'],
-    ['chart', 'Référencement local', 'Présence locale, pages utiles, titres, contenus et éléments SEO accessibles.'],
-    ['target', 'Visibilité & concurrence', 'Repères de visibilité et comparaison des informations disponibles, sans promesse de classement.'],
-    ['chef', 'Avis & confiance', 'Volume et qualité apparente des avis, réponses et signaux de confiance visibles.'],
-    ['bolt', 'Performance du site', 'Temps de chargement et indicateurs techniques disponibles, notamment via PageSpeed.'],
-    ['tools', 'Priorités d’amélioration', 'Actions classées par impact estimé, effort et urgence pour guider les prochaines étapes.'],
+    ['google', 'blue', 'Fiche établissement', 'Informations, catégories, coordonnées, horaires et cohérence des données publiques.'],
+    ['search', 'green', 'Référencement local', 'Présence locale, pages utiles, titres, contenus et éléments SEO accessibles.'],
+    ['chart', 'violet', 'Visibilité & concurrence', 'Repères de visibilité et comparaison des informations disponibles, sans promesse de classement.'],
+    ['star', 'yellow', 'Avis & confiance', 'Volume et qualité apparente des avis, réponses et signaux de confiance visibles.'],
+    ['gauge', 'pink', 'Performance du site', 'Temps de chargement et indicateurs techniques disponibles, notamment via PageSpeed.'],
+    ['bolt', 'violet', 'Priorités d’amélioration', 'Actions classées par impact estimé, effort et urgence pour guider les prochaines étapes.'],
   ];
   const steps = [
-    ['01', 'Choisissez le commerce', 'Recherchez l’établissement ou renseignez ses informations principales.'],
-    ['02', 'Lancez l’analyse', 'AuditIA rassemble les données accessibles et évalue les différents axes.'],
-    ['03', 'Passez à l’action', 'Consultez le score, les constats et les recommandations dans le dossier et le PDF.'],
+    ['1', 'Choisissez le commerce', 'Recherchez l’établissement ou renseignez ses informations principales.'],
+    ['2', 'Lancez l’analyse', 'AuditIA rassemble les données accessibles et évalue les différents axes.'],
+    ['3', 'Passez à l’action', 'Consultez le score, les constats et les recommandations dans le dossier et le PDF.'],
   ];
   return `<section class="ds-l-wrap ds-l-details" id="contenu-audit" aria-labelledby="lDetails">
     <h2 id="lDetails" class="ds-l-h2">Que contient un audit AuditIA ?</h2>
     <p class="ds-l-section-lead">Une vue structurée de la présence en ligne du commerce, avec des constats compréhensibles et des pistes concrètes.</p>
-    <ul class="ds-l-audit-grid">${areas.map(([ico,title,text]) => `<li class="ds-l-audit-card">${featIcon(ico)}<h3>${title}</h3><p>${text}</p></li>`).join('')}</ul>
+    <ul class="ds-l-audit-grid">${areas.map(([ico, tone, title, text]) => `<li>${featIcon(ico, tone)}<div><h3>${title}</h3><p>${text}</p></div></li>`).join('')}</ul>
     <div class="ds-l-deliverables">
-      <div><span class="ds-l-mini-label">LIVRABLES</span><h3>Des résultats faciles à exploiter</h3><p>Retrouvez les éléments clés dans l’espace AuditIA et préparez un rapport PDF professionnel à partager avec votre client.</p></div>
+      <div><h3>Des résultats faciles à exploiter</h3><p>Retrouvez les éléments clés dans l’espace AuditIA et préparez un rapport PDF professionnel à partager avec votre client.</p></div>
       <ul class="ds-l-deliver-list">
         <li><strong>Score sur 100</strong><span>Un repère synthétique, à lire avec le détail des critères.</span></li>
         <li><strong>Constats et points à améliorer</strong><span>Les éléments repérés pendant l’analyse, avec leur contexte.</span></li>
@@ -127,9 +120,9 @@ function auditDetails() {
 
 function cta() {
   return `<section class="ds-l-wrap"><div class="ds-l-banner">
-    <div class="ds-l-banner__ico">${featIcon('chart')}</div>
     <div class="ds-l-banner__text"><h2>Passez à l’action avec AuditIA</h2><p>Obtenez un audit professionnel et un plan personnalisé pour développer votre activité.</p></div>
-    ${scrollBtn('connexion', 'Lancer un audit maintenant →', 'ds-btn ds-btn--primary ds-l-btn ds-l-btn--lg')}
+    ${storefrontSvg('fleuriste', 80)}
+    ${scrollBtn('connexion', 'Lancer un audit maintenant', 'ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}
   </div></section>`;
 }
 
@@ -152,8 +145,8 @@ export function landingScreen({ loginCard }) {
       ${about()}
       <section class="ds-l-login ds-l-wrap" id="connexion" aria-label="Connexion">${loginCard}</section>
     </main>
-    <footer class="ds-l-foot ds-l-wrap"><p>AuditIA · ${TAGLINE}</p><p>Les illustrations et rapports présentés sont des exemples fictifs de démonstration.</p></footer>
-    <nav class="ds-l-tabbar" aria-label="Navigation principale">${TABS.map((t, i) => `<button type="button" class="ds-l-tab${i === 0 ? ' is-active' : ''}" data-scroll="${t.id}">${svgIcon(t.d)}<span>${t.label}</span></button>`).join('')}</nav>
+    <footer class="ds-l-foot ds-l-wrap"><p>AuditIA par WebbIA. ${TAGLINE}.</p><p>Les illustrations et rapports présentés sont des exemples fictifs de démonstration.</p></footer>
+    <nav class="ds-l-tabbar" aria-label="Navigation principale">${TABS.map((t, i) => `<button type="button" class="ds-l-tab${i === 0 ? ' is-active' : ''}" data-scroll="${t.id}">${icon(t.ico)}<span>${t.label}</span></button>`).join('')}</nav>
   </div>`;
 }
 

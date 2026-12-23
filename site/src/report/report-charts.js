@@ -7,7 +7,7 @@ import { toneOf } from './report-model.js';
 /* Palette d'impression : encre violet très foncé sur fond blanc, tons d'état assombris (contraste ≥ 4,5:1 sur blanc). */
 export const COLORS = {
   ink: '#1E1536', muted: '#5B5173', line: '#D9D2EE', paper: '#FFFFFF', tint: '#F4F0FE', tint2: '#E6DEFB',
-  primary: '#6D3FE0', deep: '#2A1260', lavender: '#C4B5FD',
+  primary: '#5B35E5', deep: '#17124A', lavender: '#C4B5FD',
   good: '#15803D', warn: '#B45309', bad: '#B91C1C', none: '#6B6386',
 };
 export const toneColor = tone => COLORS[tone] || COLORS.none;

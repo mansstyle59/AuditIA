@@ -11,7 +11,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: var(--ds-s-6); padding: var(--ds-s-8) var(--ds-s-4); min-width: 0;
 }
-.ds-auth__brand img { width: min(250px, 70vw); height: auto; }
+.ds-auth__brand img { width: min(224px, 70vw); height: auto; }
 
 .ds-auth__card {
   width: 100%; max-width: 440px;
@@ -74,10 +74,11 @@
 @media (min-width: 900px) {
   .ds-auth { grid-template-columns: minmax(0, 1.1fr) minmax(420px, 1fr); }
   .ds-auth__hero {
-    display: flex; flex-direction: column; justify-content: center; gap: var(--ds-s-4);
-    padding: var(--ds-s-16) clamp(32px, 5vw, 80px);
-    background: var(--ds-grad-hero); border-right: 1px solid var(--ds-line-soft);
+    display: flex; flex-direction: column; gap: var(--ds-s-4);
+    padding: var(--ds-s-16) clamp(32px, 4vw, 64px) 0;
+    background: var(--ds-grad-hero); color: #FFFFFF; min-width: 0; overflow: hidden;
   }
-  .ds-auth__hero-title { font-size: var(--ds-fs-h1); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
-  .ds-auth__hero-text { font-size: var(--ds-fs-lg); color: var(--ds-text-2); max-width: 46ch; }
+  .ds-auth__hero-title { font-family: var(--ds-font-title); font-size: var(--ds-fs-h1); font-weight: 750; line-height: 1.05; letter-spacing: -0.02em; }
+  .ds-auth__hero-text { font-size: var(--ds-fs-lg); color: var(--ds-brand-muted); max-width: 46ch; }
+  .ds-auth__hero .ds-street { margin-top: auto; }
 }

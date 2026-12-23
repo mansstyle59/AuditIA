@@ -2,11 +2,12 @@
 // Les identifiants d'éléments (siEmail, siPwd, foEmail, rPwd, rPwd2, authMsg…) sont ceux de l'ancienne interface.
 import { escHtml } from '../../core/utils.js';
 import { landingScreen } from './landing.js';
+import { streetSvg, EXAMPLE_STREET } from '../illustrations.js';
 
 const TAGLINE = 'Auditer mieux, décider plus clairement';
 
 function brand() {
-  return '<a class="ds-auth__brand" href="./" aria-label="AuditIA par WebbIA — accueil"><img src="./auditia-logo-dark.svg?v=4" alt="AuditIA par WebbIA" width="250" height="72"></a>';
+  return '<a class="ds-auth__brand" href="./" aria-label="AuditIA par WebbIA — accueil"><img src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></a>';
 }
 
 function pwdField(id, label, autocomplete) {
@@ -32,6 +33,7 @@ function frame(inner) {
     <aside class="ds-auth__hero" aria-hidden="true">
       <p class="ds-auth__hero-title">${TAGLINE}</p>
       <p class="ds-auth__hero-text">Audits de visibilité numérique pour les commerces locaux : un espace privé pour suivre vos clients, vos audits et vos rapports.</p>
+      ${streetSvg(EXAMPLE_STREET)}
     </aside>
     <main class="ds-auth__main">${brand()}${inner}<p class="ds-auth__foot">AuditIA · ${TAGLINE}</p></main>
   </div>`;

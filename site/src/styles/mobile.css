@@ -12,15 +12,16 @@
   /* En-tête : opaque, collé en haut ; la zone de l'heure est gérée par --ds-safe-top */
   .ds-m-header {
     position: sticky; top: 0; z-index: 40;
-    display: flex; flex-direction: column; justify-content: flex-end; gap: 0;
-    padding: calc(var(--ds-safe-top) + var(--ds-s-3)) max(var(--ds-s-4), var(--ds-safe-left)) var(--ds-s-3) max(var(--ds-s-4), var(--ds-safe-right));
+    display: flex; align-items: center; gap: var(--ds-s-3);
+    padding: calc(var(--ds-safe-top) + var(--ds-s-2)) max(var(--ds-s-4), var(--ds-safe-left)) var(--ds-s-2) max(var(--ds-s-4), var(--ds-safe-right));
     min-height: var(--ds-header-h);
     background: var(--ds-bg-1);
     border-bottom: 1px solid var(--ds-line-soft);
   }
-  .ds-m-brand { display: flex; align-items: center; gap: 6px; font-size: 0.6875rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ds-primary); }
-  .ds-m-brand::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ds-brand, var(--ds-primary)); }
-  .ds-m-title { font-size: 1.375rem; font-weight: 750; letter-spacing: -0.02em; color: var(--ds-text); }
+  .ds-m-brand { font-size: var(--ds-fs-xs); font-weight: 700; line-height: 1.2; color: var(--ds-primary); overflow-wrap: anywhere; }
+  .ds-m-mark { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--ds-r-sm); overflow: hidden; background: var(--ds-brand-grad, var(--ds-grad-cta)); color: #FFFFFF; font-size: var(--ds-fs-xs); font-weight: 800; }
+  .ds-m-head { min-width: 0; }
+  .ds-m-title { font-size: 1.375rem; font-weight: 750; line-height: 1.1; color: var(--ds-text); }
 
   /* Contenu : réserve la place de la barre du bas + zone de sécurité */
   .ds-m-main {
@@ -30,11 +31,14 @@
   .ds-m-main > * + * { margin-top: var(--ds-s-4); }
   .ds-m-main .ds-section-title { margin-top: var(--ds-s-6); }
   .ds-m-main .ds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-3); }
-  .ds-m-main .ds-stat__value { font-size: 1.5rem; }
   .ds-m-main .ds-card { padding: var(--ds-s-4); }
   .ds-m-main .ds-row { min-height: 56px; }
   .ds-m-main .ds-row--btn { align-items: center; }
   .ds-m-main .ds-row__title { overflow-wrap: anywhere; }
+  .ds-m-main .ds-detail-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-2); }
+  .ds-m-main .ds-detail-kpis .ds-card { padding: var(--ds-s-3); }
+  .ds-m-main .ds-detail-kpis .ds-tile { display: none; }
+  .ds-m-main .ds-detail-kpis .ds-stat__label { font-size: var(--ds-fs-xs); }
   .ds-m-main .ds-detail-kpis .ds-stat__value { font-size: 1.25rem; }
   .ds-m-main .ds-section-title { flex-wrap: wrap; }
 
@@ -52,11 +56,11 @@
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     min-height: var(--ds-touch); padding: var(--ds-s-2) 2px;
     border: 0; background: transparent; color: var(--ds-muted);
-    font-size: 0.6875rem; font-weight: 600; line-height: 1.1;
+    font-size: 0.75rem; font-weight: 600; line-height: 1.1;
   }
-  .ds-m-tab .ds-icon { width: 22px; height: 22px; }
+  .ds-m-tab .ds-icon { width: 24px; height: 24px; }
   .ds-m-tab.is-active { color: var(--ds-primary); }
-  .ds-m-tab.is-active::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: var(--ds-primary); }
+  .ds-m-tab.is-active::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 4px; border-radius: 0 0 4px 4px; background: var(--ds-sun); }
   .ds-m-tab:active { background: var(--ds-surface-2); }
 
   /* Prospects : boutons pleine largeur dans les cartes de résultat, onglets compacts */
