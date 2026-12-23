@@ -362,7 +362,7 @@ export function buildReportPdf(JsPDF, m) {
     const lab = x.short + ' · ' + briefWord[x.tone], tl = wrap(x.text, CW, 8.9), pl2 = x.proof ? wrap(x.proof, CW, 7.6) : [];
     const h = 6.4 + tl.length * lh(8.9, 1.36) + pl2.length * lh(7.6, 1.36) + 3.6;
     ensure(h);
-    font('bold', 9.8, C.ink); pdf.text(fit(x.q, CW - pillW(lab) - 4, 9.8, 'bold'), M, y + base(9.8) + 0.4);
+    font('bold', 9.8, C.ink); pdf.text(fit(x.q.replace(/\u00a0/g, ' '), CW - pillW(lab) - 4, 9.8, 'bold'), M, y + base(9.8) + 0.4);
     pill(lab, x.tone, M + CW - pillW(lab), y - 0.2); y += 6.2;
     tl.forEach(l => { font('normal', 8.9, C.ink); pdf.text(l, M, y + base(8.9)); y += lh(8.9, 1.36); });
     pl2.forEach(l => { font('normal', 7.6, C.muted); pdf.text(l, M, y + base(7.6)); y += lh(7.6, 1.36); });

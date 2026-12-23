@@ -63,8 +63,6 @@
   /* Prospects */
   .ds-places { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
   .ds-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ds-q { grid-template-columns: 40px minmax(0, 1fr) minmax(92px, auto); column-gap: var(--ds-s-4); }
-  .ds-q__side { grid-column: 3; display: grid; justify-items: end; align-content: start; gap: 0; text-align: right; }
   .ds-seg.ds-seg--3 { max-width: 480px; }
   .ds-seg { max-width: 600px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 

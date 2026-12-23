@@ -68,7 +68,7 @@ export function clientBrief(a, c, an) {
   const near = neighbours(si, d);
   const page = !!(si && si.pageRead);
   const questions = [];
-  const ask = (id, icon, q, tone, short, text, proof = '') => questions.push({ id, icon, q, tone, short, text, proof });
+  const ask = (id, icon, q, tone, short, text, proof = '', line = '') => questions.push({ id, icon, q, tone, short, text, proof, line: line || text });
 
   /* 1. Est-ce qu'on vous trouve ? — on sépare la recherche par nom (on vous connaît déjà) et par activité (nouveaux clients) */
   const usable = si && Array.isArray(si.rankings) ? si.rankings.filter(r => r && !r.error) : [];
@@ -79,10 +79,11 @@ export function clientBrief(a, c, an) {
   if (byJob.length) {
     const ok = byJob.filter(seen).length, miss = byJob.find(r => !seen(r));
     const nameTxt = byName ? (seen(byName) ? 'En tapant votre nom, on vous trouve. ' : 'Même en tapant votre nom, vous n’êtes pas dans les 10 premiers résultats. ') : '';
-    ask('found', 'search', 'Est-ce qu’on vous trouve ?', ok === 0 ? 'bad' : ok / byJob.length >= 0.6 ? 'good' : 'warn', `${ok} sur ${byJob.length}`,
+    ask('found', 'search', 'On vous trouve ?', ok === 0 ? 'bad' : ok / byJob.length >= 0.6 ? 'good' : 'warn', `${ok} sur ${byJob.length}`,
       `${nameTxt}${ok ? `En cherchant votre métier, vous apparaissez en première page ${ok} fois sur ${byJob.length}.` : 'Mais en cherchant votre métier, vous n’apparaissez pas en première page.'.replace(/^Mais e/, nameTxt && seen(byName) ? 'Mais e' : 'E')}`,
-      miss ? `Exemple testé sans vous : « ${miss.kw} »` : '');
-  } else ask('found', 'search', 'Est-ce qu’on vous trouve ?', hasGoogle ? 'none' : 'bad', hasGoogle ? 'Fiche trouvée' : 'Pas de fiche', hasGoogle ? 'Votre fiche Google existe. Les recherches par métier n’ont pas pu être testées cette fois.' : 'Aucune fiche Google n’est confirmée dans ce dossier : à vérifier ensemble.');
+      miss ? `Exemple testé sans vous : « ${miss.kw} »` : '',
+      ok === byJob.length ? 'Vous êtes en première page sur toutes les recherches testées.' : ok ? `Absent de ${byJob.length - ok} ${pl(byJob.length - ok, 'recherche', 'recherches')} sur ${byJob.length}.` : 'Absent des recherches de nouveaux clients.');
+  } else ask('found', 'search', 'On vous trouve ?', hasGoogle ? 'none' : 'bad', hasGoogle ? 'Fiche trouvée' : 'Pas de fiche', hasGoogle ? 'Votre fiche Google existe. Les recherches par métier n’ont pas pu être testées cette fois.' : 'Aucune fiche Google n’est confirmée dans ce dossier : à vérifier ensemble.');
 
   /* 2. Est-ce qu'on vous fait confiance ? */
   if (rating != null || reviews != null) {
@@ -90,10 +91,11 @@ export function clientBrief(a, c, an) {
     const low = (rating != null && rating < 4) || (reviews != null && reviews < 10);
     const high = rating != null && rating >= 4.3 && reviews != null && (avg ? reviews >= avg * 0.8 : reviews >= 50);
     const cmp = avg != null && reviews != null ? (reviews >= avg ? ` C’est au-dessus de la moyenne des ${near.count} commerces comparés (${avg}).` : ` Les ${near.count} commerces comparés autour de vous en ont ${avg} en moyenne.`) : '';
-    ask('trust', 'star', 'Est-ce qu’on vous fait confiance ?', low ? 'bad' : high ? 'good' : 'warn', rating != null ? `${fr(rating)}/5` : `${reviews} avis`,
+    ask('trust', 'star', 'On vous fait confiance ?', low ? 'bad' : high ? 'good' : 'warn', rating != null ? `${fr(rating)}/5` : `${reviews} avis`,
       `${rating != null ? `Votre note est de ${fr(rating)} sur 5` : 'Vous avez des avis'}${reviews != null ? `, avec ${reviews} avis Google.` : '.'}${cmp}`,
-      near && near.rank ? `N° ${near.rank} sur ${near.total} par nombre d’avis (ce n’est pas le classement Google Maps)` : '');
-  } else ask('trust', 'star', 'Est-ce qu’on vous fait confiance ?', 'none', 'Pas mesuré', 'La note et les avis Google n’ont pas été récupérés.');
+      near && near.rank ? `N° ${near.rank} sur ${near.total} par nombre d’avis (ce n’est pas le classement Google Maps)` : '',
+      reviews == null ? '' : avg != null ? `${reviews} avis. Autour de vous : ${avg} en moyenne.` : `${reviews} avis Google.`);
+  } else ask('trust', 'star', 'On vous fait confiance ?', 'none', 'Pas mesuré', 'La note et les avis Google n’ont pas été récupérés.');
 
   /* 3. Votre site donne-t-il envie ? */
   const perf = sc && sc.scores ? num(sc.scores.performance) : null;
@@ -101,7 +103,7 @@ export function clientBrief(a, c, an) {
   const lcpM = /([\d.,]+)\s*s\b/.exec(lcpRaw.replace(/\u00a0/g, ' '));
   const lcp = lcpM ? num(lcpM[1].replace(',', '.')) : null;
   const legal = page && si.legal != null ? !!si.legal : null;
-  if (!hasSite) ask('site', 'globe', 'Votre site donne-t-il envie ?', 'bad', 'Pas de site', 'Aucun site web n’est renseigné. Le client n’a que votre fiche Google pour se décider.', near && near.shown ? `${near.withSite} des ${near.shown} commerces les plus commentés autour de vous ont un site` : '');
+  if (!hasSite) ask('site', 'globe', 'Votre site donne envie ?', 'bad', 'Pas de site', 'Aucun site web n’est renseigné. Le client n’a que votre fiche Google pour se décider.', near && near.shown ? `${near.withSite} des ${near.shown} commerces les plus commentés autour de vous ont un site` : '', 'Aucun site pour rassurer un client qui hésite.');
   else {
     const pb = [];
     if (page && !(si.tel && si.tel.length)) pb.push('un numéro à toucher pour appeler');
@@ -111,31 +113,33 @@ export function clientBrief(a, c, an) {
     const missTxt = pb.length ? ` Pas trouvé sur la page lue : ${list(pb)}.` : page ? ' Téléphone, horaires et contact sont bien là.' : '';
     const known = perf != null || lcp != null || page;
     const slow = perf != null ? perf < 50 : lcp != null && lcp > 4, mid = perf != null ? perf < 75 : lcp != null && lcp > 2.5;
-    ask('site', 'globe', 'Votre site donne-t-il envie ?', !known ? 'none' : slow || pb.length >= 3 ? 'bad' : mid || pb.length ? 'warn' : 'good', lcp != null ? `${fr(lcp)} s` : perf != null ? `${perf}/100` : page ? 'Page lue' : 'Pas mesuré',
+    ask('site', 'globe', 'Votre site donne envie ?', !known ? 'none' : slow || pb.length >= 3 ? 'bad' : mid || pb.length ? 'warn' : 'good', lcp != null ? `${fr(lcp)} s` : perf != null ? `${perf}/100` : page ? 'Page lue' : 'Pas mesuré',
       known ? (speed + missTxt).trim() : 'Le site n’a pas pu être lu cette fois : rien n’est compté contre vous.',
-      legal === false ? 'Pas de lien « mentions légales » repéré sur la page : elles sont obligatoires sur un site professionnel' : '');
+      legal === false ? 'Pas de lien « mentions légales » repéré sur la page : elles sont obligatoires sur un site professionnel' : '',
+      !known ? '' : [slow || mid ? 'Lent sur téléphone' : perf != null || lcp != null ? 'Rapide sur téléphone' : '', pb.length ? `${pb.length} ${pl(pb.length, 'info manque', 'infos manquent')}` : page ? 'infos utiles présentes' : ''].filter(Boolean).join(', ').replace(/^./, m => m.toUpperCase()) + '.');
   }
 
   /* 4. Les assistants IA vous comprennent-ils ? */
   const geo = an && an.diag && an.diag.geo ? num(an.diag.geo.score) : null;
-  if (!hasSite) ask('ai', 'spark', 'ChatGPT et les autres vous comprennent-ils ?', 'warn', 'Peu d’infos', 'Sans site, les assistants IA n’ont que Google et les annuaires pour parler de vous.');
-  else if (!page || geo == null) ask('ai', 'spark', 'ChatGPT et les autres vous comprennent-ils ?', 'none', 'Pas mesuré', 'Le site n’a pas pu être lu cette fois : rien n’est compté contre vous.');
+  if (!hasSite) ask('ai', 'spark', 'Les IA vous comprennent ?', 'warn', 'Peu d’infos', 'Sans site, les assistants IA n’ont que Google et les annuaires pour parler de vous.', '', 'Sans site, elles savent peu de choses sur vous.');
+  else if (!page || geo == null) ask('ai', 'spark', 'Les IA vous comprennent ?', 'none', 'Pas mesuré', 'Le site n’a pas pu être lu cette fois : rien n’est compté contre vous.');
   else {
     const miss = [];
     if (!si.localSchema) miss.push('votre carte d’identité technique');
     if (!(si.addressOnSite && si.hoursOnSite)) miss.push('l’adresse et les horaires écrits en clair');
     if ((num(si.words) || 0) < 150) miss.push('assez de texte sur votre métier');
-    ask('ai', 'spark', 'ChatGPT et les autres vous comprennent-ils ?', geo >= 75 ? 'good' : geo >= 50 ? 'warn' : 'bad', `${Math.round(geo)}/100`,
-      miss.length ? `Pour bien parler de vous, il leur manque ${list(miss)}.` : 'Ils trouvent sur votre site l’essentiel pour parler de vous.', 'Nous mesurons la lisibilité de votre site, pas les réponses de chaque IA');
+    ask('ai', 'spark', 'Les IA vous comprennent ?', geo >= 75 ? 'good' : geo >= 50 ? 'warn' : 'bad', `${Math.round(geo)}/100`,
+      miss.length ? `Pour bien parler de vous, il manque à ChatGPT ou Gemini : ${list(miss)}.` : 'Ils trouvent sur votre site l’essentiel pour parler de vous.', 'Nous mesurons la lisibilité de votre site, pas les réponses de chaque IA',
+      miss.length ? `Il leur manque ${miss.length} ${pl(miss.length, 'info clé', 'infos clés')}.` : 'Elles trouvent l’essentiel sur vous.');
   }
 
   /* 5. Et ailleurs ? */
   if (si) {
     const nets = [...new Set((si.socials || []).map(x => x && x.net).filter(Boolean))], dirs = [...new Set((si.directories || []).map(x => x && x.name).filter(Boolean))];
     const n = nets.length + dirs.length;
-    ask('else', 'share', 'Vous voit-on ailleurs ?', n >= 4 ? 'good' : n >= 2 ? 'warn' : 'bad', n ? `${n} ${pl(n, 'endroit', 'endroits')}` : 'Rien trouvé',
-      n ? `Trouvé : ${list([...nets, ...dirs].slice(0, 6))}.` : 'Aucun réseau social ni annuaire trouvé pendant la recherche. Vous en avez peut-être : à vérifier ensemble.', '');
-  } else ask('else', 'share', 'Vous voit-on ailleurs ?', 'none', 'Pas mesuré', 'La recherche de réseaux et d’annuaires n’a pas été lancée.');
+    ask('else', 'share', 'On vous voit ailleurs ?', n >= 4 ? 'good' : n >= 2 ? 'warn' : 'bad', n ? `${n} ${pl(n, 'endroit', 'endroits')}` : 'Rien trouvé',
+      n ? `Trouvé : ${list([...nets, ...dirs].slice(0, 6))}.` : 'Aucun réseau social ni annuaire trouvé pendant la recherche. Vous en avez peut-être : à vérifier ensemble.', '', n ? list([...nets, ...dirs].slice(0, 3)) + (n > 3 ? `, et ${n - 3} de plus.` : '.') : 'Aucun réseau ni annuaire trouvé.');
+  } else ask('else', 'share', 'On vous voit ailleurs ?', 'none', 'Pas mesuré', 'La recherche de réseaux et d’annuaires n’a pas été lancée.');
 
   /* Les trois choses à faire d'abord, en mots simples et sans doublon */
   const used = new Set(), priorities = [];

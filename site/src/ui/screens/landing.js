@@ -40,7 +40,7 @@ const scrollBtn = (id, label, cls) => `<button type="button" class="${cls}" data
 function header() {
   return `<header class="ds-l-head" id="top">
     <div class="ds-l-wrap ds-l-head__in">
-      <a class="ds-l-logo" href="./" aria-label="AuditIA par WebbIA — accueil"><picture><source srcset="./auditia-logo-dark.svg?v=9" media="(prefers-color-scheme: dark)"><img src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></picture></a>
+      <a class="ds-l-logo" href="./" aria-label="AuditIA par WebbIA — accueil"><img class="ds-logo--light" src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"><img class="ds-logo--dark" src="./auditia-logo-dark.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></a>
       <nav class="ds-l-nav" aria-label="Navigation du site">${NAV.map((n, i) => scrollBtn(n.id, n.label, 'ds-l-nav__item' + (i === 0 ? ' is-active' : ''))).join('')}</nav>
       <div class="ds-l-cta">${scrollBtn('connexion', 'Connexion', 'ds-btn ds-l-btn')}${scrollBtn('connexion', 'Lancer un audit', 'ds-btn ds-btn--primary ds-l-btn')}</div>
       <button type="button" class="ds-l-burger" data-menu-toggle aria-expanded="false" aria-controls="lMenu" aria-label="Ouvrir le menu">${icon('menu')}</button>

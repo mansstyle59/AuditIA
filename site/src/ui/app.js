@@ -21,6 +21,7 @@ import { loadWorkspaceData, loadAuditFull, dataErrorMessage } from '../data/quer
 import { loadBrand } from '../data/settings.js';
 import { defaultBrand } from '../settings/brand.js';
 import { paintBrand } from './components/brand.js';
+import { applyTheme } from '../core/theme.js';
 import { getAuthClient } from '../auth/client.js';
 import { NOT_ALLOWED, createAuthService, parseAuthLink } from '../auth/service.js';
 
@@ -350,6 +351,7 @@ root.addEventListener('input', event => {
   search.onInput(event.target);
 });
 root.addEventListener('change', event => {
+  if (state.user && settings.onChange(event.target)) return;
   if (state.user && event.target.matches('[data-client-sort]')) { state.ui.sort = event.target.value; refreshClientResults(); }
 });
 
@@ -367,6 +369,7 @@ wide.addEventListener('change', () => { if (state.user) renderWorkspace(); });
 
 /* ---------- Démarrage ---------- */
 async function boot() {
+  applyTheme();
   root.innerHTML = authLoading();
   setLayout('auth');
   try {
