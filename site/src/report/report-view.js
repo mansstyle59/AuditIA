@@ -54,13 +54,15 @@ export function reportPreviewHtml(m) {
   /* Synthèse */
   const cats = m.criteria.categories || [];
   const catScore = id => { const c = cats.find(x => x.id === id); return c && c.score != null ? Math.round(c.score) : null; };
-  const lists = (title, items, cls, empty) => `<div class="rp-col rp-col--${cls}"><h4>${e(title)}</h4>${items.length ? `<ul>${items.map(x => `<li><b>${e(x.label)}</b>${x.text ? `<span>${e(x.text)}</span>` : ''}</li>`).join('')}</ul>` : note(empty)}</div>`;
+  const BT = { good: 'Bien', warn: 'À améliorer', bad: 'À corriger', none: 'Pas mesuré' };
+  const br = m.brief;
   out.push(sec('Synthèse', 'L’essentiel en une page', `
     <p class="rp-lead">${e(m.score.value != null ? `${m.meta.business} obtient ${m.score.value}/100 : ${m.score.label.toLowerCase()}.` : 'Les données mesurées sont insuffisantes pour établir un score.')}</p>
-    <p class="rp-muted">${e(m.summary.slice(1, 3).join(' '))}</p>
+    <p class="rp-muted">${e(br.headline)}</p>
     ${cats.length ? `<div class="rp-kpis">${[['google', 'Fiche Google'], ['reputation', 'Avis clients'], ['website', 'Site & mobile'], ['geo', 'Assistants IA']].map(([id, l]) => { const v = catScore(id); return kpi(l, v, levelOf(v), toneOf(v)); }).join('')}</div>` : ''}
-    <div class="rp-cols">${lists('Ce qui fonctionne', m.strengths.items.slice(0, 4), 'good', 'Aucun point fort n’a pu être établi sur les critères mesurés.')}${lists('Ce qui vous freine', m.weaknesses.items.slice(0, 4), 'bad', 'Aucun point faible relevé sur les critères mesurés.')}</div>
-    <h4 class="rp-h4">Vos 3 priorités</h4>${m.plan.length ? actions(m.plan.slice(0, 3)) : note('Aucune action prioritaire : tous les contrôles mesurés sont conformes.')}
+    <h4 class="rp-h4">Ce que voit un client</h4>
+    <ul class="rp-brief">${br.questions.map(x => `<li><div class="rp-row__top"><b>${e(x.q)}</b>${pill(x.short + ' · ' + BT[x.tone], x.tone)}</div><p>${e(x.text)}</p>${x.proof ? `<span class="rp-src">${e(x.proof)}</span>` : ''}</li>`).join('')}</ul>
+    <h4 class="rp-h4">À faire en premier</h4>${br.priorities.length ? `<ol class="rp-plan">${br.priorities.map((p, i) => `<li><span class="rp-plan__n">${i + 1}</span><div class="rp-plan__body"><b>${e(p.title)}</b><p>${e(p.why)}</p><p><b>${e(p.fix)}</b>${p.time ? ` <span class="rp-src-inline">(${e(p.time)})</span>` : ''}</p></div></li>`).join('')}</ol>` : note('Rien d’urgent : les points mesurés sont corrects.')}
     ${note('Estimations fondées sur des données publiques : elles ne garantissent aucun résultat.')}`, 'summary'));
 
   /* Diagnostic */

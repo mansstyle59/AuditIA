@@ -28,10 +28,12 @@
     border: 0; border-radius: var(--ds-r-md); background: transparent; color: var(--ds-brand-muted);
     font-size: var(--ds-fs-md); font-weight: 600; text-align: left;
   }
-  .ds-d-nav__item > .ds-icon { width: 36px; height: 36px; padding: 7px; border-radius: var(--ds-r-sm); background: var(--ds-brand-bg-2); }
+  .ds-d-nav__ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--ds-r-sm); }
+  .ds-d-nav__item .ds-navico { width: 26px; height: 26px; --n1: #C4BDF0; --n2: #7A70C4; --n3: #8F85D8; --n4: var(--ds-brand-bg); }
   .ds-d-nav__item:hover { background: var(--ds-brand-bg-2); color: var(--ds-brand-text); }
   .ds-d-nav__item.is-active { background: var(--ds-brand-bg-2); color: var(--ds-brand-text); }
-  .ds-d-nav__item.is-active > .ds-icon { background: var(--ds-sun); color: var(--ds-on-sun); }
+  .ds-d-nav__item.is-active .ds-d-nav__ico { background: #FFFFFF; }
+  .ds-d-nav__item.is-active .ds-navico { --n1: #5B35E5; --n2: #B7A6FB; --n3: #FFC02E; --n4: #FFFFFF; }
   .ds-d-nav__item:focus-visible, .ds-d-account__out:focus-visible { outline: 2px solid var(--ds-sun); outline-offset: -2px; }
   .ds-d-nav__item .ds-nav-badge { margin-left: auto; }
 
@@ -61,6 +63,9 @@
   /* Prospects */
   .ds-places { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
   .ds-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-q { grid-template-columns: 40px minmax(0, 1fr) minmax(92px, auto); column-gap: var(--ds-s-4); }
+  .ds-q__side { grid-column: 3; display: grid; justify-items: end; align-content: start; gap: 0; text-align: right; }
+  .ds-seg.ds-seg--3 { max-width: 480px; }
   .ds-seg { max-width: 600px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
   /* Audits : tableau professionnel et colonnes */

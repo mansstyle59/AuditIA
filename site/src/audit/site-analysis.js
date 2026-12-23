@@ -45,6 +45,8 @@ export function analyzeSite(html,pageUrl){
       const gen=(doc.querySelector('meta[name="generator" i]')&&doc.querySelector('meta[name="generator" i]').getAttribute('content'))||'';
       const cms=gen||((CMS_RX.find(([,rx])=>rx.test(html))||[])[0]||'');
       const title=!!((doc.querySelector('title')&&doc.querySelector('title').textContent||'').trim());
+      const titleText=((doc.querySelector('title')&&doc.querySelector('title').textContent)||'').replace(/\s+/g,' ').trim().slice(0,200);
+      const legal=links.some(l=>/mentions?[\s-]*l[ée]gales?|legal[\s-]*notice|\/legal\b/i.test(l.text+' '+l.href));
       const metaDesc=!!((doc.querySelector('meta[name="description" i]')&&doc.querySelector('meta[name="description" i]').getAttribute('content')||'').trim());
       const viewport=!!doc.querySelector('meta[name="viewport" i]');
       const ldTypes=new Set();
@@ -79,7 +81,7 @@ export function analyzeSite(html,pageUrl){
       const addressOnSite=/\b\d{5}\b/.test(text)&&/rue|avenue|boulevard|place|chemin|route|impasse|quai/i.test(text);
       const years=[...text.matchAll(/(?:©|copyright|depuis)\s*(?:\d{4}\s*[-–]\s*)?(\d{4})/gi)].map(m=>+m[1]).filter(y=>y>1990&&y<=new Date().getFullYear());
       const copyrightYear=years.length?Math.min(...years):null;
-      return {socials,logo,tel,whatsapp,booking,tracking,cms,title,metaDesc,viewport,ldTypes:[...ldTypes],localSchema,words,hoursOnSite,addressOnSite,copyrightYear,pageRead:true,analyzedAt:new Date().toISOString(),finalUrl:pageUrl};
+      return {socials,logo,tel,whatsapp,booking,tracking,cms,title,titleText,legal,metaDesc,viewport,ldTypes:[...ldTypes],localSchema,words,hoursOnSite,addressOnSite,copyrightYear,pageRead:true,analyzedAt:new Date().toISOString(),finalUrl:pageUrl};
     }
 
 export const GENERIC_NAME=new Set(['boulangerie','restaurant','cafe','coiffure','garage','hotel','pizzeria','boucherie','pharmacie','centre','salon','auto','pizza','bar','maison','atelier','studio','institut','commerce','shop','store','food','snack','kebab','sushi','traiteur','fleuriste','opticien','tabac','presse']);

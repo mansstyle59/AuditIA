@@ -1,5 +1,6 @@
 // AuditIA — coquille ordinateur : barre latérale fixe, en-tête de page, contenu en colonnes.
 import { NAV, icon, navBadge } from './components/ui.js';
+import { navIcon } from './components/nav-icons.js';
 import { escHtml } from '../core/utils.js';
 import { brandMarkHtml, brandNameHtml } from './components/brand.js';
 
@@ -7,7 +8,7 @@ export function desktopShell({ title, active, body, account = null, brand = null
   const entry = item => {
     const current = item.id === active;
     return `<button type="button" class="ds-d-nav__item${current ? ' is-active' : ''}" data-nav="${item.id}"${current ? ' aria-current="page"' : ''}>
-      ${icon(item.icon)}<span>${escHtml(item.label)}</span>${navBadge(counts[item.id])}
+      <span class="ds-d-nav__ico">${navIcon(item.icon)}</span><span>${escHtml(item.label)}</span>${navBadge(counts[item.id])}
     </button>`;
   };
   // Le travail en haut, les réglages et le compte en bas

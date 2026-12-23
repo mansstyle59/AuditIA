@@ -35,6 +35,9 @@ const ICONS = {
   close: ['', '<path d="M6 6l12 12M18 6 6 18"/>'],
   logout: ['', '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'],
   key: ['M8 11.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z', '<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 19.5 4M16 7.5l3 3"/>'],
+  play: ['M4 4.5h16v11H4Z', '<path d="M4 4.5h16v11H4ZM12 15.5V19M8 20.5h8M3 4.5h18"/>'],
+  copy: ['M9 9h11v11H9Z', '<path d="M9 9h11v11H9Z"/><path d="M15 9V4H4v11h5"/>'],
+  chat: ['M4 5h16v11H11l-5 4v-4H4Z', '<path d="M4 5h16v11H11l-5 4v-4H4Z"/><path d="M8 9h8M8 12h5"/>'],
   plus: ['', '<path d="M12 5v14M5 12h14"/>'],
   refresh: ['', '<path d="M20 5v5h-5"/><path d="M19.5 10A8 8 0 1 0 20 14"/>'],
   download: ['', '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>'],
@@ -57,6 +60,7 @@ export function btn({ label, variant = 'default', block = false, type = 'button'
 
 // Une même rubrique porte la même icône et la même couleur sur toutes les pages.
 const TOPICS = {
+  'Ce que voit un client': ['user', 'violet'], 'À faire en premier': ['bolt', 'yellow'], 'Vous et vos voisins': ['shop', 'pink'], 'Message prêt à envoyer': ['chat', 'blue'], 'S’il vous demande…': ['chat', 'green'],
   'Derniers audits': ['file', 'blue'], 'Audits de ce client': ['file', 'blue'], 'Historique des audits': ['clock', 'blue'],
   'À améliorer en priorité': ['bolt', 'yellow'], 'Plan d’action': ['bolt', 'yellow'], 'Recommandations': ['star', 'yellow'],
   'Niveau des commerces': ['gauge', 'violet'], 'Score de visibilité': ['gauge', 'violet'], 'Performance du site (mobile)': ['gauge', 'pink'],

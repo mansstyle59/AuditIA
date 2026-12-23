@@ -1,6 +1,7 @@
 // AuditIA — données d'audit pour la nouvelle interface (logique pure, sans affichage ni réseau).
 // Réutilise le moteur de score existant : visibilityAudit, actionPlan, improvementPlan, auditUnmeasured…
 import { auditHasAnalysis, visibilityAudit, visibilityVerdict, visibilityLabel, actionPlan, auditActions, improvementPlan, unifiedRecommendations, auditUnmeasured } from '../audit/scoring.js';
+import { clientBrief } from '../audit/client-brief.js';
 import { checklistTemplate } from '../core/config.js';
 
 export const AUDIT_TITLE = 'Audit de visibilité numérique';
@@ -52,7 +53,7 @@ export function auditAnalysis(a, c) {
   if (!done) return { done: false };
   const diag = visibilityAudit(a, c);
   const lighthouse = a.scan && a.scan.scores ? a.scan.scores : null;
-  return {
+  const an = {
     done: true, diag,
     score: diag.index, hasScore: diag.hasScore,
     verdict: visibilityVerdict(diag.index, diag),
@@ -65,6 +66,8 @@ export function auditAnalysis(a, c) {
     scan: a.scan || null,
     site: a.site || null,
   };
+  an.brief = clientBrief(a, c, an); // résumé client en mots simples, calculé à partir des mêmes mesures
+  return an;
 }
 
 // Historique : les audits du même client, du plus récent au plus ancien.

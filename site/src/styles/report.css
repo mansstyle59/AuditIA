@@ -204,3 +204,8 @@ html.rp-lock, html.rp-lock body { overflow: hidden; }
   .rp-sec:last-child { padding-bottom: var(--ds-s-12); }
   .rp-contact { margin: var(--ds-s-8) var(--ds-s-12) 0; }
 }
+
+/* Résumé en mots simples */
+.rp-brief { list-style: none; margin: 0; padding: 0; }
+.rp-brief li { padding: 12px 0; border-top: 1px solid #E4DFF0; }
+.rp-brief p { margin: 4px 0; }

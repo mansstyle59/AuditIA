@@ -248,9 +248,12 @@ export function visibilityAudit(a,c){
         const g=dg(phone), tels=(Array.isArray(si.tel)?si.tel:[si.tel]).filter(Boolean).map(dg), same=!!(g&&tels.some(t=>t&&t===g));
         if(g&&tels.length) add('geo','Cohérence du téléphone',same,8,same?'':'Le téléphone de la fiche ne correspond pas à celui détecté sur la page.',same?'Téléphone identique dans les deux sources.':'Téléphones différents : vérifier les deux sources.',same?1:0,'Fiche client + site');
         else add('geo','Cohérence du téléphone',null,8,'La comparaison du téléphone n’est pas possible, car une des sources ne fournit pas de numéro.','Numéros comparables et cohérents.',null,'Fiche client + site');
-        if(si.title){
+        // si.title est un simple oui/non dans les analyses réelles : le texte du titre est dans titleText.
+        // Sans ce texte (anciens audits), le contrôle n'est pas fait, au lieu d'être compté à tort comme un défaut.
+        const titleText=si.titleText||(typeof si.title==='string'?si.title:'');
+        if(titleText){
           const nz=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-          const city=nz(c&&c.city),okCity=!!(city&&nz(si.title).includes(city));
+          const city=nz(c&&c.city),okCity=!!(city&&nz(titleText).includes(city));
           add('seo','Ville dans le titre',okCity,4,'La ville du commerce n’a pas été retrouvée dans le titre de page.','La ville du commerce figure dans le titre.',null,'Lecture du site');
         }
         add('geo','Description claire',!!si.metaDesc,8,'Aucune meta-description n’a été détectée sur la page lue.','Meta-description détectée.',null,'Lecture du site');
@@ -298,7 +301,8 @@ export function actionPlan(a,c,diag){
       return auditActions(a,c,diag).map(x=>({
         t:x.label,
         d:x.advice,
-        p:x.impact==='Élevé'?'Haute':x.impact==='Moyen'?'Moyenne':'À planifier',
+        // Points facultatifs : jamais présentés comme prioritaires
+        p:/llms\.txt|Date de mise à jour|Contenu structuré|Informations concrètes/.test(x.label)?'À planifier':x.impact==='Élevé'?'Haute':x.impact==='Moyen'?'Moyenne':'À planifier',
         axis:x.axis
       })).sort((x,y)=>(rank[x.p]??3)-(rank[y.p]??3)).slice(0,10);
     }

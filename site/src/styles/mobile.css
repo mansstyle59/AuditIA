@@ -55,15 +55,14 @@
   }
   .ds-m-tab {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    min-height: var(--ds-touch); padding: var(--ds-s-2) 2px;
+    min-height: var(--ds-touch); padding: var(--ds-s-1) 2px;
     border: 0; background: transparent; color: var(--ds-muted);
     font-size: 0.75rem; font-weight: 600; line-height: 1.1;
   }
-  .ds-m-tab__ico { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--ds-r-pill); transition: background-color .15s ease; }
-  .ds-m-tab .ds-icon { width: 23px; height: 23px; }
-  .ds-m-tab .ds-nav-badge { position: absolute; top: -4px; right: 2px; }
+  .ds-m-tab__ico { position: relative; display: grid; place-items: center; width: 56px; height: 34px; border-radius: var(--ds-r-pill); transition: background-color .15s ease; }
+  .ds-m-tab .ds-nav-badge { position: absolute; top: -4px; right: -3px; box-shadow: 0 0 0 2px var(--ds-bg-1); }
   .ds-m-tab.is-active { color: var(--ds-text); font-weight: 700; }
-  .ds-m-tab.is-active .ds-m-tab__ico { background: var(--ds-sun); color: var(--ds-on-sun); }
+  .ds-m-tab.is-active .ds-m-tab__ico { background: var(--ds-accent-soft); }
   .ds-m-tab:active { background: var(--ds-surface-2); }
 
   /* Prospects : boutons pleine largeur dans les cartes de résultat, onglets compacts */
