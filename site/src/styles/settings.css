@@ -22,7 +22,7 @@
 
 @media (max-width: 899.98px) {
   /* iPhone : barre d'enregistrement collée au-dessus de la barre d'onglets, fond opaque */
-  .ds-savebar { position: sticky; bottom: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom) + var(--ds-s-2)); background: var(--ds-surface); padding: var(--ds-s-3); margin: var(--ds-s-4) calc(var(--ds-s-2) * -1) 0; border-radius: var(--ds-r-md); border: 1px solid var(--ds-line-soft); z-index: 3; }
+  .ds-savebar { position: sticky; bottom: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom) + var(--ds-s-2)); background: var(--ds-surface); padding: var(--ds-s-3); margin: var(--ds-s-4) 0 0; border-radius: var(--ds-r-md); border: 1px solid var(--ds-line-soft); box-shadow: var(--ds-shadow-pop); z-index: 3; }
   .ds-savebar .ds-btn { flex: 1 1 0; }
 }
 @media (min-width: 900px) {
@@ -64,7 +64,7 @@
   .ds-api-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 899.98px) {
-  .ds-api-savebar { position: sticky; bottom: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom) + var(--ds-s-2)); z-index: 4; display: flex; flex-wrap: wrap; background: var(--ds-bg-2); }
+  .ds-api-savebar { position: sticky; bottom: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom) + var(--ds-s-2)); z-index: 4; display: flex; flex-wrap: wrap; background: var(--ds-surface); padding: var(--ds-s-3); border: 1px solid var(--ds-line-soft); border-radius: var(--ds-r-md); box-shadow: var(--ds-shadow-pop); }
   .ds-api-savebar .ds-api-savehint { flex: 1 1 100%; }
   .ds-api-savebar .ds-btn { width: 100%; }
 }
