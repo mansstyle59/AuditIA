@@ -8,7 +8,7 @@ export function pdfScoreCol(v){ return v>=75?[31,157,87]:v>=50?[201,138,0]:[192,
 
 export function pdfKit(pdf,st){
       const W=210,H=297,M=18,CW=W-2*M,PT=0.3528; let y=M;
-      const pageTop=()=>{ const col=hexToRgb(brandColor(st&&st.primary_color)); pdf.setFillColor(250,249,253); pdf.rect(0,0,W,H,'F'); pdf.setFillColor(col[0],col[1],col[2]); pdf.rect(0,0,W,22,'F'); pdfAuditiaMark(pdf,M,4,14,col); pdf.setFont('helvetica','bold'); pdf.setFontSize(11); pdf.setTextColor(255,255,255); pdf.text(String((st&&st.app_name)||'AuditIA'),M+18,10.5); pdf.setFont('helvetica','normal'); pdf.setFontSize(7.5); pdf.text('RAPPORT DE VISIBILITÉ NUMÉRIQUE',M+18,16); pdf.setFontSize(7.5); pdf.text(String((st&&st.company_name)||'AffiAds'),W-M,10.5,{align:'right'}); pdf.setTextColor(130,125,148); pdf.text('Suite du rapport · '+new Date().toLocaleDateString('fr-FR'),W-M,16,{align:'right'}); };
+      const pageTop=()=>{ const col=hexToRgb(brandColor(st&&st.primary_color)); pdf.setFillColor(250,249,253); pdf.rect(0,0,W,H,'F'); pdf.setFillColor(col[0],col[1],col[2]); pdf.rect(0,0,W,22,'F'); pdfAuditiaMark(pdf,M,4,14,col); pdf.setFont('helvetica','bold'); pdf.setFontSize(11); pdf.setTextColor(255,255,255); pdf.text(String((st&&st.app_name)||'AuditIA'),M+18,10.5); pdf.setFont('helvetica','normal'); pdf.setFontSize(7.5); pdf.text('RAPPORT DE VISIBILITÉ NUMÉRIQUE',M+18,16); pdf.setFontSize(7.5); pdf.text(String((st&&st.company_name)||'WebbIA'),W-M,10.5,{align:'right'}); pdf.setTextColor(130,125,148); pdf.text('Suite du rapport · '+new Date().toLocaleDateString('fr-FR'),W-M,16,{align:'right'}); };
       const DARK=[32,28,46], MUT=[112,108,132], LINE=[225,221,237];
       const setF=(s,sz)=>{pdf.setFont('helvetica',s||'normal');pdf.setFontSize(sz);};
       const setT=c=>pdf.setTextColor(c[0],c[1],c[2]);
@@ -27,7 +27,7 @@ export function pdfKit(pdf,st){
       return K;
     }
 
-export function pdfFooter(pdf,st){ const n=pdf.internal.getNumberOfPages(); for(let i=1;i<=n;i++){ pdf.setPage(i); pdf.setDrawColor(229,225,239); pdf.setLineWidth(0.25); pdf.line(18,286,192,286); pdf.setFont('helvetica','normal'); pdf.setFontSize(7.5); pdf.setTextColor(130,125,148); pdf.text('Rapport généré par '+(st.app_name||'AuditIA')+' · '+(st.company_name||'AffiAds'),18,291); pdf.text('Page '+i+' / '+n,192,291,{align:'right'}); } }
+export function pdfFooter(pdf,st){ const n=pdf.internal.getNumberOfPages(); for(let i=1;i<=n;i++){ pdf.setPage(i); pdf.setDrawColor(229,225,239); pdf.setLineWidth(0.25); pdf.line(18,286,192,286); pdf.setFont('helvetica','normal'); pdf.setFontSize(7.5); pdf.setTextColor(130,125,148); pdf.text('Rapport généré par '+(st.app_name||'AuditIA')+' · '+(st.company_name||'WebbIA'),18,291); pdf.text('Page '+i+' / '+n,192,291,{align:'right'}); } }
 
 export function pdfAuditiaMark(pdf,x,y,size,col){
       const c=col||[118,87,237]; pdf.setFillColor(c[0],c[1],c[2]); pdf.roundedRect(x,y,size,size,2,2,'F');
@@ -37,7 +37,7 @@ export function pdfAuditiaMark(pdf,x,y,size,col){
       pdf.setDrawColor(255,173,114); pdf.setLineWidth(Math.max(.55,size*.065)); pdf.line(x+size*.58,y+size*.78,x+size*.69,y+size*.88); pdf.line(x+size*.69,y+size*.88,x+size*.88,y+size*.65);
     }
 
-export function pdfHeadBand(pdf,K,st,a,title){ const col=hexToRgb(brandColor(st.primary_color)); pdf.setFillColor(250,249,253); pdf.rect(0,0,K.W,K.H,'F'); pdf.setFillColor(col[0],col[1],col[2]); pdf.rect(0,0,K.W,28,'F'); pdfAuditiaMark(pdf,K.M,5.5,17,col); K.setF('bold',15); pdf.setTextColor(255,255,255); pdf.text(String(st.app_name||'AuditIA'),K.M+22,13); K.setF('normal',8.5); pdf.text(title,K.M+22,20); K.setF('normal',8); pdf.text(new Date(a.updated_at||Date.now()).toLocaleDateString('fr-FR'),K.W-K.M,12,{align:'right'}); pdf.text(String(st.company_name||'AffiAds'),K.W-K.M,20,{align:'right'}); K.y=36; }
+export function pdfHeadBand(pdf,K,st,a,title){ const col=hexToRgb(brandColor(st.primary_color)); pdf.setFillColor(250,249,253); pdf.rect(0,0,K.W,K.H,'F'); pdf.setFillColor(col[0],col[1],col[2]); pdf.rect(0,0,K.W,28,'F'); pdfAuditiaMark(pdf,K.M,5.5,17,col); K.setF('bold',15); pdf.setTextColor(255,255,255); pdf.text(String(st.app_name||'AuditIA'),K.M+22,13); K.setF('normal',8.5); pdf.text(title,K.M+22,20); K.setF('normal',8); pdf.text(new Date(a.updated_at||Date.now()).toLocaleDateString('fr-FR'),K.W-K.M,12,{align:'right'}); pdf.text(String(st.company_name||'WebbIA'),K.W-K.M,20,{align:'right'}); K.y=36; }
 
 export function pdfClientVerdict(pdf,K,a,c,d,diag){
       const idx=diag.index, lab=idx==null?{t:'Données insuffisantes'}:visibilityLabel(idx), ic=idx==null?K.MUT:pdfScoreCol(idx);

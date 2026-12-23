@@ -6,7 +6,7 @@ import { landingScreen } from './landing.js';
 const TAGLINE = 'Auditer mieux, décider plus clairement';
 
 function brand() {
-  return '<a class="ds-auth__brand" href="./" aria-label="AuditIA by AffiAds — accueil"><img src="./auditia-logo-dark.svg?v=3" alt="AuditIA by AffiAds" width="250" height="72"></a>';
+  return '<a class="ds-auth__brand" href="./" aria-label="AuditIA par WebbIA — accueil"><img src="./auditia-logo-dark.svg?v=4" alt="AuditIA par WebbIA" width="250" height="72"></a>';
 }
 
 function pwdField(id, label, autocomplete) {

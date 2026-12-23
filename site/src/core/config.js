@@ -19,7 +19,7 @@ export const checklistTemplate = [
 
 export const KEY_NAMES = { logo_dev:'Logo.dev', places:'Google Places', maps:'Google Maps', pagespeed:'PageSpeed' };
 
-export const defaultSettings = () => ({company_name:'AffiAds',app_name:'AuditIA',tagline:'Auditer mieux, décider plus clairement',contact_email:'Dewulf.denis@gmail.com',phone:'',website:'',address:'',signature_name:'Denis Dewulf',signature_role:'Audit & conseil en visibilité numérique',signature_text:'Merci pour votre confiance.',logo_data_url:'',primary_color:'#5B5FEF',accent_color:'#ffad72',google_places_api_key:'',google_maps_api_key:'',pagespeed_api_key:'',search_console_property:'',google_business_profile_url:'',bing_webmaster_api_key:'',openai_api_key:'',logo_dev_publishable_key:'',integrations_notes:''});
+export const defaultSettings = () => ({company_name:'WebbIA',app_name:'AuditIA',tagline:'Auditer mieux, décider plus clairement',contact_email:'Dewulf.denis@gmail.com',phone:'',website:'',address:'',signature_name:'Denis Dewulf',signature_role:'Audit & conseil en visibilité numérique',signature_text:'Merci pour votre confiance.',logo_data_url:'',primary_color:'#5B5FEF',accent_color:'#ffad72',google_places_api_key:'',google_maps_api_key:'',pagespeed_api_key:'',search_console_property:'',google_business_profile_url:'',bing_webmaster_api_key:'',openai_api_key:'',logo_dev_publishable_key:'',integrations_notes:''});
 
 export const API_FIELD = { logo_dev:'logo_dev_publishable_key', places:'google_places_api_key', maps:'google_maps_api_key', pagespeed:'pagespeed_api_key', bing:'bing_webmaster_api_key', openai:'openai_api_key', search_console:'search_console_property', business:'google_business_profile_url' };
 
