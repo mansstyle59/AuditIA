@@ -1,11 +1,19 @@
 // AuditIA — LOT 6 : écran Réglages (profil, marque, services). Même vue en HTML ; la mise en page mobile / ordinateur est faite en CSS.
 import { icon, card, btn, badge, spinnerCard, errorCard } from '../components/ui.js';
 import { pageBand } from './hero.js';
+import { brandFrom } from '../../settings/brand.js';
+import { getTheme } from '../../core/theme.js';
 import { accountCard } from './account.js';
 import { escHtml } from '../../core/utils.js';
 import { EDITABLE, API_SERVICES, API_META_FIELDS } from '../../settings/settings-model.js';
 
 const fmt = iso => { try { return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); } catch (e) { return ''; } };
+
+// Couleurs proposées : toutes lisibles avec du texte blanc (principale) ou sur fond foncé (accent)
+const PALETTE = {
+  primary_color: [['#5b35e5', 'Violet WebbIA'], ['#1f5fd6', 'Bleu'], ['#0b7f78', 'Vert canard'], ['#b3261e', 'Rouge'], ['#17124a', 'Indigo nuit']],
+  accent_color: [['#ffc93c', 'Jaune WebbIA'], ['#c4b5fd', 'Lavande'], ['#7fe3ab', 'Menthe'], ['#ffb3aa', 'Corail clair'], ['#93bbff', 'Bleu clair']],
+};
 
 function field(f, s) {
   const v = s.draft[f.key] == null ? '' : s.draft[f.key]; const err = s.errors[f.key];
@@ -15,7 +23,7 @@ function field(f, s) {
   const input = f.long
     ? `<textarea class="ds-input ds-textarea" rows="3" maxlength="${f.max}" ${common}>${escHtml(v)}</textarea>`
     : f.type === 'color'
-      ? `<input class="ds-input ds-color" type="color" value="${escHtml(v)}" ${common}>`
+      ? `<span class="ds-swatches"><input class="ds-input ds-color" type="color" value="${escHtml(v)}" ${common}>${PALETTE[f.key].map(([c, n]) => `<button type="button" class="ds-swatch" style="--c:${c}" data-set-color="${c}" data-for="${f.key}" aria-label="${n}" title="${n}" ${dis}></button>`).join('')}</span>`
       : `<input class="ds-input" type="${f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'}" ${f.type === 'url' ? 'inputmode="url" autocapitalize="off"' : ''} maxlength="${f.max}" value="${escHtml(v)}" autocomplete="off" ${common}>`;
   return `<div class="ds-field"><label class="ds-field__label" for="${id}">${escHtml(f.label)}${f.required ? ' *' : ''}</label>${input}${err ? `<p class="ds-field__err" id="${eid}" role="alert">${escHtml(err)}</p>` : ''}</div>`;
 }
@@ -87,9 +95,20 @@ function servicesCard(s) {
 function brandCard(s) {
   if (s.status === 'loading' || s.status === 'idle') return spinnerCard('Chargement des réglages…');
   if (s.status === 'error' && !s.draft) return errorCard({ title: 'Réglages indisponibles', text: s.notice ? s.notice.text : '', attrs: 'data-settings-reload' });
-  const groups = [['Marque', ['app_name', 'company_name', 'tagline']], ['Coordonnées', ['contact_email', 'phone', 'website', 'address']], ['Signature des rapports', ['signature_name', 'signature_role', 'signature_text']], ['Couleurs', ['primary_color', 'accent_color']]];
   const byKey = Object.fromEntries(EDITABLE.map(f => [f.key, f]));
-  const sections = groups.map(([t, keys]) => `<fieldset class="ds-fset"><legend>${t}</legend><div class="ds-fgrid">${keys.map(k => field(byKey[k], s)).join('')}</div></fieldset>`).join('');
+  const dis = !s.canEdit || s.saving ? 'disabled' : '';
+  const logoBody = `<div class="ds-logo-edit"><span class="ds-logo-edit__box">${s.logo ? `<img src="${escHtml(s.logo)}" alt="Votre logo">` : '<span>Aucun logo</span>'}</span>
+    <div class="ds-logo-edit__act"><label class="ds-btn${dis ? ' is-disabled' : ''}">${icon('plus')}${s.logo ? 'Changer le logo' : 'Ajouter un logo'}<input class="ds-sr-only" type="file" accept="image/png,image/jpeg,image/webp" data-logo-file ${dis}></label>${s.logo ? `<button type="button" class="ds-btn" data-logo-remove ${dis}>Retirer</button>` : ''}</div>
+    <p class="ds-hint" role="status">${escHtml(s.logoMsg || 'PNG, JPEG ou WebP. Il apparaît sur la couverture de vos rapports.')}</p></div>`;
+  const text = (keys, empty) => keys.map(k => s.draft[k]).filter(Boolean).join(', ') || empty;
+  const SECTIONS = [
+    ['logo', 'Logo', 'star', 'yellow', s.logo ? 'Logo ajouté' : 'À ajouter', logoBody],
+    ['identity', 'Nom et slogan', 'shop', 'violet', text(['company_name', 'tagline'], 'À compléter'), ['company_name', 'tagline', 'app_name']],
+    ['contact', 'Coordonnées', 'phone', 'blue', text(['phone', 'contact_email', 'website', 'address'], 'À compléter'), ['contact_email', 'phone', 'website', 'address']],
+    ['signature', 'Signature des rapports', 'user', 'green', text(['signature_name', 'signature_role'], 'À compléter'), ['signature_name', 'signature_role', 'signature_text']],
+    ['colors', 'Couleurs des rapports', 'spark', 'pink', 'Principale et accent', ['primary_color', 'accent_color']],
+  ];
+  const sections = SECTIONS.map(([id, t, ico, tone, sub, c]) => `<details class="ds-setsec"${s.open[id] ? ' open' : ''}><summary data-set-sec="${id}"><span class="ds-tile ds-tile--${tone}">${icon(ico)}</span><span class="ds-setsec__txt"><b>${t}</b><small>${escHtml(sub)}</small></span><span class="ds-setsec__chev" aria-hidden="true">›</span></summary><div class="ds-setsec__body">${Array.isArray(c) ? `<div class="ds-fgrid">${c.map(k => field(byKey[k], s)).join('')}</div>` : c}</div></details>`).join('');
   const msgs = [];
   if (s.status === 'absent') msgs.push('<p class="ds-msg ds-msg--warn">Aucun réglage enregistré pour ce compte : les valeurs par défaut sont affichées. Elles seront créées à votre premier enregistrement.</p>');
   if (!s.canEdit) msgs.push('<p class="ds-msg ds-msg--warn">Lecture seule : seul le compte administrateur peut modifier les réglages.</p>');
@@ -97,29 +116,47 @@ function brandCard(s) {
   const meta = s.updatedAt ? `<p class="ds-hint">Dernier enregistrement : ${escHtml(fmt(s.updatedAt))}.</p>` : '';
   const actions = s.canEdit
     ? `<div class="ds-savebar"><button type="button" class="ds-btn" data-settings-cancel ${s.dirty ? '' : 'hidden'}>Annuler</button><button type="submit" class="ds-btn ds-btn--primary" data-settings-save ${!s.dirty || s.saving ? 'disabled' : ''}>${s.saving ? 'Enregistrement…' : 'Enregistrer'}</button></div>` : '';
-  return card({
-    title: 'Marque et signature',
-    body: `<form data-settings-form novalidate>${msgs.join('')}${sections}${meta}<p class="ds-hint">Le logo déjà enregistré apparaît sur vos rapports PDF.</p>${actions}</form>`,
-  });
+  return `<form data-settings-form novalidate class="ds-setform">${msgs.join('')}${sections}${meta}${actions}</form>`;
 }
 
-// Aperçu de l'enseigne : nom, slogan et couleurs tels qu'ils sont saisis
-function brandPreview(s) {
-  const d = s.draft || {};
-  const hex = v => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : '');
-  return `<div class="ds-brandprev"><span class="ds-brandprev__sw" style="--c:${hex(d.primary_color) || '#5B35E5'}"></span><span class="ds-brandprev__txt"><strong>${escHtml(d.company_name || d.app_name || 'AuditIA')}</strong><span>${escHtml(d.tagline || 'Ajoutez un slogan pour vos rapports')}</span></span></div>`;
+// Ce qui manque encore pour des rapports complets
+const NEEDED = [['logo', 'Logo', 'logo', ''], ['company_name', 'Nom', 'identity'], ['contact_email', 'E-mail', 'contact'], ['phone', 'Téléphone', 'contact'], ['website', 'Site web', 'contact'], ['signature_name', 'Nom affiché', 'signature'], ['signature_role', 'Fonction', 'signature']];
+
+// Aperçu fidèle de la couverture du PDF (mêmes règles : brandFrom), rafraîchi pendant la saisie
+export function brandLiveHtml(s) {
+  const d = s.draft || {}, b = brandFrom({ ...d, logo_data_url: s.logo });
+  const missing = NEEDED.filter(([k]) => (k === 'logo' ? !s.logo : !String(d[k] || '').trim())), pct = Math.round((NEEDED.length - missing.length) / NEEDED.length * 100);
+  const wanted = String(d.primary_color || '').toLowerCase();
+  const refused = /^#[0-9a-f]{6}$/.test(wanted) && !['#7657ed', '#5b5fef'].includes(wanted) && b.primary.toLowerCase() !== wanted;
+  return `<div class="ds-cover" style="--p:${escHtml(b.primary)};--d:${escHtml(b.deep)};--a:${escHtml(b.accent || '#C4B5FD')}" role="img" aria-label="Aperçu de la couverture de vos rapports">
+    <div class="ds-cover__top">${b.logo ? `<img src="${escHtml(b.logo)}" alt="">` : '<img class="ds-cover__mark" src="./auditia-icon.svg?v=9" alt="">'}<span><b>${escHtml(b.appName)}</b><small>${escHtml(b.company)}</small></span></div>
+    <div class="ds-cover__mid"><i></i><small>Rapport de visibilité numérique</small><strong>Votre client</strong></div>
+    <div class="ds-cover__card"><span class="ds-cover__ring">72</span><span><b>${escHtml(b.signature.name || b.company || 'Votre nom')}</b><small>${escHtml([b.signature.role, b.contact.phone].filter(Boolean).join(', ') || 'Votre fonction, votre téléphone')}</small></span></div>
+  </div>
+  <div class="ds-complete"><b>${pct === 100 ? 'Votre enseigne est complète' : `Enseigne complète à ${pct} %`}</b><span class="ds-bar__track"><span class="ds-bar__fill ds-bar__fill--${pct === 100 ? 'good' : 'warn'}" style="--pct:${pct}%"></span></span>
+    ${missing.length ? `<div class="ds-chips">${missing.map(([k, l, sec]) => `<button type="button" class="ds-chip" data-set-goto="${k === 'logo' ? '' : 'st_' + k}" data-sec="${sec}">${l} à ajouter</button>`).join('')}</div>` : ''}
+    ${refused ? '<p class="ds-note ds-note--warn">Cette couleur est trop claire pour du texte blanc : vos rapports garderont le violet. Choisissez-en une plus foncée.</p>' : ''}</div>`;
 }
 
-const TABS = [['brand', 'Marque', 'shop'], ['services', 'Connexions', 'key'], ['account', 'Compte', 'user']];
+function appearanceCard() {
+  const cur = getTheme();
+  return card({ title: 'Apparence', body: `<div class="ds-themes" role="group" aria-label="Apparence de l’application">${[['auto', 'Automatique', 'Comme votre téléphone'], ['light', 'Clair', 'Toujours clair'], ['dark', 'Sombre', 'Toujours sombre']].map(([id, l, t]) => `<button type="button" class="ds-theme${cur === id ? ' is-on' : ''}" aria-pressed="${cur === id}" data-theme-choice="${id}"><span class="ds-theme__pic ds-theme__pic--${id}" aria-hidden="true"><i></i><i></i></span><b>${l}</b><small>${t}</small></button>`).join('')}</div><p class="ds-hint">Ce choix vaut pour cet appareil. Si les couleurs restent ternes dans Safari, une extension modifie le site : désactivez-la pour cette page.</p>` });
+}
+
+function refreshCard() {
+  return card({ title: 'Version de l’application', body: `<p class="ds-hint">L’écran semble ancien ? Rechargez la dernière version. Vos clients et vos audits ne sont pas touchés.</p>${btn({ label: 'Actualiser l’application', ico: 'refresh', attrs: 'data-app-refresh' })}` });
+}
+
+const TABS = [['brand', 'Marque', 'shop'], ['services', 'Connexions', 'key'], ['account', 'Appli', 'settings']];
 
 export function settingsView(s, user) {
   const core = API_SERVICES.filter(x => x.used);
   const on = core.filter(x => s.apiStatus && s.apiStatus[x.column] && s.apiStatus[x.column].configured).length;
   const known = s.status === 'ready' || s.status === 'absent';
   const tab = TABS.some(([id]) => id === s.tab) ? s.tab : 'brand';
-  const hint = { brand: known ? 'Nom, coordonnées, signature' : 'Chargement…', services: known ? `${on} sur ${core.length} en service` : 'Chargement…', account: 'Accès et déconnexion' };
+  const hint = { brand: known ? 'Logo, nom, signature' : 'Chargement…', services: known ? `${on} sur ${core.length} en service` : 'Chargement…', account: 'Apparence et compte' };
   const nav = `<div class="ds-setnav" role="tablist" aria-label="Rubriques des réglages">${TABS.map(([id, label, ico]) => `<button type="button" role="tab" class="ds-setnav__btn${tab === id ? ' is-on' : ''}" aria-selected="${tab === id}" data-settings-tab="${id}">${icon(ico)}<span class="ds-setnav__txt"><b>${label}</b><small>${escHtml(hint[id])}</small></span></button>`).join('')}</div>`;
-  const panel = tab === 'account' ? accountCard(user) : tab === 'services' ? servicesCard(s) : `${known ? brandPreview(s) : ''}${brandCard(s)}`;
+  const panel = tab === 'account' ? appearanceCard() + accountCard(user) + refreshCard() : tab === 'services' ? servicesCard(s) : `<div class="ds-brandtab">${known || s.draft ? `<div class="ds-brandtab__live" id="brandLive" aria-live="off">${brandLiveHtml(s)}</div>` : ''}<div>${brandCard(s)}</div></div>`;
   return `${pageBand({ title: 'Votre enseigne', text: 'Votre nom, votre signature sur les rapports et les services reliés à AuditIA.', shop: 'boutique' })}
     <div class="ds-settings">${nav}<div class="ds-settings__main" role="tabpanel">${panel}</div></div>`;
 }

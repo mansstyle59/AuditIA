@@ -2,7 +2,7 @@
 // Les clés API sont masquées dès la lecture : la valeur brute ne quitte jamais ce module et n'est jamais réécrite.
 import { EDITABLE_KEYS, API_META_KEYS, valuesFrom, validate, isAdminUser } from '../settings/settings-model.js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../core/config.js';
-import { brandFrom, defaultBrand } from '../settings/brand.js';
+import { brandFrom, defaultBrand, safeLogo } from '../settings/brand.js';
 
 const READ_COLUMNS = ['user_id', 'updated_at', ...EDITABLE_KEYS, 'logo_data_url', ...API_META_KEYS].join(',');
 
@@ -48,6 +48,7 @@ export async function loadSettings(client, userId) {
   return {
     exists: !!row,
     values: valuesFrom(row),
+    logo: safeLogo(row && row.logo_data_url),
     api,
     updatedAt: row && row.updated_at ? row.updated_at : null,
   };
@@ -60,11 +61,13 @@ export async function saveApiSettings(client, user, values) {
 }
 
 // Écrit UNIQUEMENT les champs de marque (jamais les clés). L'autorisation est vérifiée avant tout envoi.
-export async function saveSettings(client, user, values) {
+// logo : undefined = inchangé, '' = supprimé, sinon image PNG/JPEG vérifiée par safeLogo.
+export async function saveSettings(client, user, values, logo) {
   if (!isAdminUser(user) || !user.id) { const e = new Error('forbidden'); e.code = 'FORBIDDEN'; throw e; }
   const v = validate(values);
   if (!v.ok) { const e = new Error('invalid'); e.code = 'INVALID'; e.errors = v.errors; throw e; }
   const payload = { user_id: user.id, ...v.clean, updated_at: new Date().toISOString() };
+  if (logo !== undefined) payload.logo_data_url = safeLogo(logo) || null;
   const r = await client.from('app_settings').upsert(payload, { onConflict: 'user_id' }).select('updated_at').maybeSingle();
   if (r.error) throw r.error;
   return { values: v.clean, updatedAt: (r.data && r.data.updated_at) || payload.updated_at };

@@ -68,7 +68,7 @@ const TOPICS = {
   'Évolution du score': ['chart', 'green'], 'Points forts et points faibles': ['check', 'green'], 'Sources indisponibles': ['clock', 'violet'],
   'Concurrents proches': ['target', 'pink'], 'Mots-clés explorés': ['search', 'green'], 'Présence en ligne': ['globe', 'blue'],
   'Informations': ['shop', 'violet'], 'Fiche complète du commerce': ['shop', 'violet'],
-  'Compte': ['user', 'violet'], 'Marque et signature': ['star', 'yellow'], 'API et intégrations': ['share', 'blue'],
+  'Compte': ['user', 'violet'], 'Apparence': ['spark', 'yellow'], 'Version de l’application': ['refresh', 'blue'], 'Marque et signature': ['star', 'yellow'], 'API et intégrations': ['share', 'blue'],
 };
 const topicTile = title => { const t = TOPICS[title]; return t ? `<span class="ds-tile ds-tile--sm ds-tile--${t[1]}">${icon(t[0])}</span>` : ''; };
 

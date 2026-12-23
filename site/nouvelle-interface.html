@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <!-- Le site a son propre thème sombre : les extensions ne doivent pas le recolorer -->
   <meta name="darkreader-lock">
-  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161238" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" data-tone="light" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" data-tone="dark" content="#161238" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="AuditIA">
@@ -25,6 +25,10 @@
   <link rel="stylesheet" href="./src/styles/report.css">
   <link rel="stylesheet" href="./src/styles/settings.css">
   <link rel="stylesheet" href="./src/styles/landing.css">
+  <link rel="stylesheet" href="./src/styles/dark.css" id="themeDark" media="(prefers-color-scheme: dark)">
+  <script>/* Apparence choisie dans Réglages, appliquée avant l'affichage (même règle que src/core/theme.js) */
+    try { var t = localStorage.getItem('auditia-theme'); if (t === 'dark' || t === 'light') document.getElementById('themeDark').media = t === 'dark' ? 'all' : 'not all'; } catch (e) {}
+  </script>
 </head>
 <body>
   <div id="app">

@@ -21,7 +21,7 @@
 /* En-tête : opaque, zone de sécurité haute incluse */
 .ds-l-head { position: sticky; top: 0; z-index: 40; background: var(--ds-bg-1); border-bottom: 1px solid var(--ds-line-soft); padding-top: var(--ds-safe-top); }
 .ds-l-head__in { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-4); min-height: 68px; }
-.ds-l-logo img { display: block; height: 48px; width: auto; }
+.ds-l-logo img { height: 48px; width: auto; }
 .ds-l-nav, .ds-l-cta { display: none; }
 .ds-l-burger { display: grid; place-items: center; width: var(--ds-touch); height: var(--ds-touch); border: 1px solid var(--ds-line); border-radius: var(--ds-r-btn); background: var(--ds-surface); color: var(--ds-text); }
 .ds-l-burger .ds-icon { width: 24px; height: 24px; }
@@ -142,6 +142,13 @@
 .ds-hero--page .ds-hero__text { align-self: center; padding: var(--ds-s-5) 0; gap: var(--ds-s-2); }
 .ds-hero--page .ds-hero__title { font-size: 1.375rem; overflow-wrap: anywhere; }
 .ds-hero--page .ds-hero__text .ds-btn { flex: 0 1 auto; }
+.ds-hero--page { background: var(--ds-band-bg); color: var(--ds-band-text); box-shadow: inset 0 0 0 1px var(--ds-band-line); }
+.ds-hero--page .ds-hero__lead { color: var(--ds-band-muted); }
+.ds-hero--page .ds-hero__actions .ds-btn:not(.ds-btn--primary) { background: var(--ds-band-btn); border-color: var(--ds-band-btn-line); color: var(--ds-band-text); }
+.ds-hero--page .ds-hero__actions .ds-btn:not(.ds-btn--primary):hover { background: var(--ds-band-btn); border-color: var(--ds-band-cta); }
+.ds-hero--page .ds-hero__actions .ds-btn--primary { background: var(--ds-band-cta); border-color: var(--ds-band-cta); color: var(--ds-band-on-cta); }
+.ds-hero--page .ds-hero__actions .ds-btn--primary:hover { background: var(--ds-band-cta-2); border-color: var(--ds-band-cta-2); }
+.ds-hero.ds-hero--page .ds-btn:focus-visible { outline-color: var(--ds-primary); }
 .ds-hero__shop { padding-top: var(--ds-s-4); }
 .ds-hero--shop { grid-template-columns: 104px minmax(0, 1fr); column-gap: var(--ds-s-4); padding: 0 var(--ds-s-4) var(--ds-s-4); }
 .ds-hero--shop .ds-hero__text { padding: var(--ds-s-4) 0; }

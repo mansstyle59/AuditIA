@@ -1,9 +1,9 @@
 /* AuditIA — design system v5 « la rue commerçante » (décembre 2026).
-   Thème clair, et thème sombre dessiné (réglage de l'appareil, en bas de fichier) : encre indigo, violet WebbIA, jaune vitrine pour ce qui est « allumé », ciel du soir pour les bandeaux.
+   Thème clair, et thème sombre dans dark.css : encre indigo, violet WebbIA, jaune vitrine pour ce qui est « allumé », ciel du soir pour les bandeaux.
    Page publique et connexion (html[data-layout="auth"]) : mêmes couleurs, tailles plus grandes, redéfinies plus bas.
    Tous les composants lisent ces variables : changer une couleur ici la change partout. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   /* Fonds */
   --ds-bg-0: #F5F6FC;          /* fond de l'application */
   --ds-bg-1: #FFFFFF;          /* en-têtes, barres */
@@ -55,6 +55,10 @@
   --ds-low-bg: #FDF0EE; --ds-low-line: #F6D5D1; --ds-low-fg: #B4231A;
   --ds-mid-bg: #FEF6E9; --ds-mid-line: #F5E0BD; --ds-mid-fg: #9A4A06;
   --ds-top-bg: #EBF8F0; --ds-top-line: #C9E9D5; --ds-top-fg: #12703A;
+  /* Bandeaux de rubrique : la rue en plein jour (le ciel du soir reste sur l'accueil) */
+  --ds-band-bg: linear-gradient(180deg, #CFE2FF 0%, #ECE8FF 100%); --ds-band-line: #CBD6F5;
+  --ds-band-text: #17124A; --ds-band-muted: #3B3768; --ds-band-btn: #FFFFFF; --ds-band-btn-line: #B9C2E6;
+  --ds-band-cta: #5B35E5; --ds-band-cta-2: #431FBF; --ds-band-on-cta: #FFFFFF;
   /* Pastilles d'icônes : fond clair + trait foncé de la même teinte */
   --ds-tile-violet: #EAE5FD; --ds-tile-violet-fg: #5B35E5;
   --ds-tile-blue: #DFE9FD;   --ds-tile-blue-fg: #1F5FD6;
@@ -100,32 +104,4 @@ html[data-layout="auth"] {
   --ds-fs-h2: clamp(1.625rem, 1.25rem + 1.6vw, 2.25rem);
   --ds-fs-h1: clamp(2.125rem, 1.4rem + 3vw, 3.75rem);
   --ds-touch: 48px; --ds-header-h: 64px; --ds-tabbar-h: 68px; --ds-container: 1200px;
-}
-
-/* Thème sombre : nuit indigo, jamais gris. Les zones « ciel du soir » et les vitrines restent identiques. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ds-bg-0: #0E0B2B; --ds-bg-1: #161238; --ds-bg-2: #211C52; --ds-bg-3: #332C74;
-    --ds-surface: #1A1645; --ds-surface-2: #211C52; --ds-surface-hi: #2B2466;
-    --ds-line: #453D8C; --ds-line-soft: #2D2763;
-    --ds-primary: #A696FF; --ds-primary-2: #B9ACFF; --ds-primary-deep: #C6BBFF; --ds-on-primary: #17124A;
-    --ds-lavender: #B9ACFF; --ds-lavender-2: #C6BBFF; --ds-glow: #A696FF; --ds-accent-soft: #332B78;
-    --ds-text: #FFFFFF; --ds-text-2: #DDD9F7; --ds-muted: #B3ADDB;
-    --ds-good: #5FD693; --ds-good-2: #3DC47A; --ds-warn: #F5B45C; --ds-danger: #FF8B7E;
-    --ds-ok-bg: #143F33;   --ds-ok-fg: #D6F7E4;   --ds-ok-fg-2: #7FE3AB;
-    --ds-warn-bg: #4A3214; --ds-warn-fg: #FFE7C2; --ds-warn-fg-2: #FFC877;
-    --ds-err-bg: #51202F;  --ds-err-fg: #FFE0DC;  --ds-err-fg-2: #FFA79C;
-    --ds-low-bg: #41193A; --ds-low-line: #6A2C4C; --ds-low-fg: #FFA79C;
-    --ds-mid-bg: #3B2A33; --ds-mid-line: #66492F; --ds-mid-fg: #FFC877;
-    --ds-top-bg: #163B45; --ds-top-line: #22614F; --ds-top-fg: #7FE3AB;
-    --ds-grad-hero: linear-gradient(180deg, #1D1760 0%, #33279F 62%, #5A44CF 100%);
-    --ds-grad-banner: linear-gradient(120deg, #2B2466 0%, #232C70 100%);
-    --ds-tile-violet: #332B78; --ds-tile-violet-fg: #BDB1FF;
-    --ds-tile-blue: #1D3472;   --ds-tile-blue-fg: #93BBFF;
-    --ds-tile-green: #163F45;  --ds-tile-green-fg: #7FE3AB;
-    --ds-tile-yellow: #473718; --ds-tile-yellow-fg: #FFD15C;
-    --ds-tile-pink: #4C1F4D;   --ds-tile-pink-fg: #FF9CC4;
-    --ds-shadow-card: none; --ds-shadow-glow: none;
-    --ds-shadow-nav: 0 -6px 18px rgba(5, 3, 20, 0.5); --ds-shadow-pop: 0 10px 30px rgba(5, 3, 20, 0.6);
-  }
 }

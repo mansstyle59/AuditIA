@@ -8,9 +8,10 @@ import { escHtml as e } from '../../core/utils.js';
 
 const TONE = { good: ['green', 'Bien'], warn: ['yellow', 'À améliorer'], bad: ['red', 'À corriger'], none: ['grey', 'Pas mesuré'] };
 
-const questionRow = (x, compact = false) => `<li class="ds-q ds-q--${x.tone}"><span class="ds-tile ds-tile--${TONE[x.tone][0]}">${icon(x.icon)}</span>
-  <div class="ds-q__txt"><h3>${e(x.q)}</h3><p>${e(x.text)}</p>${x.proof && !compact ? `<small>${e(x.proof)}</small>` : ''}</div>
-  <span class="ds-q__side"><b>${e(x.short)}</b><span>${TONE[x.tone][1]}</span></span></li>`;
+// Une ligne = la question, le chiffre, une phrase. Le détail se déplie si le client veut en savoir plus.
+const head = x => `<span class="ds-tile ds-tile--${TONE[x.tone][0]}">${icon(x.icon)}</span><span class="ds-q__txt"><b class="ds-q__q">${e(x.q)}</b><span>${e(x.line)}</span></span><span class="ds-q__side"><b>${e(x.short)}</b><span class="ds-q__tag">${TONE[x.tone][1]}</span></span>`;
+const questionRow = x => `<li class="ds-q ds-q--${x.tone}"><details><summary>${head(x)}</summary><div class="ds-q__more"><p>${e(x.text)}</p>${x.proof ? `<small>${e(x.proof)}</small>` : ''}</div></details></li>`;
+const questionLine = x => `<li class="ds-q ds-q--${x.tone}"><div class="ds-q__row">${head(x)}</div></li>`;
 
 const priorityRow = (p, i) => `<li class="ds-prio"><span class="ds-prio__n">${i + 1}</span><div><h3>${e(p.title)}</h3><p>${e(p.why)}</p><p class="ds-prio__fix">${icon('check')}<span>${e(p.fix)}${p.time ? ` <em>${e(p.time)}</em>` : ''}</span></p></div></li>`;
 
@@ -24,7 +25,7 @@ export function briefView(b, auditId) {
   const prios = b.priorities.length ? `<ol class="ds-prios">${b.priorities.map(priorityRow).join('')}</ol>` : '<p>Rien d’urgent : les points mesurés sont corrects.</p>';
   return `<section class="ds-card ds-brief__top"><div><h2>${e(b.headline)}</h2><p class="ds-row__meta">L’essentiel en une minute, avec les mots de votre client.</p></div>${btn({ label: 'Présenter au client', variant: 'primary', ico: 'play', attrs: `data-brief-present="${e(auditId)}"` })}</section>
   <div class="ds-detail"><div class="ds-d-stack">
-    ${card({ title: 'Ce que voit un client', body: `<ul class="ds-qs">${b.questions.map(x => questionRow(x)).join('')}</ul>` })}
+    ${card({ title: 'Ce que voit un client', body: `<ul class="ds-qs">${b.questions.map(questionRow).join('')}</ul><p class="ds-row__meta">Touchez une ligne pour voir le détail.</p>` })}
     ${card({ title: 'À faire en premier', body: prios })}
   </div><div class="ds-d-stack">
     ${b.neighbours ? card({ title: 'Vous et vos voisins', body: neighboursChart(b.neighbours) + `<p class="ds-row__meta">${e(neighboursNote(b.neighbours))}</p>` }) : ''}
@@ -37,8 +38,7 @@ export function briefView(b, auditId) {
 function slides(b, category) {
   const out = [];
   out.push(`<div class="ds-pres__shop">${storefrontSvg(tradeId(b.name, category), b.score, { pin: true })}</div><h2>${e(b.name)}</h2><p class="ds-pres__big">${e(b.headline)}</p><p>${b.score != null ? `Score de visibilité : ${Math.round(b.score)} sur 100` : 'Score non calculable avec les données reçues'}</p>`);
-  // Deux écrans courts plutôt qu'un long à faire défiler
-  [['Ce que voit un client', b.questions.slice(0, 2)], ['Votre site et le reste du web', b.questions.slice(2)]].forEach(([t, qs]) => out.push(`<h2>${t}</h2><ul class="ds-qs">${qs.map(x => questionRow(x, true)).join('')}</ul>`));
+  out.push(`<h2>Ce que voit un client</h2><ul class="ds-qs">${b.questions.map(questionLine).join('')}</ul>`);
   if (b.neighbours) out.push(`<h2>Vous et vos voisins</h2><p>Nombre d’avis Google</p>${neighboursChart(b.neighbours)}<p class="ds-pres__note">${e(neighboursNote(b.neighbours))}</p>`);
   if (b.priorities.length) out.push(`<h2>À faire en premier</h2><ol class="ds-prios">${b.priorities.map(priorityRow).join('')}</ol>`);
   const offer = offerCards(b.priorities.map(p => ({ title: p.fix.replace(/\.$/, '') })));
@@ -52,7 +52,7 @@ export function openPresentation(b, category = '') {
   el.className = 'ds-pres'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Présentation pour ' + b.name);
   el.innerHTML = `<div class="ds-pres__bar"><span class="ds-pres__count" aria-live="polite">1 / ${list.length}</span><button type="button" class="ds-pres__close" data-p="close" aria-label="Fermer la présentation">${icon('close')}</button></div>
     <div class="ds-pres__track" tabindex="-1">${list.map((h, i) => `<section class="ds-pres__slide" aria-label="Écran ${i + 1} sur ${list.length}"><div class="ds-pres__in">${h}</div></section>`).join('')}</div>
-    <div class="ds-pres__nav"><button type="button" class="ds-btn ds-btn--ghost" data-p="prev">Précédent</button><button type="button" class="ds-btn ds-btn--sun" data-p="next">Suivant</button></div>`;
+    <div class="ds-pres__nav"><button type="button" class="ds-btn" data-p="prev">Précédent</button><button type="button" class="ds-btn ds-btn--primary" data-p="next">Suivant</button></div>`;
   document.body.appendChild(el);
   const overflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
   const track = el.querySelector('.ds-pres__track'), prev = el.querySelector('[data-p=prev]'), next = el.querySelector('[data-p=next]');
