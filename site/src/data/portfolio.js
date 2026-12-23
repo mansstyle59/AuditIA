@@ -5,14 +5,20 @@ import { auditHasAnalysis } from '../audit/scoring.js';
 import { norm } from '../core/utils.js';
 
 const stamp = a => String(a.updated_at || a.created_at || '');
+/* Règle unique du « dernier audit » : le plus récemment CRÉÉ (created_at), départagé par updated_at.
+   Avant, la liste triait par date de modification et la fiche prenait l'ordre d'arrivée : les scores différaient selon l'écran. */
+const cstamp = a => String(a.created_at || a.updated_at || '');
+const byCreationDesc = (x, y) => cstamp(y).localeCompare(cstamp(x)) || stamp(y).localeCompare(stamp(x));
 
 export const TIERS = [['low', 'À améliorer'], ['good', 'Bon'], ['top', 'Très bon'], ['none', 'Sans audit']];
 
 // ----- Accueil -----
 export function homeStats(clients, audits) {
   const done = audits.filter(auditHasAnalysis);
-  const scores = done.map(a => Number(a.score)).filter(n => Number.isFinite(n) && n > 0);
-  const avg = scores.length ? Math.round(scores.reduce((t, n) => t + n, 0) / scores.length) : null;
+  /* Score moyen = moyenne du dernier score de chaque commerce, comme sur l'écran Clients
+     (avant : moyenne de tous les audits, d'où l'écart Accueil 59 / Clients 57). */
+  const latestScores = clients.map(c => clientStat(c, audits).sc).filter(sc => sc != null);
+  const avg = latestScores.length ? Math.round(latestScores.reduce((t, n) => t + n, 0) / latestScores.length) : null;
   const waiting = audits.filter(a => !auditHasAnalysis(a));
   const byRecent = list => list.slice().sort((a, b) => stamp(b).localeCompare(stamp(a)));
   return {
@@ -28,8 +34,8 @@ export function homeStats(clients, audits) {
 
 // ----- Liste des clients -----
 export function clientStat(client, audits) {
-  const mine = audits.filter(a => a.client_id === client.id);
-  const done = mine.filter(auditHasAnalysis).sort((x, y) => stamp(y).localeCompare(stamp(x)));
+  const mine = audits.filter(a => String(a.client_id) === String(client.id));
+  const done = mine.filter(auditHasAnalysis).sort(byCreationDesc);
   const last = done[0];
   const prev = done[1];
   const sc = last ? Number(last.score) || 0 : null;
@@ -81,11 +87,11 @@ export function priorityClients(clients, audits, n = 3) {
 
 // ----- Fiche client -----
 export function clientDetail(client, audits) {
-  const mine = audits.filter(a => a.client_id === client.id);
-  const scored = mine.filter(auditHasAnalysis);
+  const mine = audits.filter(a => String(a.client_id) === String(client.id));
+  const scored = mine.filter(auditHasAnalysis).sort(byCreationDesc);
   const avg = scored.length ? Math.round(scored.reduce((s, a) => s + (Number(a.score) || 0), 0) / scored.length) : null;
   const last = scored[0] || null;
-  const history = [...mine].reverse().map(a => Number(a.score) || 0);
+  const history = [...mine].sort((x, y) => byCreationDesc(y, x)).map(a => Number(a.score) || 0);
   return { audits: mine, avg, last, history, showEvolution: history.filter(v => v > 0).length >= 2 };
 }
 

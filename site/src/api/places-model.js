@@ -16,7 +16,8 @@ export function mapCategory(primary, types){
 export function cityFromComponents(comps){
       if(!Array.isArray(comps)) return '';
       const pick=t=>{const x=comps.find(c=>(c.types||[]).includes(t));return x?(x.longText||x.long_name||''):'';};
-      return pick('locality')||pick('postal_town')||pick('administrative_area_level_2')||'';
+      /* level_2 = le département (ex. « Aude »), pas une ville : il faisait échouer le rapprochement par ville. */
+      return pick('locality')||pick('postal_town')||pick('administrative_area_level_3')||'';
     }
 
 export function normalizePlace(p){

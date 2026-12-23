@@ -115,7 +115,7 @@ const CATEGORY_BY_CRITERION = {
   'Photos sur la fiche Google': 'google',
   'Note Google': 'reputation',
   'Volume d’avis': 'reputation',
-  'Avis publics': 'reputation',
+
   'Site web': 'website',
   'Site sécurisé (HTTPS)': 'website',
   'Performance mobile': 'website',
@@ -255,8 +255,8 @@ export function visibilityAudit(a,c){
         }
         add('geo','Description claire',!!si.metaDesc,8,'Aucune meta-description n’a été détectée sur la page lue.','Meta-description détectée.',null,'Lecture du site');
       }
-      if(reviews!=null){const rv=tier(reviews,[[50,1],[20,0.85],[10,0.6],[3,0.3],[0,0.1]]);add('seo','Avis publics',reviews>=20,12,'Le volume public observé est de '+reviews+' avis. Le volume seul ne mesure ni la satisfaction ni la qualité des réponses.','Volume public observé : '+reviews+' avis.',rv,'Google Places');}
-      else add('seo','Avis publics',null,12,'Le nombre d’avis n’est pas disponible.','Nombre d’avis disponible.',null,'Google Places');
+      /* Critère « Avis publics » supprimé : il mesurait exactement la même chose que « Volume d'avis »
+         (même nombre d'avis Google) — le plan affichait deux fois la même action et le score comptait les avis double. */
       if(si){
         const dirs=Array.isArray(si.directories)?si.directories:[];
         const dv=tier(dirs.length,[[3,1],[2,0.7],[1,0.4],[0,0]]);

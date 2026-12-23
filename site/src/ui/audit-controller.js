@@ -8,6 +8,7 @@ import { insertAudit, dataErrorMessage } from '../data/queries.js';
 import { reusableAudit, newAuditRow, applyAuditResult, AUDIT_TITLE } from '../data/audits.js';
 import { liveHtml, bannerHtml } from './views/audit-live.js';
 import { auditsResultsHtml } from './views/audits.js';
+import { escHtml } from '../core/utils.js';
 
 /* ctx : getUser(), getData(), setData(data), getSupabase(), rerender(), reload(), open(auditId)
          → rerender = recomposition complète de l'écran courant ; reload = rechargement silencieux des données. */
@@ -91,6 +92,35 @@ export function createAuditController(ctx) {
     }
   }
 
+  /* Confirmation avant tout lancement : un audit crée un dossier (ou reprend celui non analysé) et
+     interroge les sources publiques. Avant, un seul clic suffisait — le test du 23/12/2026 a créé un
+     audit sans le vouloir. Fenêtre maison ; Échap ou clic à l'extérieur = annuler, rien n'est écrit. */
+  function confirmLaunch(clientId) {
+    if (engine.isRunning() || s.launching) { launchForClient(clientId); return; }
+    if (document.querySelector('.ds-confirm-overlay')) return;
+    const data = ctx.getData();
+    const client = data.clients.find(c => String(c.id) === String(clientId)) || null;
+    const name = (client && client.name) || 'ce commerce';
+    const reuse = reusableAudit(data.audits, clientId);
+    const el = document.createElement('div');
+    el.className = 'ds-confirm-overlay';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'dsConfirmTitle');
+    el.innerHTML = `<div class="ds-confirm ds-card">
+      <h3 class="ds-card__title" id="dsConfirmTitle">${reuse ? 'Reprendre l’analyse ?' : 'Lancer un nouvel audit ?'}</h3>
+      <p class="ds-confirm__text">${reuse ? 'Un dossier non analysé existe déjà pour' : 'Un audit va être créé pour'} <b>${escHtml(name)}</b>. L’analyse interroge Google, le site du commerce et les sources publiques ; le résultat est enregistré dans le dossier.</p>
+      <div class="ds-d-actions"><button type="button" class="ds-btn ds-btn--primary" data-confirm-yes>${reuse ? 'Reprendre l’analyse' : 'Lancer l’audit'}</button><button type="button" class="ds-btn" data-confirm-no>Annuler</button></div>
+    </div>`;
+    document.body.appendChild(el);
+    const from = document.activeElement;
+    const close = val => { document.removeEventListener('keydown', onKey); el.remove(); if (from && typeof from.focus === 'function' && document.contains(from)) from.focus(); if (val) launchForClient(clientId); };
+    const onKey = e => { if (e.key === 'Escape') close(false); };
+    document.addEventListener('keydown', onKey);
+    el.addEventListener('click', e => { if (e.target === el) close(false); });
+    el.querySelector('[data-confirm-yes]').addEventListener('click', () => close(true));
+    el.querySelector('[data-confirm-no]').addEventListener('click', () => close(false));
+    el.querySelector('[data-confirm-yes]').focus();
+  }
+
   return {
     engine, state: s,
     runningId: () => engine.runningAuditId(),
@@ -111,7 +141,7 @@ export function createAuditController(ctx) {
     /* Clic : renvoie true si le clic a été traité. */
     onClick(t) {
       const l = t.closest('[data-audit-launch]');
-      if (l) { launchForClient(l.dataset.auditLaunch); return true; }
+      if (l) { confirmLaunch(l.dataset.auditLaunch); return true; }
       const r = t.closest('[data-audit-run]');
       if (r) { run(r.dataset.auditRun); return true; }
       if (t.closest('[data-audit-ack]')) { engine.dismiss(); ctx.rerender(); return true; }

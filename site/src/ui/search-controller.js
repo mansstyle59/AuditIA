@@ -130,17 +130,30 @@ export function createSearchController(ctx) {
       if (!live(g)) return;
       if (!business) { s.siret = { ...s.siret, status: 'done', business: null, googleRows: [] }; ctx.rerender(); return; }
       // Enchaînement Google : on cherche la fiche avec le nom commercial et la ville officiels.
+      // Cascade : nom commercial, puis nom légal (les entrepreneurs individuels sont inscrits sous leur
+      // nom personnel, ex. « ANTHONY SORIANO (AS ENERGIE SERVICES) »), puis le nom seul.
+      // Un nom Google EXACTEMENT égal à un nom candidat suffit, même si la ville diffère ou manque :
+      // avant, un écart de ville (ou un département pris pour une ville) jetait la bonne fiche.
       let googleRows = [];
       try {
-        const found = await searchText(getClient, { query: business.name + ' ' + business.city, type: '' });
-        if (!live(g)) return;
-        const bn = norm(business.name), ln = norm(business.legalName), bc = norm(business.city);
-        googleRows = found.filter(p => {
+        const paren = (String(business.legalName || '').match(/\(([^)]+)\)/) || [])[1] || '';
+        const aliases = [...new Set([business.name, paren, business.legalName].map(x => String(x || '').trim()).filter(Boolean))];
+        const normAliases = aliases.map(norm);
+        const bc = norm(business.city);
+        const matches = rows => rows.filter(p => {
           const pn = norm(p.name);
-          const nameOk = pn && (pn === bn || pn === ln || bn.includes(pn) || pn.includes(bn));
-          const cityOk = !bc || !p.city || norm(p.city) === bc;
-          return nameOk && cityOk;
+          if (!pn) return false;
+          if (normAliases.includes(pn)) return true;
+          if (!normAliases.some(an => pn.includes(an) || an.includes(pn))) return false;
+          return !bc || !p.city || norm(p.city) === bc;
         });
+        const queries = [...new Set([...aliases.map(a => a + ' ' + business.city), business.name])];
+        for (const q of queries) {
+          const found = await searchText(getClient, { query: q, type: '' });
+          if (!live(g)) return;
+          googleRows = matches(found);
+          if (googleRows.length) break;
+        }
       } catch (e) { googleRows = []; }
       s.siret = { ...s.siret, status: 'done', business, googleRows };
     } catch (e) {
