@@ -487,3 +487,9 @@ button.ds-tier { cursor: pointer; }
 /* Très petits écrans : le texte et le bouton du bandeau d'abord ; tablettes : la rue garde une hauteur raisonnable */
 @media (max-width: 359.98px) { .ds-hero--page:not(.ds-hero--shop) { grid-template-columns: minmax(0, 1fr); padding-right: var(--ds-s-5); } .ds-hero--page:not(.ds-hero--shop) .ds-hero__shop { display: none; } }
 @media (min-width: 600px) { .ds-hero .ds-street { max-height: 250px; } }
+
+/* Résumé client : notes simples, identiques au PDF */
+.ds-notes { list-style: none; margin: 0 0 var(--ds-s-4); padding: 0; display: grid; gap: var(--ds-s-4); } .ds-notes li { display: grid; min-width: 0; } .ds-prios + .ds-row__meta { margin-top: var(--ds-s-4); } .ds-notes p { margin-top: var(--ds-s-1); font-size: var(--ds-fs-xs); color: var(--ds-muted); }
+.ds-note-row { display: flex; justify-content: space-between; gap: var(--ds-s-3); margin-bottom: var(--ds-s-1); font-weight: 600; } .ds-note-row b { font-family: var(--ds-font-title); font-size: 1.25rem; line-height: 1.1; }
+.ds-brief__act { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); } .ds-brief__act .ds-btn { flex: 1 1 110px; padding-inline: var(--ds-s-2); } .ds-brief__act .ds-btn--primary { flex-basis: 100%; }
+@media (max-width: 359.98px) { .ds-q__side { white-space: normal; max-width: 84px; } .ds-q__side b { font-size: 1rem; text-align: right; } }

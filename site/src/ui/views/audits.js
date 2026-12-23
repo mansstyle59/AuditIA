@@ -256,7 +256,7 @@ export function auditDossierView(a, c, d, ctl, fs) {
   const head = shopBand({
     name: (c && c.name) || 'Commerce', category: c ? clientCategory(c) : '', score: an.done && an.hasScore ? an.score : null,
     lines: [[c && c.city, a.title].filter(Boolean).join(' · '), an.done ? 'Analysé le ' + date : 'Pas encore analysé'],
-    actions: `${an.done && canRun ? btn({ label: 'Télécharger le rapport PDF', variant: 'primary', ico: 'download', attrs: `data-report-pdf="${escHtml(a.id)}"` }) + btn({ label: 'Aperçu', ico: 'file', attrs: `data-report-preview="${escHtml(a.id)}" aria-label="Prévisualiser le rapport"` }) : ''}
+    actions: `${an.done && canRun ? btn({ label: 'Audit en PDF', variant: 'primary', ico: 'download', attrs: `data-report-pdf="${escHtml(a.id)}"` }) : ''}
       ${canRun ? btn({ label: an.done ? 'Relancer' : 'Lancer l’analyse', variant: an.done ? 'default' : 'primary', ico: an.done ? 'refresh' : 'search', attrs: `data-audit-run="${escHtml(a.id)}"${an.done ? ' aria-label="Relancer l’analyse"' : ''}` }) : ''}
       ${c ? btn({ label: 'Fiche client', ico: 'shop', attrs: `data-open-client="${escHtml(c.id)}"` }) : ''}`,
   });
@@ -283,6 +283,6 @@ export function auditDossierView(a, c, d, ctl, fs) {
   const cols = (main, side) => `<div class="ds-detail ds-dossier"><div class="ds-d-stack ds-detail__main">${main}</div><div class="ds-d-stack ds-detail__side">${side}</div></div>`;
   const panel = tab === 'plan' ? cols(planCard(an), recoCard(an) || strengthsCard(an))
     : tab === 'detail' ? cols(`${scoreCard(an)}${criteriaCard(an)}${lighthouseCard(an)}`, `${strengthsCard(an)}${competitorsCard(an)}${rankingsCard(an)}${presenceCard(an)}${unavailableCard(an, run)}${historyCard(clientAuditHistory(d.audits, a.client_id), a.id)}${clientCard(c)}`)
-      : briefView(an.brief, a.id) + followCard(c, fs);
+      : briefView(an.brief, a.id, an.simple) + followCard(c, fs);
   return `${common}${head}${ended}${tabs}<div class="ds-d-stack" role="tabpanel">${panel}</div>`;
 }

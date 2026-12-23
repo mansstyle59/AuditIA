@@ -1,6 +1,7 @@
 // AuditIA — données d'audit pour la nouvelle interface (logique pure, sans affichage ni réseau).
 // Réutilise le moteur de score existant : visibilityAudit, actionPlan, improvementPlan, auditUnmeasured…
 import { auditHasAnalysis, visibilityAudit, visibilityVerdict, visibilityLabel, actionPlan, auditActions, improvementPlan, unifiedRecommendations, auditUnmeasured } from '../audit/scoring.js';
+import { simpleAudit } from '../audit/simple-audit.js';
 import { clientBrief } from '../audit/client-brief.js';
 import { checklistTemplate } from '../core/config.js';
 
@@ -50,6 +51,7 @@ export function auditAnalysis(a, c) {
     site: a.site || null,
   };
   an.brief = clientBrief(a, c, an); // résumé client en mots simples, calculé à partir des mêmes mesures
+  an.simple = simpleAudit(a, c, an); // audit en mots simples : écran, Audit express et Audit complet
   return an;
 }
 
