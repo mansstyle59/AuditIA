@@ -60,10 +60,12 @@ export async function fetchSirene(c){
   const {res,siege,score}=best;
   const dir=(res.dirigeants&&res.dirigeants[0])||null;
   const dirName=dir?((dir.nom||dir.nom_patronymique)?((dir.prenoms||dir.prenom||'')+' '+(dir.nom||dir.nom_patronymique)).replace(/\\s+/g,' ').trim():(dir.denomination||'')):'';
+  const LEGAL_FORMS={'1000':'Entrepreneur individuel','5710':'SAS','5499':'Société anonyme (SA)','9220':'Association déclarée'};
+  const NAF_SECTIONS={A:'Agriculture, sylviculture et pêche',B:'Industries extractives',C:'Industrie manufacturière',D:'Production et distribution d\u2019électricité et de gaz',E:'Eau, assainissement et gestion des déchets',F:'Construction',G:'Commerce',H:'Transports et entreposage',I:'Hébergement et restauration',J:'Information et communication',K:'Activités financières et d\u2019assurance',L:'Activités immobilières',M:'Activités spécialisées, scientifiques et techniques',N:'Services administratifs et de soutien',O:'Administration publique',P:'Enseignement',Q:'Santé humaine et action sociale',R:'Arts, spectacles et activités récréatives',S:'Autres activités de services'};
   return {matched:true,matchScore:score,matchConfidence:score>=85?'élevée':score>=65?'moyenne':'à vérifier',
     siren:res.siren||'',siret:siege.siret||'',denomination:res.nom_complet||res.nom_raison_sociale||'',
     dateCreation:siege.date_creation||res.date_creation||'',naf:res.activite_principale||siege.activite_principale||'',
-    nafSection:res.section_activite_principale||'',formeJuridique:res.nature_juridique||'',dirigeant:dirName,
+    nafSection:NAF_SECTIONS[res.section_activite_principale]||res.section_activite_principale||'',formeJuridique:LEGAL_FORMS[res.nature_juridique]||res.nature_juridique||'',dirigeant:dirName,
     etablissements:res.nombre_etablissements||null,ville:siege.libelle_commune||'',codePostal:siege.code_postal||'',
     adresse:[siege.numero_voie,siege.type_voie,siege.libelle_voie].filter(Boolean).join(' '),etatAdministratif:siege.etat_administratif||'',
     fetchedAt:new Date().toISOString()};

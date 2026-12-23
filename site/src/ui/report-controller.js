@@ -134,7 +134,9 @@ export function createReportController(ctx) {
       revoke();
       let file = null; try { file = new File([blob], m.meta.fileName, { type: 'application/pdf' }); } catch (e) { file = null; }
       s.result = { url: URL.createObjectURL(blob), fileName: m.meta.fileName, size: blob.size, pages: pdf.internal.getNumberOfPages(), file };
-      s.busy = false; refreshState();
+      s.busy = false;
+      /* En mode « résultat », un rafraîchissement partiel laisserait la carte « Aucun rapport généré » sous la bannière « Rapport prêt » : on réaffiche tout. */
+      if (s.mode === 'result' && el) render(); else refreshState();
       if (autoDownload) download();
       return s.result;
     } catch (e) {

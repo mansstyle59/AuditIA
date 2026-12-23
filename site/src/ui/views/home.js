@@ -69,7 +69,7 @@ export function homeMobile(data) {
   return `${heroBand()}
     <div class="ds-grid">${kpis(s)}</div>
     ${prio ? sectionTitle('À améliorer en priorité') + card({ body: prio }) : ''}
-    ${sectionTitle('Derniers audits', btn({ label: 'Voir les commerces', attrs: 'data-nav="clients"' }))}
+    ${sectionTitle('Derniers audits', btn({ label: 'Voir les audits', attrs: 'data-nav="audits"' }))}
     ${card({ body: auditRows(s.latest.slice(0, 3), data.clients, 'Aucun audit pour le moment.') })}
     ${s.clientCount ? sectionTitle('Niveau des commerces') + card({ body: `<div class="ds-d-stack">${levels(data)}</div>` }) : ''}
     ${s.waitingCount ? sectionTitle('À analyser') + card({ body: auditRows(s.waiting.slice(0, 3), data.clients, '') }) : ''}
@@ -84,7 +84,7 @@ export function homeDesktop(data) {
     <div class="ds-grid ds-d-kpis">${kpis(s)}</div>
     <div class="ds-d-split">
       <div class="ds-d-stack">
-        ${card({ title: 'Derniers audits', actions: btn({ label: 'Voir les commerces', attrs: 'data-nav="clients"' }), body: auditRows(s.latest, data.clients, 'Aucun audit pour le moment.') })}
+        ${card({ title: 'Derniers audits', actions: btn({ label: 'Voir les audits', attrs: 'data-nav="audits"' }), body: auditRows(s.latest, data.clients, 'Aucun audit pour le moment.') })}
       </div>
       <div class="ds-d-stack">
         ${prio ? card({ title: 'À améliorer en priorité', body: prio }) : ''}

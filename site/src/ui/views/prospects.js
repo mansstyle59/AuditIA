@@ -206,7 +206,7 @@ export function outHtml(s, clients) {
 }
 
 export function prospectsView(s, clients) {
-  const keyBusy = s.key.status === 'idle' || s.key.status === 'loading';
+  const keyBusy = s.key.status === 'loading';
   if (s.key.status === 'error') return errorCard({ title: 'Clé Google Places illisible', text: s.key.error, attrs: 'data-ps-keyretry' });
   const head = s.tab === 'nl' ? nlForm(s)
     : s.tab === 'nearby' ? `<div class="ds-card ds-psearch"><p class="ds-empty__text">Les commerces autour de vous, classés par score d’opportunité.</p><div class="ds-d-actions">${btn({ label: s.nearby.status === 'loading' ? 'Recherche…' : 'Chercher autour de moi', variant: 'primary', attrs: 'data-ps-nearby' + (s.nearby.status === 'loading' ? ' disabled' : '') })}</div></div>`

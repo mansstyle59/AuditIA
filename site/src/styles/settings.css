@@ -21,7 +21,9 @@
 .ds-settings .ds-msg { margin-bottom: var(--ds-s-4); }
 
 @media (max-width: 899.98px) {
-  /* iPhone : barre d'enregistrement collée au-dessus de la barre d'onglets, fond opaque */
+  /* iPhone : barre d'enregistrement collée au-dessus de la barre d'onglets, fond opaque.
+     Marge basse ajoutée pour que le dernier champ puisse toujours défiler au-dessus de la barre. */
+  .ds-settings { padding-bottom: calc(var(--ds-tabbar-h) + var(--ds-s-12)); }
   .ds-savebar { position: sticky; bottom: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom) + var(--ds-s-2)); background: var(--ds-surface); padding: var(--ds-s-3); margin: var(--ds-s-4) 0 0; border-radius: var(--ds-r-md); border: 1px solid var(--ds-line-soft); box-shadow: var(--ds-shadow-pop); z-index: 3; }
   .ds-savebar .ds-btn { flex: 1 1 0; }
 }

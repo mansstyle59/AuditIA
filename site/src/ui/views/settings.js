@@ -39,7 +39,9 @@ function apiField(svc, s) {
     : '';
   const usage = svc.used
     ? '<span class="ds-api-use ds-api-use--active">Utilisée par les audits</span>'
-    : '<span class="ds-api-use">Enregistrée pour intégration ultérieure</span>';
+    : stored
+      ? '<span class="ds-api-use">Enregistrée, pas encore utilisée par les audits</span>'
+      : '';
   const hint = status.hint ? `<small class="ds-api-hint">${escHtml(status.source || 'Clé disponible')} · ${escHtml(status.hint)}</small>` : `<small class="ds-api-hint">${escHtml(status.source || 'Aucune clé enregistrée')}</small>`;
   return `<article class="ds-api-service">
     <div class="ds-api-service__top"><div><h4>${escHtml(svc.label)}</h4><p>${escHtml(svc.role)}</p></div>${state}</div>
