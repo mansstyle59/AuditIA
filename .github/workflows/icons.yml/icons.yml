@@ -1,0 +1,44 @@
+name: Générer les icônes PNG
+
+on:
+  push:
+    paths:
+      - 'site/auditia-icon.svg'
+      - 'site/auditia-fullbleed.svg'
+      - '.github/workflows/icons.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer le convertisseur SVG
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+      - name: Générer les PNG depuis les SVG
+        run: |
+          cd site
+          rsvg-convert -w 512 -h 512 auditia-icon.svg -o icon-512.png
+          rsvg-convert -w 192 -h 192 auditia-icon.svg -o icon-192.png
+          rsvg-convert -w 32 -h 32 auditia-icon.svg -o favicon-32.png
+          rsvg-convert -w 180 -h 180 auditia-fullbleed.svg -o apple-touch-icon.png
+          rsvg-convert -w 512 -h 512 auditia-fullbleed.svg -o icon-maskable-512.png
+          rsvg-convert -w 192 -h 192 auditia-fullbleed.svg -o icon-maskable-192.png
+
+      - name: Pousser les PNG si elles ont changé
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add site/icon-512.png site/icon-192.png site/favicon-32.png site/apple-touch-icon.png site/icon-maskable-512.png site/icon-maskable-192.png
+          if git diff --cached --quiet; then
+            echo "Icônes déjà à jour."
+          else
+            git commit -m "Icônes PNG régénérées depuis les SVG"
+            git pull --rebase origin main
+            git push
+          fi
