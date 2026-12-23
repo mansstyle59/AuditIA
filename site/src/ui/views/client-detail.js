@@ -4,6 +4,7 @@ import { btn, card, stat, badge, scoreBadge, sparkline, emptyState, linkBtn } fr
 import { clientDetail, clientInfoRows, clientCategory } from '../../data/portfolio.js';
 import { auditHasAnalysis } from '../../audit/scoring.js';
 import { escHtml, safeHttpUrl } from '../../core/utils.js';
+import { followCard } from './client-row.js';
 import { shopBand } from './hero.js';
 import { bannerSlot } from './audit-live.js';
 import { noticeBlock } from './audits.js';
@@ -33,7 +34,7 @@ function auditsCard(audits, c, ctl) {
   return card({ title: 'Audits de ce client', body: `<ul class="ds-list">${rows}</ul><div class="ds-d-actions">${launch}</div>` });
 }
 
-export function clientDetailView(c, audits, ctl) {
+export function clientDetailView(c, audits, ctl, fs) {
   const d = c.details || {};
   const info = clientDetail(c, audits);
   const tel = String(c.phone || d.phone || '').replace(/[^\d+]/g, '');
@@ -56,7 +57,7 @@ export function clientDetailView(c, audits, ctl) {
     ${bannerSlot(ctl ? ctl.snapshot() : null)}${noticeBlock(ctl ? ctl.notice() : null)}
     ${header}
     <div class="ds-detail">
-      <div class="ds-d-stack ds-detail__main">${stats}${auditsCard(info.audits, c, ctl)}</div>
+      <div class="ds-d-stack ds-detail__main">${followCard(c, fs)}${stats}${auditsCard(info.audits, c, ctl)}</div>
       <div class="ds-d-stack ds-detail__side">${evo}${infoCard(c)}</div>
     </div>`;
 }

@@ -12,26 +12,6 @@ const byCreationDesc = (x, y) => cstamp(y).localeCompare(cstamp(x)) || stamp(y).
 
 export const TIERS = [['low', 'À améliorer'], ['good', 'Bon'], ['top', 'Très bon'], ['none', 'Sans audit']];
 
-// ----- Accueil -----
-export function homeStats(clients, audits) {
-  const done = audits.filter(auditHasAnalysis);
-  /* Score moyen = moyenne du dernier score de chaque commerce, comme sur l'écran Clients
-     (avant : moyenne de tous les audits, d'où l'écart Accueil 59 / Clients 57). */
-  const latestScores = clients.map(c => clientStat(c, audits).sc).filter(sc => sc != null);
-  const avg = latestScores.length ? Math.round(latestScores.reduce((t, n) => t + n, 0) / latestScores.length) : null;
-  const waiting = audits.filter(a => !auditHasAnalysis(a));
-  const byRecent = list => list.slice().sort((a, b) => stamp(b).localeCompare(stamp(a)));
-  return {
-    clientCount: clients.length,
-    auditCount: audits.length,
-    doneCount: done.length,
-    waitingCount: waiting.length,
-    avg,
-    latest: byRecent(audits).slice(0, 5),
-    waiting: byRecent(waiting).slice(0, 5),
-  };
-}
-
 // ----- Liste des clients -----
 export function clientStat(client, audits) {
   const mine = audits.filter(a => String(a.client_id) === String(client.id));
@@ -43,6 +23,7 @@ export function clientStat(client, audits) {
     sc,
     delta: (last && prev) ? sc - (Number(prev.score) || 0) : null,
     date: last ? (last.updated_at || last.created_at) : null,
+    lastId: last ? last.id : null,
     tier: sc == null ? 'none' : sc >= 75 ? 'top' : sc >= 50 ? 'good' : 'low',
     auditCount: mine.length,
   };
@@ -74,15 +55,6 @@ export function portfolio(clients, audits, { q = '', tier = '', sort = 'urgence'
     .map(c => ({ client: c, stat: stats.get(c.id) }));
   const categories = [...new Set(clients.map(clientCategory).filter(Boolean))].slice(0, 6);
   return { rows, avg, tiers, categories, total: clients.length, shown: rows.length };
-}
-
-// ----- Priorités : commerces dont le dernier score est « À améliorer », du plus faible au plus fort -----
-export function priorityClients(clients, audits, n = 3) {
-  return clients
-    .map(c => ({ client: c, stat: clientStat(c, audits) }))
-    .filter(x => x.stat.tier === 'low')
-    .sort((x, y) => x.stat.sc - y.stat.sc)
-    .slice(0, n);
 }
 
 // ----- Fiche client -----

@@ -23,23 +23,6 @@ export function newAuditRow(userId, clientId, title) {
   };
 }
 
-// Liste des audits (onglet Audits) : du plus récent au plus ancien, avec filtre par état et recherche.
-export function auditList(audits, clients, { q = '', state = '' } = {}) {
-  const byId = new Map(clients.map(c => [String(c.id), c]));
-  const needle = String(q || '').trim().toLowerCase();
-  const rows = audits.map(a => {
-    const c = byId.get(String(a.client_id)) || null;
-    return { audit: a, client: c, done: auditHasAnalysis(a), score: Math.max(0, Math.min(100, Math.round(Number(a.score) || 0))) };
-  }).filter(r => {
-    if (state === 'done' && !r.done) return false;
-    if (state === 'todo' && r.done) return false;
-    if (!needle) return true;
-    return [r.client && r.client.name, r.client && r.client.city, r.audit.title].filter(Boolean).join(' ').toLowerCase().includes(needle);
-  });
-  rows.sort((x, y) => stamp(y.audit).localeCompare(stamp(x.audit)));
-  return rows;
-}
-
 // Date de l'analyse : celle réellement enregistrée par le moteur, sinon la dernière mise à jour.
 export function auditDate(a) {
   const iso = (a.site && a.site.analyzedAt) || (a.scan && a.scan.analyzedAt) || a.updated_at || a.created_at || '';

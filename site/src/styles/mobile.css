@@ -79,5 +79,4 @@
   .ds-ring { width: 104px; height: 104px; }
   .ds-gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ds-banner .ds-btn { min-height: var(--ds-touch); }
-  .ds-audit-row__act .ds-btn { min-height: 40px; }
 }

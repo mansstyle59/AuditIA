@@ -4,7 +4,8 @@
 // Lot 3 : section Prospects (recherche de commerces, commerces proches, ajout manuel avec contrôle des doublons).
 // Lot 4 : audits complets (lancement, progression réelle, dossier d'audit avec score, plan d'action et recommandations).
 // Lot 5 : rapports PDF et graphiques. Lot 6 : réglages (profil, marque, état des services).
-import { homeStats } from '../data/portfolio.js';
+import { pipeline } from '../data/pipeline.js';
+import { createFollowController } from './follow-controller.js';
 import { NAV, emptyState, spinnerCard, errorCard } from './components/ui.js';
 import { mobileShell } from './layout-mobile.js';
 import { desktopShell } from './layout-desktop.js';
@@ -32,7 +33,7 @@ const state = {
   user: null, view: 'home', clientId: null, recoveryShown: false,
   auditId: null,
   data: { status: 'idle', clients: [], audits: [], error: '' },
-  ui: { q: '', tier: '', sort: 'urgence' }, // filtres de la liste des clients
+  ui: { q: '', tier: '', step: '', sort: 'urgence' }, // filtres de la liste des clients
   brand: defaultBrand(), // marque enregistrée (réglages) ; marque par défaut si absente
   gen: 0, // numéro de chargement : un résultat périmé (déconnexion, nouveau chargement) est ignoré
 };
@@ -55,6 +56,7 @@ async function silentReload() {
 const search = createSearchController({
   getUser: () => state.user,
   getClients: () => state.data.clients,
+  getAudits: () => state.data.audits,
   getSupabase: () => getAuthClient(),
   rerender: () => { if (state.user && state.view === 'prospects') renderWorkspace(); },
   reload: silentReload,
@@ -69,6 +71,13 @@ const audits = createAuditController({
   rerender: () => { if (state.user && state.data.status === 'ready' && state.view !== 'prospects') renderWorkspace(); },
   reload: silentReload,
   open: id => { openAudit(id); },
+});
+// Suivi commercial : noté depuis la fiche d'un commerce ou son dossier d'audit
+const follow = createFollowController({
+  getUser: () => state.user, getData: () => state.data, setData: d => { if (state.user) state.data = d; },
+  getSupabase: () => getAuthClient(),
+  runningClientId: () => { const x = audits.snapshot(); return x && x.status === 'running' ? x.clientId : null; },
+  rerender: () => { if (state.user && ['client', 'audit'].includes(state.view)) renderWorkspace(); },
 });
 // Rapports PDF (lot 5) : aperçu, téléchargement, partage. Lecture seule : aucune écriture, aucun nouvel audit.
 // Chargé à la première ouverture d'un rapport (import dynamique) : la chaîne rapport + PDF (~90 Ko de JS)
@@ -158,7 +167,7 @@ function bodyFor(isWide) {
   if (d.status === 'error') return errorCard({ title: 'Chargement impossible', text: d.error });
   if (state.view === 'client') {
     const c = d.clients.find(x => String(x.id) === String(state.clientId));
-    if (c) return clientDetailView(c, d.audits, audits);
+    if (c) return clientDetailView(c, d.audits, audits, follow.state(c.id));
     state.view = 'clients'; // client introuvable (supprimé ?) : retour à la liste
   }
   if (state.view === 'clients') return clientsView(d, state.ui);
@@ -172,7 +181,7 @@ function bodyFor(isWide) {
         ? errorCard({ title: 'Dossier illisible', text: 'La connexion n’a pas permis de charger le détail de cet audit. Revenez à la liste des audits, puis rouvrez-le.' })
         : spinnerCard('Chargement du dossier…');
     }
-    if (a) return auditDossierView(a, d.clients.find(x => String(x.id) === String(a.client_id)) || null, d, audits);
+    if (a) return auditDossierView(a, d.clients.find(x => String(x.id) === String(a.client_id)) || null, d, audits, follow.state(a.client_id));
     state.view = 'audits'; // dossier introuvable (supprimé ?) : retour à la liste
     return auditsView(d, audits.filter(), audits.notice(), audits.snapshot());
   }
@@ -185,7 +194,7 @@ function renderWorkspace() {
   const body = bodyFor(isWide);
   const active = state.view === 'client' ? 'clients' : state.view === 'audit' ? 'audits' : state.view;
   const title = state.view === 'client' ? 'Fiche client' : state.view === 'audit' ? 'Dossier d’audit' : TITLES[state.view];
-  const params = { title, active, body, brand: state.brand, counts: { audits: state.data.status === 'ready' ? homeStats(state.data.clients, state.data.audits).waitingCount : 0 } };
+  const params = { title, active, body, brand: state.brand, counts: { audits: state.data.status === 'ready' ? pipeline(state.data.clients, state.data.audits).count.analyze : 0 } };
   root.innerHTML = isWide
     ? desktopShell({ ...params, account: { email: state.user.email || '' } })
     : mobileShell(params);
@@ -246,9 +255,9 @@ function enter(user) {
   state.user = user;
   state.view = 'home';
   state.clientId = null;
-  state.ui = { q: '', tier: '', sort: 'urgence' };
+  state.ui = { q: '', tier: '', step: '', sort: 'urgence' };
   search.reset();
-  report.close(); audits.reset(); settings.reset();
+  report.close(); audits.reset(); settings.reset(); follow.reset();
   window.scrollTo(0, 0);
   loadData();
   loadBrandNow(user);
@@ -329,6 +338,12 @@ root.addEventListener('click', event => {
   if (audits.onClick(t)) return;
   if (search.onClick(t)) return;
   if (settings.onClick(t)) return;
+  if (follow.onClick(t)) return;
+  const gs = t.closest('[data-goto-step], [data-goto-tier]');
+  if (gs) { state.ui = { ...state.ui, q: '', step: gs.dataset.gotoStep || '', tier: gs.dataset.gotoTier || '' }; state.view = 'clients'; renderWorkspace(); window.scrollTo(0, 0); return; }
+  const cs = t.closest('[data-client-step]');
+  if (cs) { const k = cs.dataset.clientStep; state.ui.step = state.ui.step === k ? '' : k; refreshClientResults(); return; }
+  if (t.closest('[data-client-clear]')) { state.ui = { ...state.ui, q: '', tier: '', step: '' }; refreshClientResults(); return; }
   const oa = t.closest('[data-open-audit]');
   if (oa) { openAudit(oa.dataset.openAudit); return; }
   const open = t.closest('[data-open-client]');

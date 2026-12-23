@@ -1,6 +1,6 @@
 // AuditIA — logique pure de la recherche de commerces (aucun réseau, aucun affichage).
 import { norm } from '../core/utils.js';
-import { parseNaturalLanguageTarget } from '../api/places-model.js';
+import { nearbyOpportunity, parseNaturalLanguageTarget } from '../api/places-model.js';
 
 export const CATEGORIES = ['Commerce', 'Restaurant', 'Artisan', 'Beauté & bien-être', 'Automobile', 'Hébergement', 'Autre'];
 
@@ -14,6 +14,19 @@ export function parseTarget(raw) {
     if (plain.type) parsed.type = plain.type;
   }
   return parsed;
+}
+
+// Recherche guidée (métier, ville, critères) : construit la phrase que parseTarget sait lire.
+export const JOBS = ['Restaurants', 'Boulangeries', 'Cafés', 'Coiffeurs', 'Instituts de beauté', 'Fleuristes', 'Garages', 'Plombiers', 'Électriciens', 'Hôtels', 'Pharmacies', 'Salles de sport', 'Agences immobilières'];
+export function buildTarget({ job = '', city = '', noSite = false, low = false, known = false }) {
+  const where = String(city).trim();
+  return [`${job || 'Commerces'}${where ? ' à ' + where : ''}`, noSite && 'sans site web', low && 'mal notés', known && 'au moins 20 avis'].filter(Boolean).join(' ');
+}
+
+// Meilleur potentiel d'abord ; les commerces déjà suivis passent à la fin.
+export function sortProspects(rows, clients) {
+  const key = p => (findDuplicate(clients, p) ? -1 : nearbyOpportunity(p).score);
+  return rows.map(p => [key(p), p]).sort((a, b) => b[0] - a[0] || (a[1].reviews || 0) - (b[1].reviews || 0)).map(x => x[1]);
 }
 
 // Filtres reconnus dans la phrase (mêmes règles que l'ancienne interface) appliqués aux résultats Google.

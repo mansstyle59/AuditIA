@@ -182,7 +182,6 @@ html.rp-lock, html.rp-lock body { overflow: hidden; }
 .rp-det > summary:focus-visible, .rp-bar .ds-btn:focus-visible, .rp-link:focus-visible { outline: 3px solid #A78BFA; outline-offset: 2px; }
 
 /* Actions d'audit : deux boutons dans la liste */
-.ds-audit-row__act { display: flex; gap: var(--ds-s-2); flex-wrap: wrap; justify-content: flex-end; }
 
 @media (min-width: 640px) {
   .rp-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
