@@ -4,8 +4,7 @@ import { btn, card, stat, badge, scoreBadge, sparkline, emptyState, linkBtn } fr
 import { clientDetail, clientInfoRows, clientCategory } from '../../data/portfolio.js';
 import { auditHasAnalysis } from '../../audit/scoring.js';
 import { escHtml, safeHttpUrl } from '../../core/utils.js';
-import { storefrontSvg } from '../illustrations.js';
-import { tradeId } from '../components/trades.js';
+import { shopBand } from './hero.js';
 import { bannerSlot } from './audit-live.js';
 import { noticeBlock } from './audits.js';
 
@@ -41,13 +40,11 @@ export function clientDetailView(c, audits, ctl) {
   const site = safeHttpUrl(c.website);
   const mapsQ = encodeURIComponent([c.name, d.address || c.city].filter(Boolean).join(' '));
   const sub = [c.city, clientCategory(c)].filter(Boolean).join(' · ');
-  const header = `<section class="ds-card ds-client-head">
-    <div class="ds-client-id"><div class="ds-client-shop">${storefrontSvg(tradeId(c.name, clientCategory(c)), info.last ? Number(info.last.score) || 0 : null)}</div><div class="ds-client-id__txt"><h2>${escHtml(c.name || 'Commerce')}</h2>${sub ? `<p class="ds-row__meta">${escHtml(sub)}</p>` : ''}${d.rating != null ? `<p class="ds-row__meta">★ ${escHtml(d.rating)} · ${escHtml(d.reviews || 0)} avis Google</p>` : ''}</div></div>
-    <div class="ds-d-actions">
-      ${tel ? linkBtn({ label: 'Appeler', ico: 'phone', href: 'tel:' + tel }) : ''}
-      ${site ? linkBtn({ label: 'Site web', ico: 'globe', href: site, external: true }) : ''}
-      ${linkBtn({ label: 'Localiser', ico: 'target', href: 'https://www.google.com/maps/search/?api=1&query=' + mapsQ, external: true })}
-    </div></section>`;
+  const header = shopBand({
+    name: c.name, category: clientCategory(c), score: info.last ? Number(info.last.score) || 0 : null,
+    lines: [sub, d.rating != null ? `★ ${d.rating} · ${d.reviews || 0} avis Google` : ''],
+    actions: `${tel ? linkBtn({ label: 'Appeler', ico: 'phone', href: 'tel:' + tel }) : ''}${site ? linkBtn({ label: 'Site web', ico: 'globe', href: site, external: true }) : ''}${linkBtn({ label: 'Localiser', ico: 'target', href: 'https://www.google.com/maps/search/?api=1&query=' + mapsQ, external: true })}`,
+  });
   const stats = `<div class="ds-grid ds-detail-kpis">
     ${stat({ label: 'Audits', value: String(info.audits.length), ico: 'file', tone: 'blue' })}
     ${stat({ label: 'Score moyen', value: info.avg == null ? '—' : info.avg + '/100', ico: 'gauge', tone: 'violet' })}
@@ -57,8 +54,9 @@ export function clientDetailView(c, audits, ctl) {
     ? card({ title: 'Évolution du score', body: `<div class="ds-spark-wrap">${sparkline(info.history)}</div><p class="ds-row__meta">Du plus ancien au plus récent audit.</p>` }) : '';
   return `${btn({ label: '← Clients', attrs: 'data-nav="clients"' })}
     ${bannerSlot(ctl ? ctl.snapshot() : null)}${noticeBlock(ctl ? ctl.notice() : null)}
+    ${header}
     <div class="ds-detail">
-      <div class="ds-d-stack ds-detail__main">${header}${stats}${auditsCard(info.audits, c, ctl)}</div>
+      <div class="ds-d-stack ds-detail__main">${stats}${auditsCard(info.audits, c, ctl)}</div>
       <div class="ds-d-stack ds-detail__side">${evo}${infoCard(c)}</div>
     </div>`;
 }

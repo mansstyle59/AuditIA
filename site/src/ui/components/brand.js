@@ -2,9 +2,10 @@
 import { escHtml, } from '../../core/utils.js';
 import { brandInitials } from '../../settings/brand.js';
 
-export const brandMarkHtml = b => (b && b.logo
-  ? `<img class="ds-brand-logo" src="${escHtml(b.logo)}" alt="">`
-  : (!b || b.appName === 'AuditIA') ? '<img class="ds-brand-mark" src="./auditia-icon.svg?v=9" alt="" width="40" height="40">' : escHtml(brandInitials(b)));
+// Dans l'application, AuditIA garde toujours son propre repère ; le logo enregistré (celui de l'entreprise) sert aux rapports PDF.
+// Il n'apparaît ici que si l'application a été renommée.
+export const brandMarkHtml = b => ((!b || b.appName === 'AuditIA') ? '<img class="ds-brand-mark" src="./auditia-icon.svg?v=9" alt="" width="40" height="40">'
+  : b.logo ? `<img class="ds-brand-logo" src="${escHtml(b.logo)}" alt="">` : escHtml(brandInitials(b)));
 export const brandNameHtml = b => escHtml((b && b.appName) || 'AuditIA');
 
 // Applique la marque aux éléments déjà affichés (sans recomposer l'écran : pas de perte de saisie) et aux variables CSS.

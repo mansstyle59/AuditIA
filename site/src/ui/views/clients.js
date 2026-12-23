@@ -1,5 +1,6 @@
 // AuditIA — liste des clients : recherche, niveaux, catégories, tri (règles de l'ancienne interface).
 import { badge, btn, card, chips, emptyState, linkRow, avatar, searchField, linkBtn } from '../components/ui.js';
+import { pageBand } from './hero.js';
 import { portfolio, ageLabel, clientCategory } from '../../data/portfolio.js';
 import { escHtml } from '../../core/utils.js';
 
@@ -25,7 +26,7 @@ function clientRight(stat) {
 
 // Barre de recherche et de tri : reste en place quand les résultats changent
 export function clientsToolbarHtml(ui) {
-  const sort = `<label class="ds-field ds-sort"><span class="ds-field__label">Trier</span><select class="ds-input" data-client-sort>${SORTS.map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  const sort = `<label class="ds-field ds-sort"><span class="ds-sr-only">Trier les commerces</span><select class="ds-input" data-client-sort>${SORTS.map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   return `<div class="ds-toolbar">${searchField({ value: ui.q, placeholder: 'Commerce, ville, catégorie…', label: 'Rechercher un commerce', attrs: 'data-client-filter' })}${sort}</div>`;
 }
 
@@ -48,6 +49,8 @@ export function clientsResultsHtml(data, ui) {
 }
 
 export function clientsView(data, ui) {
-  return `${card({ body: `<div class="ds-d-stack">${clientsToolbarHtml(ui)}<div class="ds-d-actions">${btn({ label: 'Ajouter un commerce', ico: 'plus', attrs: 'data-nav="prospects"' })}</div></div>` })}
+  const n = data.clients.length;
+  return `${pageBand({ title: n ? `${n} commerce${n > 1 ? 's' : ''} dans votre rue` : 'Votre rue est encore vide', text: 'Les plus urgents d’abord : ce sont eux qui ont le plus à gagner.', shop: 'fleuriste', actions: btn({ label: 'Ajouter un commerce', variant: 'primary', ico: 'plus', attrs: 'data-nav="prospects"' }) })}
+    ${card({ body: clientsToolbarHtml(ui) })}
     <div class="ds-d-stack" id="clientsResults">${clientsResultsHtml(data, ui)}</div>`;
 }

@@ -33,6 +33,7 @@
   .ds-m-main .ds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-3); }
   .ds-m-main .ds-card { padding: var(--ds-s-4); }
   .ds-m-main .ds-row { min-height: 56px; }
+  .ds-m-main .ds-card > .ds-list { margin: calc(var(--ds-s-2) * -1) calc(var(--ds-s-2) * -1); }
   .ds-m-main .ds-row--btn { align-items: center; }
   .ds-m-main .ds-row__title { overflow-wrap: anywhere; }
   .ds-m-main .ds-detail-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-2); }
@@ -58,9 +59,11 @@
     border: 0; background: transparent; color: var(--ds-muted);
     font-size: 0.75rem; font-weight: 600; line-height: 1.1;
   }
-  .ds-m-tab .ds-icon { width: 24px; height: 24px; }
-  .ds-m-tab.is-active { color: var(--ds-primary); }
-  .ds-m-tab.is-active::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 4px; border-radius: 0 0 4px 4px; background: var(--ds-sun); }
+  .ds-m-tab__ico { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--ds-r-pill); transition: background-color .15s ease; }
+  .ds-m-tab .ds-icon { width: 23px; height: 23px; }
+  .ds-m-tab .ds-nav-badge { position: absolute; top: -4px; right: 2px; }
+  .ds-m-tab.is-active { color: var(--ds-text); font-weight: 700; }
+  .ds-m-tab.is-active .ds-m-tab__ico { background: var(--ds-sun); color: var(--ds-on-sun); }
   .ds-m-tab:active { background: var(--ds-surface-2); }
 
   /* Prospects : boutons pleine largeur dans les cartes de résultat, onglets compacts */
@@ -75,8 +78,4 @@
   .ds-gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ds-banner .ds-btn { min-height: var(--ds-touch); }
   .ds-audit-row__act .ds-btn { min-height: 40px; }
-  /* Dossier : action principale pleine largeur, actions secondaires en grille compacte */
-  .ds-dossier-head .ds-d-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-2); }
-  .ds-dossier-head .ds-d-actions .ds-btn { padding-inline: var(--ds-s-2); font-size: var(--ds-fs-xs); white-space: normal; }
-  .ds-dossier-head .ds-d-actions .ds-btn--primary { grid-column: 1 / -1; font-size: var(--ds-fs-sm); }
 }

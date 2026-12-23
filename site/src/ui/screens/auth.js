@@ -7,7 +7,7 @@ import { streetSvg, EXAMPLE_STREET } from '../illustrations.js';
 const TAGLINE = 'Auditer mieux, décider plus clairement';
 
 function brand() {
-  return '<a class="ds-auth__brand" href="./" aria-label="AuditIA par WebbIA — accueil"><img src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></a>';
+  return '<a class="ds-auth__brand" href="./" aria-label="AuditIA par WebbIA — accueil"><picture><source srcset="./auditia-logo-dark.svg?v=9" media="(prefers-color-scheme: dark)"><img src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></picture></a>';
 }
 
 function pwdField(id, label, autocomplete) {

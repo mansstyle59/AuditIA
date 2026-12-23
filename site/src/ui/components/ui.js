@@ -18,7 +18,7 @@ const ICONS = {
   users: ['M2.5 20a6.5 6.5 0 0 1 13 0Z', '<circle cx="9" cy="8" r="3.7"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0Z"/><path d="M15.5 4.6a3.7 3.7 0 0 1 0 6.8M18.5 20h3a6.5 6.5 0 0 0-4-5.8"/>'],
   file: ['M6 3h8l5 5v13H5V4a1 1 0 0 1 1-1Z', '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5"/><path d="M9 17v-2M12 17v-5M15 17v-3.5"/>'],
   target: ['M12 3a7 7 0 0 1 7 7c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 7-7Z', '<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'],
-  settings: ['M4 4h16v16H4Z', '<path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.7"/><circle cx="10" cy="17" r="2.7"/>'],
+  settings: ['M14 4.3a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4ZM10 14.3a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4Z', '<path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.7"/><circle cx="10" cy="17" r="2.7"/>'],
   search: ['M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'],
   chart: ['M4 13h4v7H4ZM10 9h4v11h-4ZM16 4h4v16h-4Z', '<path d="M4 13h4v7H4ZM10 9h4v11h-4ZM16 4h4v16h-4Z"/>'],
   gauge: ['M3.5 17a8.5 8.5 0 1 1 17 0Z', '<path d="M3.5 17a8.5 8.5 0 1 1 17 0Z"/><path d="M12 17l4-5.5"/>'],
@@ -31,6 +31,10 @@ const ICONS = {
   phone: ['M5 4h4l1.7 4.5-2.2 1.7a12 12 0 0 0 5.3 5.3l1.7-2.2L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.6A1.5 1.5 0 0 1 5 4Z', '<path d="M5 4h4l1.7 4.5-2.2 1.7a12 12 0 0 0 5.3 5.3l1.7-2.2L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.6A1.5 1.5 0 0 1 5 4Z"/>'],
   spark: ['M11 4c.8 5 2.5 6.7 7.5 7.5-5 .8-6.7 2.5-7.5 7.5-.8-5-2.5-6.7-7.5-7.5 5-.8 6.7-2.5 7.5-7.5Z', '<path d="M11 4c.8 5 2.5 6.7 7.5 7.5-5 .8-6.7 2.5-7.5 7.5-.8-5-2.5-6.7-7.5-7.5 5-.8 6.7-2.5 7.5-7.5Z"/><path d="M19 3v4M17 5h4"/>'],
   share: ['M6 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z', '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.2 10.8 7-4M8.2 13.2l7 4"/>'],
+  menu: ['', '<path d="M4 7h16M4 12h16M4 17h16"/>'],
+  close: ['', '<path d="M6 6l12 12M18 6 6 18"/>'],
+  logout: ['', '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'],
+  key: ['M8 11.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z', '<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 19.5 4M16 7.5l3 3"/>'],
   plus: ['', '<path d="M12 5v14M5 12h14"/>'],
   refresh: ['', '<path d="M20 5v5h-5"/><path d="M19.5 10A8 8 0 1 0 20 14"/>'],
   download: ['', '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>'],
@@ -43,14 +47,30 @@ export function icon(name) {
   return `<svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${fill ? `<path class="ds-icon__f" d="${fill}"/>` : ''}${line}</svg>`;
 }
 
+// Pastille de compteur du menu (ex. audits qui attendent leur analyse)
+export const navBadge = n => (n > 0 ? `<b class="ds-nav-badge">${n > 99 ? '99+' : n}<span class="ds-sr-only"> à analyser</span></b>` : '');
+
 export function btn({ label, variant = 'default', block = false, type = 'button', attrs = '', ico = '' }) {
   const cls = ['ds-btn', variant === 'primary' ? 'ds-btn--primary' : '', block ? 'ds-btn--block' : ''].filter(Boolean).join(' ');
   return `<button type="${type}" class="${cls}" ${attrs}>${ico ? icon(ico) : ''}${escHtml(label)}</button>`;
 }
 
+// Une même rubrique porte la même icône et la même couleur sur toutes les pages.
+const TOPICS = {
+  'Derniers audits': ['file', 'blue'], 'Audits de ce client': ['file', 'blue'], 'Historique des audits': ['clock', 'blue'],
+  'À améliorer en priorité': ['bolt', 'yellow'], 'Plan d’action': ['bolt', 'yellow'], 'Recommandations': ['star', 'yellow'],
+  'Niveau des commerces': ['gauge', 'violet'], 'Score de visibilité': ['gauge', 'violet'], 'Performance du site (mobile)': ['gauge', 'pink'],
+  'À analyser': ['clock', 'yellow'], 'Analyse complète': ['search', 'violet'], 'Diagnostic détaillé par catégorie': ['chart', 'violet'],
+  'Évolution du score': ['chart', 'green'], 'Points forts et points faibles': ['check', 'green'], 'Sources indisponibles': ['clock', 'violet'],
+  'Concurrents proches': ['target', 'pink'], 'Mots-clés explorés': ['search', 'green'], 'Présence en ligne': ['globe', 'blue'],
+  'Informations': ['shop', 'violet'], 'Fiche complète du commerce': ['shop', 'violet'],
+  'Compte': ['user', 'violet'], 'Marque et signature': ['star', 'yellow'], 'API et intégrations': ['share', 'blue'],
+};
+const topicTile = title => { const t = TOPICS[title]; return t ? `<span class="ds-tile ds-tile--sm ds-tile--${t[1]}">${icon(t[0])}</span>` : ''; };
+
 export function card({ title = '', body = '', actions = '', extraClass = '' }) {
   const head = title || actions
-    ? `<div class="ds-card__head">${title ? `<h2 class="ds-card__title">${escHtml(title)}</h2>` : '<span></span>'}${actions}</div>`
+    ? `<div class="ds-card__head">${title ? `<h2 class="ds-card__title">${topicTile(title)}<span>${escHtml(title)}</span></h2>` : '<span></span>'}${actions}</div>`
     : '';
   return `<section class="ds-card ${extraClass}">${head}${body}</section>`;
 }
@@ -90,7 +110,7 @@ export function bar({ label, pct, tone = '' }) {
 }
 
 export function sectionTitle(text, action = '') {
-  return `<h2 class="ds-section-title"><span>${escHtml(text)}</span>${action}</h2>`;
+  return `<h2 class="ds-section-title"><span class="ds-section-title__txt">${topicTile(text)}<span>${escHtml(text)}</span></span>${action}</h2>`;
 }
 
 export function listItem({ title, meta = '', right = '' }) {
