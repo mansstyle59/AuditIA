@@ -12,12 +12,11 @@ import { clientsView, clientsResultsHtml } from './views/clients.js';
 import { clientDetailView } from './views/client-detail.js';
 import { createSearchController } from './search-controller.js';
 import { createAuditController } from './audit-controller.js';
-import { createReportController } from './report-controller.js';
 import { auditsView, auditDossierView } from './views/audits.js';
 import { createSettingsController } from './settings-controller.js';
 import { authScreen, authLoading, authError } from './screens/auth.js';
 import { landingClick } from './screens/landing.js';
-import { loadWorkspaceData, dataErrorMessage } from '../data/queries.js';
+import { loadWorkspaceData, loadAuditFull, dataErrorMessage } from '../data/queries.js';
 import { loadBrand } from '../data/settings.js';
 import { defaultBrand } from '../settings/brand.js';
 import { paintBrand } from './components/brand.js';
@@ -44,7 +43,10 @@ const REDIRECT_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
 async function silentReload() {
   const loaded = await loadWorkspaceData(await getAuthClient());
   if (!state.user) throw new Error('session terminée');
-  state.data = { status: 'ready', ...loaded, error: '' };
+  // Le rechargement est léger : garder le détail des audits déjà ouverts (scan, site, checklist).
+  const prev = new Map(state.data.audits.map(x => [String(x.id), x]));
+  const audits = loaded.audits.map(l => { const old = prev.get(String(l.id)); return old && 'scan' in old ? { ...l, scan: old.scan, site: old.site, checklist: old.checklist } : l; });
+  state.data = { status: 'ready', ...loaded, audits, error: '' };
   return loaded;
 }
 // Section Prospects : le contrôleur garde son propre état ; il lit les clients pour repérer les doublons
@@ -64,10 +66,34 @@ const audits = createAuditController({
   getSupabase: () => getAuthClient(),
   rerender: () => { if (state.user && state.data.status === 'ready' && state.view !== 'prospects') renderWorkspace(); },
   reload: silentReload,
-  open: id => { state.view = 'audit'; state.auditId = id; window.scrollTo(0, 0); },
+  open: id => { openAudit(id); },
 });
 // Rapports PDF (lot 5) : aperçu, téléchargement, partage. Lecture seule : aucune écriture, aucun nouvel audit.
-const report = createReportController({ getBrand: () => state.brand, getData: () => state.data, runningId: () => audits.runningId() });
+// Chargé à la première ouverture d'un rapport (import dynamique) : la chaîne rapport + PDF (~90 Ko de JS)
+// ne pèse plus sur le démarrage de l'application.
+let reportImpl = null, reportLoading = null;
+function loadReport() {
+  if (!reportLoading) {
+    reportLoading = import('./report-controller.js').then(m => {
+      reportImpl = m.createReportController({ getBrand: () => state.brand, getData: () => state.data, runningId: () => audits.runningId() });
+      return reportImpl;
+    });
+  }
+  return reportLoading;
+}
+const report = {
+  onClick(t) {
+    if (reportImpl) return reportImpl.onClick(t);
+    const pv = t.closest && t.closest('[data-report-preview]');
+    const pd = t.closest && t.closest('[data-report-pdf]');
+    if (!pv && !pd) return false;
+    const id = pv ? pv.dataset.reportPreview : pd.dataset.reportPdf;
+    // Le rapport a besoin du détail complet de l'audit : on le charge d'abord, puis on ouvre.
+    ensureFullAudit(id).then(loadReport).then(() => { if (reportImpl) reportImpl.onClick(t); }).catch(() => {});
+    return true;
+  },
+  close() { if (reportImpl) reportImpl.close(); },
+};
 document.addEventListener('click', event => { report.onClick(event.target); });
 // Réglages (lot 6) : profil, marque, état des services. Écriture réservée à l'administrateur, clés jamais affichées ni réécrites.
 const settings = createSettingsController({
@@ -142,6 +168,12 @@ function bodyFor(isWide) {
   if (state.view === 'audits') return auditsView(d, audits.filter(), audits.notice(), audits.snapshot());
   if (state.view === 'audit') {
     const a = d.audits.find(x => String(x.id) === String(state.auditId));
+    if (a && !('scan' in a)) {
+      // Ligne légère du démarrage allégé : le détail complet arrive par ensureFullAudit (openAudit).
+      return fullAuditFailed.has(String(a.id))
+        ? errorCard({ title: 'Dossier illisible', text: 'La connexion n’a pas permis de charger le détail de cet audit. Revenez à la liste des audits, puis rouvrez-le.' })
+        : spinnerCard('Chargement du dossier…');
+    }
     if (a) return auditDossierView(a, d.clients.find(x => String(x.id) === String(a.client_id)) || null, d, audits);
     state.view = 'audits'; // dossier introuvable (supprimé ?) : retour à la liste
     return auditsView(d, audits.filter(), audits.notice(), audits.snapshot());
@@ -162,6 +194,28 @@ function renderWorkspace() {
   setLayout(isWide ? 'desktop' : 'mobile');
   paintBrand(state.brand, root);
   if (state.view === 'prospects' && state.data.status === 'ready') search.mounted();
+}
+
+/* Démarrage allégé : la ligne complète d'un audit (scan + analyse de site) n'est chargée qu'à
+   l'ouverture de son dossier ou de son rapport, une seule fois, puis gardée en mémoire. */
+const fullAuditFailed = new Set();
+async function ensureFullAudit(id) {
+  const a = state.data.audits.find(x => String(x.id) === String(id));
+  if (!a || 'scan' in a) return;
+  try {
+    const full = await loadAuditFull(await getAuthClient(), id);
+    if (!state.user || !full) return;
+    state.data = { ...state.data, audits: state.data.audits.map(x => String(x.id) === String(id) ? { ...x, ...full } : x) };
+  } catch (e) {
+    fullAuditFailed.add(String(id));
+    if (state.view === 'audit' && String(state.auditId) === String(id)) renderWorkspace();
+  }
+}
+function openAudit(id) {
+  fullAuditFailed.delete(String(id));
+  state.view = 'audit'; state.auditId = id; window.scrollTo(0, 0);
+  renderWorkspace();
+  ensureFullAudit(id).then(() => { if (state.view === 'audit' && String(state.auditId) === String(id)) renderWorkspace(); });
 }
 
 // Chargement des clients et des audits (lecture seule). Un résultat arrivé après une déconnexion est ignoré.
@@ -278,7 +332,7 @@ root.addEventListener('click', event => {
   if (search.onClick(t)) return;
   if (settings.onClick(t)) return;
   const oa = t.closest('[data-open-audit]');
-  if (oa) { state.view = 'audit'; state.auditId = oa.dataset.openAudit; renderWorkspace(); window.scrollTo(0, 0); return; }
+  if (oa) { openAudit(oa.dataset.openAudit); return; }
   const open = t.closest('[data-open-client]');
   if (open) { state.view = 'client'; state.clientId = open.dataset.openClient; renderWorkspace(); window.scrollTo(0, 0); return; }
   if (t.closest('[data-reload]')) { loadData(); return; }

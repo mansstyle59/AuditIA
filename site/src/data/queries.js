@@ -2,14 +2,26 @@
 // Mêmes requêtes et même ordre que refreshData() de l'ancienne interface (clients et audits,
 // du plus récent au plus ancien). Les droits d'accès restent ceux de Supabase (RLS, non modifiés).
 
+/* Colonnes légères pour la liste des audits au démarrage : le scan et l'analyse de site (les champs
+   les plus lourds de chaque audit) ne sont plus téléchargés pour tous les audits à chaque ouverture.
+   Le dossier et le rapport chargent la ligne complète à la demande (loadAuditFull). */
+const AUDIT_LIGHT_COLUMNS = 'id, user_id, client_id, title, status, score, created_at, updated_at';
+
 export async function loadWorkspaceData(client) {
   const [c, a] = await Promise.all([
     client.from('clients').select('*').order('created_at', { ascending: false }),
-    client.from('audits').select('*').order('created_at', { ascending: false }),
+    client.from('audits').select(AUDIT_LIGHT_COLUMNS).order('created_at', { ascending: false }),
   ]);
   if (c.error) throw c.error;
   if (a.error) throw a.error;
   return { clients: c.data || [], audits: a.data || [] };
+}
+
+// Ligne complète d'un audit (scan, site, checklist inclus), chargée seulement à l'ouverture du dossier ou du rapport.
+export async function loadAuditFull(client, id) {
+  const r = await client.from('audits').select('*').eq('id', id).single();
+  if (r.error) throw r.error;
+  return r.data;
 }
 
 // Message lisible pour l'utilisateur à partir d'une erreur Supabase ou réseau.
