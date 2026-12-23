@@ -1,15 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
   <title id="title">AuditIA</title>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1E2638"/>
-      <stop offset="1" stop-color="#0B0E14"/>
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset=".48" stop-color="#6D3FE0"/>
+      <stop offset="1" stop-color="#5126C4"/>
     </linearGradient>
   </defs>
-  <rect width="180" height="180" rx="42" fill="url(#background)"/>
-  <rect x=".75" y=".75" width="178.5" height="178.5" rx="41.25" fill="none" stroke="#ffffff1a" stroke-width="1.5"/>
-  <path d="M31 124 66 42h20l35 82H99l-7-18H59l-7 18H31Zm35-35h21L76.5 62 66 89Z" fill="#fff"/>
-  <path d="m113 29 8 8 18-20" fill="none" stroke="#5B8CFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="133" cy="119" r="20" fill="#5B8CFF"/>
-  <path d="m123 119 7 7 13-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="114" fill="url(#background)"/>
+  <rect x="1" y="1" width="510" height="510" rx="113" fill="none" stroke="#ffffff2b" stroke-width="2"/>
+  <g fill="none" stroke="#fff">
+    <circle cx="208" cy="198" r="110" stroke-width="36"/>
+    <line x1="292" y1="282" x2="376" y2="366" stroke-width="38" stroke-linecap="round"/>
+  </g>
+  <g fill="#fff">
+    <rect x="146" y="212" width="28" height="44" rx="14"/>
+    <rect x="194" y="184" width="28" height="72" rx="14"/>
+    <rect x="242" y="156" width="28" height="100" rx="14"/>
+  </g>
 </svg>

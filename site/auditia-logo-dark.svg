@@ -1,15 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 72" role="img" aria-labelledby="t">
-  <title id="t">AuditIA by AffiAds</title>
+  <title id="t">AuditIA</title>
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9A86FF"/>
-      <stop offset="1" stop-color="#5B3FD6"/>
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset=".48" stop-color="#6D3FE0"/>
+      <stop offset="1" stop-color="#5126C4"/>
     </linearGradient>
   </defs>
   <rect x="0" y="6" width="60" height="60" rx="18" fill="url(#g)"/>
-  <path d="M30 17 C31.4 29 35 32.6 47 34 C35 35.4 31.4 39 30 51 C28.6 39 25 35.4 13 34 C25 32.6 28.6 29 30 17Z" fill="#fff"/>
-  <path d="M47 46 C47.6 50.6 49 52 53.6 52.6 C49 53.2 47.6 54.6 47 59 C46.4 54.6 45 53.2 40.4 52.6 C45 52 46.4 50.6 47 46Z" fill="#fff" opacity=".7"/>
-  <text x="74" y="38" font-family="Inter, Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.8" fill="#F4F2FF">Audit<tspan fill="#A99BFF">IA</tspan></text>
-  <text x="75" y="54" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing=".3" fill="#A99BFF">AffiAds</text>
-  <text x="75" y="68" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" font-weight="500" fill="#8E88B8">Assistant de visibilité locale</text>
+  <g transform="translate(0 6) scale(0.1171875)">
+    <g fill="none" stroke="#fff">
+      <circle cx="208" cy="198" r="110" stroke-width="36"/>
+      <line x1="292" y1="282" x2="376" y2="366" stroke-width="38" stroke-linecap="round"/>
+    </g>
+    <g fill="#fff">
+      <rect x="146" y="212" width="28" height="44" rx="14"/>
+      <rect x="194" y="184" width="28" height="72" rx="14"/>
+      <rect x="242" y="156" width="28" height="100" rx="14"/>
+    </g>
+  </g>
+  <text x="74" y="41" font-family="Inter, Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.8" fill="#F4F2FF">Audit<tspan fill="#A99BFF">IA</tspan></text>
+  <text x="75" y="60" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" letter-spacing=".4" fill="#8E88B8">Assistant de visibilité locale</text>
 </svg>
