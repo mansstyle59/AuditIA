@@ -27,7 +27,9 @@
   .ds-savebar { position: sticky; bottom: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom) + var(--ds-s-2)); background: var(--ds-surface); padding: var(--ds-s-3); margin: var(--ds-s-4) 0 0; border-radius: var(--ds-r-md); border: 1px solid var(--ds-line-soft); box-shadow: var(--ds-shadow-pop); z-index: 3; }
   .ds-savebar .ds-btn { flex: 1 1 0; }
   /* Rien à enregistrer : la barre reste à sa place en bas du formulaire, elle ne masque pas les champs */
-  .ds-savebar:has(.ds-btn--primary:disabled) { position: static; padding: 0; border: 0; box-shadow: none; }
+  .ds-savebar .ds-msg { flex: 1 1 100%; }
+  .ds-savebar:has(.ds-msg--ok) .ds-btn:disabled { display: none; }
+  .ds-savebar:has(.ds-btn--primary:disabled):not(:has(.ds-msg)) { position: static; padding: 0; border: 0; box-shadow: none; }
 }
 @media (min-width: 900px) {
   .ds-settings { grid-template-columns: 264px minmax(0, 1fr); align-items: start; gap: var(--ds-s-6); }

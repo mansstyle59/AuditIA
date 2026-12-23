@@ -67,7 +67,7 @@ export async function saveSettings(client, user, values, logo) {
   const v = validate(values);
   if (!v.ok) { const e = new Error('invalid'); e.code = 'INVALID'; e.errors = v.errors; throw e; }
   const payload = { user_id: user.id, ...v.clean, updated_at: new Date().toISOString() };
-  if (logo !== undefined) payload.logo_data_url = safeLogo(logo) || null;
+  if (logo !== undefined) payload.logo_data_url = safeLogo(logo) || ''; // colonne obligatoire : « pas de logo » s'écrit '' et jamais null
   const r = await client.from('app_settings').upsert(payload, { onConflict: 'user_id' }).select('updated_at').maybeSingle();
   if (r.error) throw r.error;
   return { values: v.clean, updatedAt: (r.data && r.data.updated_at) || payload.updated_at };

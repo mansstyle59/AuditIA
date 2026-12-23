@@ -73,6 +73,9 @@ export function createSettingsController(ctx) {
       s.notice = { kind: 'error', text: settingsErrorMessage(err) };
     }
     s.saving = false; rerender();
+    // La confirmation s'efface seule (sans recomposer la page : une saisie en cours garde le focus)
+    const done = s.notice;
+    if (done && done.kind === 'ok') setTimeout(() => { if (s.notice !== done) return; s.notice = null; const m = document.querySelector('.ds-savebar .ds-msg'); if (m) m.remove(); }, 4000);
   }
 
   async function saveApis() {
