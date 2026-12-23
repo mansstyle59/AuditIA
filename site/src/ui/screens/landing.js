@@ -7,11 +7,11 @@ import { icon } from '../components/ui.js';
 const TAGLINE = 'Auditer mieux, décider plus clairement';
 
 const NAV = [
-  { id: 'top', label: 'Accueil' },
-  { id: 'fonctionnalites', label: 'Fonctionnalités' },
-  { id: 'exemples', label: 'Exemples de rapports' },
-  { id: 'contenu-audit', label: 'Contenu de l’audit' },
-  { id: 'apropos', label: 'À propos' },
+  { id: 'top', label: 'Accueil', ico: 'home' },
+  { id: 'fonctionnalites', label: 'Fonctionnalités', ico: 'bolt' },
+  { id: 'exemples', label: 'Exemples de rapports', ico: 'file' },
+  { id: 'contenu-audit', label: 'Contenu de l’audit', ico: 'chart' },
+  { id: 'apropos', label: 'À propos', ico: 'shop' },
 ];
 
 const WHY = [
@@ -34,19 +34,18 @@ const TABS = [
   { id: 'connexion', label: 'Connexion', ico: 'user' },
 ];
 
-const svgIcon = d => `<svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
 const scrollBtn = (id, label, cls) => `<button type="button" class="${cls}" data-scroll="${id}">${label}</button>`;
 
 function header() {
   return `<header class="ds-l-head" id="top">
     <div class="ds-l-wrap ds-l-head__in">
-      <a class="ds-l-logo" href="./" aria-label="AuditIA par WebbIA — accueil"><img src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></a>
+      <a class="ds-l-logo" href="./" aria-label="AuditIA par WebbIA — accueil"><picture><source srcset="./auditia-logo-dark.svg?v=9" media="(prefers-color-scheme: dark)"><img src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></picture></a>
       <nav class="ds-l-nav" aria-label="Navigation du site">${NAV.map((n, i) => scrollBtn(n.id, n.label, 'ds-l-nav__item' + (i === 0 ? ' is-active' : ''))).join('')}</nav>
       <div class="ds-l-cta">${scrollBtn('connexion', 'Connexion', 'ds-btn ds-l-btn')}${scrollBtn('connexion', 'Lancer un audit', 'ds-btn ds-btn--primary ds-l-btn')}</div>
-      <button type="button" class="ds-l-burger" data-menu-toggle aria-expanded="false" aria-controls="lMenu" aria-label="Ouvrir le menu">${svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button>
+      <button type="button" class="ds-l-burger" data-menu-toggle aria-expanded="false" aria-controls="lMenu" aria-label="Ouvrir le menu">${icon('menu')}</button>
     </div>
     <nav class="ds-l-menu" id="lMenu" aria-label="Menu" hidden>
-      ${NAV.map(n => scrollBtn(n.id, n.label, 'ds-l-menu__item')).join('')}
+      ${NAV.map(n => scrollBtn(n.id, icon(n.ico) + n.label, 'ds-l-menu__item')).join('')}
       ${scrollBtn('connexion', 'Connexion', 'ds-l-menu__item ds-l-menu__item--cta')}
     </nav>
   </header>`;
@@ -146,7 +145,7 @@ export function landingScreen({ loginCard }) {
       <section class="ds-l-login ds-l-wrap" id="connexion" aria-label="Connexion">${loginCard}</section>
     </main>
     <footer class="ds-l-foot ds-l-wrap"><p>AuditIA par WebbIA. ${TAGLINE}.</p><p>Les illustrations et rapports présentés sont des exemples fictifs de démonstration.</p></footer>
-    <nav class="ds-l-tabbar" aria-label="Navigation principale">${TABS.map((t, i) => `<button type="button" class="ds-l-tab${i === 0 ? ' is-active' : ''}" data-scroll="${t.id}">${icon(t.ico)}<span>${t.label}</span></button>`).join('')}</nav>
+    <nav class="ds-l-tabbar" aria-label="Navigation principale">${TABS.map((t, i) => `<button type="button" class="ds-l-tab${i === 0 ? ' is-active' : ''}" data-scroll="${t.id}"><span class="ds-l-tab__ico">${icon(t.ico)}</span><span>${t.label}</span></button>`).join('')}</nav>
   </div>`;
 }
 
@@ -158,6 +157,7 @@ export function landingClick(target, root) {
     const open = menu.hidden;
     menu.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.innerHTML = icon(open ? 'close' : 'menu');
     toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
     return true;
   }
@@ -167,7 +167,7 @@ export function landingClick(target, root) {
   if (menu && !menu.hidden) {
     menu.hidden = true;
     const t = root.querySelector('[data-menu-toggle]');
-    if (t) { t.setAttribute('aria-expanded', 'false'); t.setAttribute('aria-label', 'Ouvrir le menu'); }
+    if (t) { t.innerHTML = icon('menu'); t.setAttribute('aria-expanded', 'false'); t.setAttribute('aria-label', 'Ouvrir le menu'); }
   }
   const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const behavior = smooth ? 'smooth' : 'auto';

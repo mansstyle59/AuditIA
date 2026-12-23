@@ -4,6 +4,7 @@
 // Lot 3 : section Prospects (recherche de commerces, commerces proches, ajout manuel avec contrôle des doublons).
 // Lot 4 : audits complets (lancement, progression réelle, dossier d'audit avec score, plan d'action et recommandations).
 // Lot 5 : rapports PDF et graphiques. Lot 6 : réglages (profil, marque, état des services).
+import { homeStats } from '../data/portfolio.js';
 import { NAV, emptyState, spinnerCard, errorCard } from './components/ui.js';
 import { mobileShell } from './layout-mobile.js';
 import { desktopShell } from './layout-desktop.js';
@@ -136,13 +137,9 @@ function busy(btn, on, label) {
 
 const val = id => (document.getElementById(id)?.value || '').trim();
 
-/* Thème de la page : même thème clair partout, tailles plus généreuses sur la page publique.
-   La couleur de la barre du navigateur suit l'en-tête affiché (blanc). */
-function setLayout(name) {
-  document.documentElement.dataset.layout = name;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', '#FFFFFF');
-}
+/* Coquille affichée (accueil public, mobile, ordinateur). Clair ou sombre : réglage de l'appareil, géré par tokens.css
+   et par les deux balises theme-color de la page. */
+function setLayout(name) { document.documentElement.dataset.layout = name; }
 
 /* ---------- Espace protégé ---------- */
 function placeholder() {
@@ -187,7 +184,7 @@ function renderWorkspace() {
   const body = bodyFor(isWide);
   const active = state.view === 'client' ? 'clients' : state.view === 'audit' ? 'audits' : state.view;
   const title = state.view === 'client' ? 'Fiche client' : state.view === 'audit' ? 'Dossier d’audit' : TITLES[state.view];
-  const params = { title, active, body, brand: state.brand };
+  const params = { title, active, body, brand: state.brand, counts: { audits: state.data.status === 'ready' ? homeStats(state.data.clients, state.data.audits).waitingCount : 0 } };
   root.innerHTML = isWide
     ? desktopShell({ ...params, account: { email: state.user.email || '' } })
     : mobileShell(params);

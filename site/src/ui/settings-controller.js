@@ -5,7 +5,7 @@ import { settingsView } from './views/settings.js';
 
 export function createSettingsController(ctx) {
   const blank = () => ({
-    status: 'idle', saved: null, draft: null, exists: false, updatedAt: null,
+    tab: 'brand', status: 'idle', saved: null, draft: null, exists: false, updatedAt: null,
     errors: {}, saving: false, notice: null, gen: 0,
     apiStatus: {}, apiOther: {}, apiSavedOther: {}, apiDraft: {}, apiClear: {},
     apiSaving: false, apiDirty: false, apiNotice: null, apiError: '',
@@ -14,7 +14,7 @@ export function createSettingsController(ctx) {
 
   const rerender = () => ctx.rerender();
   const snapshot = () => ({
-    status: s.status, draft: s.draft, saved: s.saved, exists: s.exists, updatedAt: s.updatedAt,
+    tab: s.tab, status: s.status, draft: s.draft, saved: s.saved, exists: s.exists, updatedAt: s.updatedAt,
     errors: s.errors, saving: s.saving, notice: s.notice, dirty: isDirty(s.draft, s.saved),
     canEdit: isAdminUser(ctx.getUser()),
     apiStatus: s.apiStatus, apiOther: s.apiOther, apiDraft: s.apiDraft,
@@ -103,6 +103,8 @@ export function createSettingsController(ctx) {
     reset: () => { s = Object.assign(blank(), { gen: s.gen + 1 }); },
     open: () => { if (s.status === 'idle' || s.status === 'error') load(); },
     onClick(t) {
+      const tab = t.closest('[data-settings-tab]');
+      if (tab) { s.tab = tab.dataset.settingsTab; rerender(); return true; } // les saisies en cours restent dans s.draft / s.apiDraft
       if (t.closest('[data-settings-reload]')) { load(); return true; }
       if (t.closest('[data-settings-cancel]')) {
         if (s.saved) { s.draft = { ...s.saved }; s.errors = {}; s.notice = null; rerender(); }

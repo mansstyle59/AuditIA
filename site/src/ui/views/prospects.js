@@ -1,6 +1,7 @@
 // AuditIA — vue « Prospects » : recherche de commerces, commerces proches, ajout manuel.
 // Affichage seulement : l'état et les appels réseau sont gérés par search-controller.js.
-import { badge, btn, emptyState, errorCard, linkBtn, spinnerCard, avatar } from '../components/ui.js';
+import { badge, btn, emptyState, errorCard, spinnerCard, avatar } from '../components/ui.js';
+import { pageBand } from './hero.js';
 import { escHtml, safeHttpUrl } from '../../core/utils.js';
 import { nearbyOpportunity } from '../../api/places-model.js';
 import { CATEGORIES, filterLabels, findDuplicate } from '../../data/places-search.js';
@@ -29,9 +30,9 @@ export function placeCard(p, index, src, clients, adding) {
   const reasons = opp.reasons.length ? `<ul class="ds-place__why">${opp.reasons.map(r => `<li>${escHtml(r)}</li>`).join('')}</ul>` : '';
   const action = dup
     ? `<span class="ds-place__dup">${badge('Déjà dans votre portefeuille', 'good')}</span>${btn({ label: 'Voir la fiche', attrs: `data-open-client="${escHtml(dup.client.id)}"` })}`
-    : btn({ label: adding ? 'Ajout…' : 'Ajouter au portefeuille', variant: 'primary', attrs: `data-ps-add="${index}" data-ps-src="${src}"${adding ? ' disabled' : ''}` });
+    : btn({ label: adding ? 'Ajout…' : 'Ajouter au portefeuille', variant: 'primary', ico: 'plus', attrs: `data-ps-add="${index}" data-ps-src="${src}"${adding ? ' disabled' : ''}` });
   return `<article class="ds-card ds-place">
-    <div class="ds-place__head">${avatar(p.name)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(p.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
+    <div class="ds-place__head">${avatar(p.name, p.category)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(p.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
     <div class="ds-place__badges">${badge(rating)}${site ? badge('Site web') : badge('Sans site web', 'warn')}${closed ? badge(closed, 'danger') : ''}${badge('Opportunité ' + opp.score + '/100', tone)}</div>
     ${reasons}
     <div class="ds-place__actions">${action}</div>
@@ -44,8 +45,8 @@ function resultsList(rows, src, clients, adding) {
 
 function configCard(err) {
   return `<div class="ds-card ds-empty ds-empty--error" role="alert"><h2 class="ds-card__title">Clé Google Places manquante</h2>
-    <p class="ds-empty__text">${escHtml(err || 'Aucune clé Google Places n’est enregistrée.')} Elle se configure dans les Réglages de l’interface actuelle (le lot Réglages arrive plus tard).</p>
-    <div class="ds-d-actions">${linkBtn({ label: 'Ouvrir l’interface actuelle', href: './', primary: true })}</div></div>`;
+    <p class="ds-empty__text">${escHtml(err || 'Aucune clé Google Places n’est enregistrée.')} Enregistrez-la dans Réglages, rubrique « API et intégrations ».</p>
+    <div class="ds-d-actions">${btn({ label: 'Ouvrir les réglages', variant: 'primary', ico: 'settings', attrs: 'data-nav="settings"' })}</div></div>`;
 }
 
 function failure(kind, message, retry) {
@@ -60,7 +61,7 @@ function nlForm(s) {
     <label class="ds-field"><span class="ds-field__label">Décrivez les commerces que vous cherchez</span>
       <input class="ds-input" name="query" type="search" autocomplete="off" maxlength="200" placeholder="Ex. Restaurants à Narbonne sans site web" value="${escHtml(s.nl.q)}" data-ps-nlq></label>
     <div class="ds-chips" role="group" aria-label="Exemples">${EXAMPLES.map(e => `<button type="button" class="ds-chip" data-ps-example="${escHtml(e)}">${escHtml(e)}</button>`).join('')}</div>
-    <div class="ds-d-actions">${btn({ label: s.nl.status === 'loading' ? 'Recherche…' : 'Rechercher', variant: 'primary', type: 'submit', attrs: s.nl.status === 'loading' ? 'disabled' : '' })}</div>
+    <div class="ds-d-actions">${btn({ label: s.nl.status === 'loading' ? 'Recherche…' : 'Rechercher', variant: 'primary', ico: 'search', type: 'submit', attrs: s.nl.status === 'loading' ? 'disabled' : '' })}</div>
   </form>`;
 }
 
@@ -109,7 +110,7 @@ function siretForm(s) {
     <label class="ds-field"><span class="ds-field__label">Numéro SIRET (14 chiffres) ou SIREN (9 chiffres)</span>
       <input class="ds-input" name="siret" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Ex. 509 853 396 00034" value="${escHtml(s.siret.q)}" data-ps-siretq></label>
     <p class="ds-note">Le registre officiel de l’État donne le nom et l’adresse exacts de l’entreprise, même quand sa fiche Google est absente ou incomplète.</p>
-    <div class="ds-d-actions">${btn({ label: s.siret.status === 'loading' ? 'Recherche…' : 'Rechercher', variant: 'primary', type: 'submit', attrs: s.siret.status === 'loading' ? 'disabled' : '' })}</div>
+    <div class="ds-d-actions">${btn({ label: s.siret.status === 'loading' ? 'Recherche…' : 'Rechercher', variant: 'primary', ico: 'search', type: 'submit', attrs: s.siret.status === 'loading' ? 'disabled' : '' })}</div>
   </form>`;
 }
 
@@ -118,9 +119,9 @@ function siretBusinessCard(b, clients, adding) {
   const meta = [b.activity || b.category, b.address].filter(Boolean).join(' · ');
   const action = dup
     ? `<span class="ds-place__dup">${badge('Déjà dans votre portefeuille', 'good')}</span>${btn({ label: 'Voir la fiche', attrs: `data-open-client="${escHtml(dup.client.id)}"` })}`
-    : btn({ label: adding ? 'Ajout…' : 'Ajouter au portefeuille', variant: 'primary', attrs: `data-ps-add-siret${adding ? ' disabled' : ''}` });
+    : btn({ label: adding ? 'Ajout…' : 'Ajouter au portefeuille', variant: 'primary', ico: 'plus', attrs: `data-ps-add-siret${adding ? ' disabled' : ''}` });
   return `<article class="ds-card ds-place">
-    <div class="ds-place__head">${avatar(b.name)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(b.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
+    <div class="ds-place__head">${avatar(b.name, b.category || b.activity)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(b.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
     <div class="ds-place__badges">${badge('Registre officiel')}${badge('SIRET ' + b.siret)}${b.closed ? badge('Fermé', 'danger') : ''}${badge('Aucune fiche Google trouvée', 'warn')}</div>
     <p class="ds-note">Entreprise trouvée au registre officiel, mais Google ne remonte pas sa fiche : l’audit Google complet n’est pas possible pour le moment. Vous pouvez quand même l’ajouter à votre portefeuille avec ses coordonnées officielles.</p>
     <div class="ds-place__actions">${action}</div>
@@ -187,7 +188,7 @@ function manualHead(s) {
   const noKey = s.key.status === 'missing';
   const search = noKey ? '' : `<label class="ds-field"><span class="ds-field__label">Nom du commerce (Google propose les fiches)</span>
       <input class="ds-input" type="search" autocomplete="off" maxlength="120" placeholder="Ex. Boulangerie Dupont Carcassonne" value="${escHtml(s.manual.q)}" data-ps-ac></label>`;
-  return `<div class="ds-card ds-psearch">${search}<div class="ds-d-actions">${btn({ label: 'Saisir à la main', attrs: 'data-ps-manual' })}</div></div>`;
+  return `<div class="ds-card ds-psearch">${search}<div class="ds-d-actions">${btn({ label: 'Saisir à la main', ico: 'plus', attrs: 'data-ps-manual' })}</div></div>`;
 }
 
 // ---------- vue complète ----------
@@ -209,10 +210,11 @@ export function prospectsView(s, clients) {
   const keyBusy = s.key.status === 'loading';
   if (s.key.status === 'error') return errorCard({ title: 'Clé Google Places illisible', text: s.key.error, attrs: 'data-ps-keyretry' });
   const head = s.tab === 'nl' ? nlForm(s)
-    : s.tab === 'nearby' ? `<div class="ds-card ds-psearch"><p class="ds-empty__text">Les commerces autour de vous, classés par score d’opportunité.</p><div class="ds-d-actions">${btn({ label: s.nearby.status === 'loading' ? 'Recherche…' : 'Chercher autour de moi', variant: 'primary', attrs: 'data-ps-nearby' + (s.nearby.status === 'loading' ? ' disabled' : '') })}</div></div>`
+    : s.tab === 'nearby' ? `<div class="ds-card ds-psearch"><p class="ds-empty__text">Les commerces autour de vous, classés par score d’opportunité.</p><div class="ds-d-actions">${btn({ label: s.nearby.status === 'loading' ? 'Recherche…' : 'Chercher autour de moi', variant: 'primary', ico: 'target', attrs: 'data-ps-nearby' + (s.nearby.status === 'loading' ? ' disabled' : '') })}</div></div>`
       : s.tab === 'siret' ? siretForm(s)
         : manualHead(s);
   const body = keyBusy && s.tab !== 'manual' && s.tab !== 'siret' ? spinnerCard('Préparation de la recherche…') : outHtml(s, clients);
-  return `<div class="ds-d-stack">${tabsHtml(s.tab)}<div id="psNotice">${noticeHtml(s.notice)}</div>
+  return `${pageBand({ title: 'Trouvez votre prochain client', text: 'Sans site web, mal noté ou peu d’avis : repérez les vitrines à rallumer.', shop: 'coiffure', score: 30 })}
+    <div class="ds-d-stack">${tabsHtml(s.tab)}<div id="psNotice">${noticeHtml(s.notice)}</div>
     <div class="ds-psplit"><div class="ds-psplit__form">${s.key.status === 'missing' && s.tab !== 'manual' && s.tab !== 'siret' ? '' : head}</div><div class="ds-psplit__out ds-d-stack" id="psOut">${body}</div></div></div>`;
 }

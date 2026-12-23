@@ -1,7 +1,8 @@
 // AuditIA — bandeau d'accueil de l'espace connecté : la rue du portefeuille à la tombée du jour (données réelles uniquement).
 import { btn } from '../components/ui.js';
+import { escHtml } from '../../core/utils.js';
 import { tradeId } from '../components/trades.js';
-import { streetSvg } from '../illustrations.js';
+import { streetSvg, storefrontSvg } from '../illustrations.js';
 import { clientStat, clientCategory } from '../../data/portfolio.js';
 
 // La rue du portefeuille : jusqu'à cinq vrais commerces, avec leur vrai dernier score.
@@ -30,4 +31,14 @@ export function heroBand({ withReload = false, clients = [], audits = [], max = 
     </div>
     ${streetSvg(street, { label })}
   </section>`;
+}
+
+// Bandeau commun à toutes les rubriques : une phrase utile, une action principale, une vitrine.
+export function pageBand({ title, text, actions = '', shop = 'boutique', score = 80 }) {
+  return `<section class="ds-hero ds-hero--page"><div class="ds-hero__text"><h2 class="ds-hero__title">${escHtml(title)}</h2><p class="ds-hero__lead">${escHtml(text)}</p>${actions ? `<div class="ds-hero__actions">${actions}</div>` : ''}</div><div class="ds-hero__shop">${storefrontSvg(shop, score)}</div></section>`;
+}
+
+// Bandeau d'un commerce (fiche client et dossier d'audit) : sa vitrine, allumée ou non selon son dernier score.
+export function shopBand({ name, category = '', score = null, lines = [], actions = '' }) {
+  return `<section class="ds-hero ds-hero--page ds-hero--shop"><div class="ds-hero__shop">${storefrontSvg(tradeId(name, category), score, { pin: true })}</div><div class="ds-hero__text"><h2 class="ds-hero__title">${escHtml(name || 'Commerce')}</h2>${lines.filter(Boolean).map(l => `<p class="ds-hero__lead">${escHtml(l)}</p>`).join('')}</div><div class="ds-hero__actions">${actions}</div></section>`;
 }

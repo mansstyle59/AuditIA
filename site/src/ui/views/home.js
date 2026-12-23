@@ -32,7 +32,7 @@ function priorityRows(data) {
     const name = c.name || 'Commerce';
     return linkRow({
       title: name,
-      meta: [c.city, 'Dernier score ' + Math.round(stat.sc) + '/100'].filter(Boolean).join(' · '),
+      meta: [c.city, clientCategory(c)].filter(Boolean).join(' · '),
       right: scoreBadge(Math.round(stat.sc)),
       lead: avatar(name, clientCategory(c)),
       attrs: `data-open-client="${String(c.id).replace(/"/g, '&quot;')}"`,

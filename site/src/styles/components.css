@@ -37,6 +37,10 @@
   display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3);
   margin-bottom: var(--ds-s-4);
 }
+.ds-card__title, .ds-section-title__txt { display: flex; align-items: center; gap: var(--ds-s-3); min-width: 0; }
+.ds-empty .ds-card__title { justify-content: center; }
+.ds-tile.ds-tile--sm { width: 32px; height: 32px; border-radius: 10px; }
+.ds-tile.ds-tile--sm .ds-icon { width: 18px; height: 18px; }
 .ds-card__title { font-size: var(--ds-fs-h3); font-weight: 700; letter-spacing: -0.01em; }
 
 /* Titres de section */
@@ -95,7 +99,9 @@
 .ds-card .ds-list > li + li { border-top: 1px solid var(--ds-line-soft); }
 .ds-card .ds-row { border: 0; background: transparent; padding-inline: var(--ds-s-2); }
 .ds-row__main { min-width: 0; display: grid; gap: 2px; }
-.ds-row__title { font-weight: 700; overflow-wrap: anywhere; }
+.ds-row__title { font-weight: 700; overflow-wrap: anywhere; line-height: 1.3; }
+/* Nom à rallonge : deux lignes au plus dans les listes (le nom complet reste sur la fiche) */
+.ds-row--btn .ds-row__title, .ds-audit-row .ds-row__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .ds-row__meta { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
 
 /* Icônes */
@@ -185,21 +191,13 @@
 .ds-tier span { font-size: var(--ds-fs-xs); color: var(--ds-muted); font-weight: 600; }
 .ds-tier--avg { grid-column: 1 / -1; background: var(--ds-brand-bg); border-color: var(--ds-brand-bg); color: #FFFFFF; }
 .ds-tier--avg b { color: var(--ds-sun); } .ds-tier--avg span { color: var(--ds-brand-muted); }
-.ds-tier--low { background: #FDF0EE; border-color: #F6D5D1; } .ds-tier--low b { color: #B4231A; }
-.ds-tier--good { background: #FEF6E9; border-color: #F5E0BD; } .ds-tier--good b { color: #9A4A06; }
-.ds-tier--top { background: #EBF8F0; border-color: #C9E9D5; } .ds-tier--top b { color: #12703A; }
+.ds-tier--low { background: var(--ds-low-bg); border-color: var(--ds-low-line); } .ds-tier--low b { color: var(--ds-low-fg); }
+.ds-tier--good { background: var(--ds-mid-bg); border-color: var(--ds-mid-line); } .ds-tier--good b { color: var(--ds-mid-fg); }
+.ds-tier--top { background: var(--ds-top-bg); border-color: var(--ds-top-line); } .ds-tier--top b { color: var(--ds-top-fg); }
 .ds-tier.is-on { background: var(--ds-accent-soft); border-color: var(--ds-primary); }
 button.ds-tier { cursor: pointer; }
 
 /* Fiche client */
-.ds-client-head { display: grid; gap: var(--ds-s-4); }
-.ds-client-id { display: flex; align-items: center; gap: var(--ds-s-4); min-width: 0; }
-.ds-client-id .ds-avatar { width: 60px; height: 60px; }
-/* La vitrine du commerce, sous le ciel du soir ; allumée ou éteinte selon son dernier score */
-.ds-client-shop { flex: 0 0 auto; width: 112px; padding: var(--ds-s-3) var(--ds-s-2) 0; border-radius: var(--ds-r-md); background: var(--ds-grad-hero); overflow: hidden; }
-.ds-client-shop .ds-storefront { width: 100%; height: auto; }
-.ds-client-id__txt { min-width: 0; display: grid; gap: 2px; }
-.ds-client-id__txt h2 { font-size: var(--ds-fs-h2); overflow-wrap: anywhere; }
 .ds-detail { display: grid; gap: var(--ds-s-4); grid-template-columns: minmax(0, 1fr); margin-top: var(--ds-s-4); }
 .ds-detail-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ds-spark { width: 100%; height: auto; max-height: 96px; fill: none; stroke: var(--ds-lavender); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -217,7 +215,7 @@ button.ds-tier { cursor: pointer; }
 /* ---------- Lot 3 : recherche et ajout de commerces ---------- */
 .ds-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-1); padding: var(--ds-s-1); background: var(--ds-bg-2); border: 1px solid var(--ds-line-soft); border-radius: var(--ds-r-btn); }
 .ds-seg__btn { min-height: 40px; border: 0; border-radius: calc(var(--ds-r-btn) - 3px); background: transparent; color: var(--ds-text-2); font: inherit; font-size: var(--ds-fs-sm); font-weight: 700; padding: 0 var(--ds-s-2); cursor: pointer; }
-.ds-seg__btn.is-on { background: var(--ds-surface); color: var(--ds-primary-deep); box-shadow: 0 1px 3px rgba(23, 18, 74, .12); }
+.ds-seg__btn.is-on { background: var(--ds-primary); color: var(--ds-on-primary); }
 .ds-seg__btn:focus-visible { outline: 3px solid var(--ds-lavender); outline-offset: 2px; }
 .ds-psearch { display: grid; gap: var(--ds-s-4); }
 .ds-psplit { display: grid; gap: var(--ds-s-4); min-width: 0; }
@@ -288,7 +286,6 @@ button.ds-tier { cursor: pointer; }
 .ds-fact span { font-size: var(--ds-fs-xs); color: var(--ds-muted); } .ds-fact small { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
 
 /* Liste des audits */
-.ds-audit-intro { display: grid; gap: var(--ds-s-3); margin-bottom: var(--ds-s-4); }
 .ds-audit-head { display: none; }
 .ds-audit-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--ds-s-3); }
 .ds-audit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "main main score" "date act act"; gap: var(--ds-s-2) var(--ds-s-3); align-items: center; padding: var(--ds-s-3) var(--ds-s-4); border-radius: var(--ds-r-md); background: var(--ds-surface); border: 1px solid var(--ds-line-soft); box-shadow: var(--ds-shadow-card); }
@@ -298,7 +295,6 @@ button.ds-tier { cursor: pointer; }
 .ds-audit-row__act { grid-area: act; justify-self: end; }
 
 /* Dossier d'audit */
-.ds-dossier-head { display: grid; gap: var(--ds-s-4); margin-bottom: var(--ds-s-4); }
 .ds-scorebox { display: flex; align-items: center; gap: var(--ds-s-4); flex-wrap: wrap; }
 .ds-card > .ds-scorebox, .ds-card > .ds-bar { margin-bottom: var(--ds-s-4); }
 .ds-scorebox__txt { display: grid; gap: var(--ds-s-2); flex: 1 1 200px; min-width: 0; }
@@ -364,3 +360,14 @@ button.ds-tier { cursor: pointer; }
 .ds-cat-meter__fill--warn { background: var(--ds-warn); }
 .ds-cat-meter__fill--danger { background: var(--ds-danger); }
 .ds-cat-foot { margin: var(--ds-s-2) var(--ds-s-3) var(--ds-s-3); color: var(--ds-muted); font-size: 0.75rem; line-height: 1.4; }
+
+/* ---------- Harmonisation : mêmes lignes, mêmes liens, mêmes espacements sur toutes les pages ---------- */
+.ds-clients .ds-row--btn { height: 100%; padding: var(--ds-s-3) var(--ds-s-4); border: 1px solid var(--ds-line-soft); border-radius: var(--ds-r-md); box-shadow: var(--ds-shadow-card); }
+.ds-clients .ds-row--btn:hover { border-color: var(--ds-line); }
+.ds-plan .ds-linkbtn { justify-self: start; padding-inline: 0; }
+.ds-card > .ds-info + .ds-row__meta, .ds-card > .ds-plans + .ds-row__meta, .ds-card > .ds-row__meta + .ds-btn { margin-top: var(--ds-s-4); }
+.ds-card > .ds-row__meta + .ds-row__meta { margin-top: var(--ds-s-2); }
+.ds-sw__list + .ds-row__meta { margin-top: var(--ds-s-3); }
+
+/* Compteur du menu */
+.ds-nav-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #C1281F; color: #FFFFFF; font-size: 0.75rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }

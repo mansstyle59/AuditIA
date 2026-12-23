@@ -34,6 +34,7 @@ export function brandFrom(row) {
   if (!row || typeof row !== 'object') return b;
   const s = k => String(row[k] == null ? '' : row[k]).replace(/\s+/g, ' ').trim();
   b.appName = s('app_name').slice(0, 80) || b.appName;
+  if (/^audit\s?ia$/i.test(b.appName)) b.appName = 'AuditIA'; // « AUDITIA », « auditia »… : une seule écriture
   b.company = s('company_name').slice(0, 120); b.tagline = s('tagline').slice(0, 180);
   const p = hex6(row.primary_color);
   if (p && !FACTORY_PRIMARY.includes(p) && contrastWhite(p) >= 3) { b.primary = p; b.deep = toHex(rgb(p).map(v => v * 0.42)); b.custom = true; }

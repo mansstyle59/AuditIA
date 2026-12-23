@@ -5,6 +5,7 @@ import { icon, btn, card, badge, scoreBadge, scoreTone, bar, emptyState, avatar,
 import { auditList, auditAnalysis, auditDate, clientAuditHistory } from '../../data/audits.js';
 import { escHtml, safeHttpUrl } from '../../core/utils.js';
 import { clientCategory } from '../../data/portfolio.js';
+import { pageBand, shopBand } from './hero.js';
 import { liveHtml, bannerSlot } from './audit-live.js';
 
 const fmtDate = d => d ? d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
@@ -41,11 +42,12 @@ export function auditsResultsHtml(d, f, runningId) {
 export function auditsView(d, f, notice, snap) {
   const done = d.audits.filter(a => auditList([a], d.clients).some(r => r.done)).length;
   const mk = (v, label) => `<button type="button" class="ds-chip${f.state === v ? ' is-on' : ''}" data-audit-state="${v}" aria-pressed="${f.state === v}">${label}</button>`;
-  return `${bannerSlot(snap)}${noticeBlock(notice)}
-    <section class="ds-card ds-audit-intro"><h2 class="ds-card__title">Vos audits</h2>
-      <p class="ds-row__meta">${d.audits.length} audit${d.audits.length > 1 ? 's' : ''} · ${done} analysé${done > 1 ? 's' : ''}. Le score n’apparaît qu’après une analyse réelle.</p>
-      ${searchField({ value: f.q, placeholder: 'Rechercher un commerce, une ville…', label: 'Rechercher un audit', attrs: 'data-audit-filter' })}
-      <div class="ds-chips" role="group" aria-label="Filtrer par état">${mk('done', 'Analysés')}${mk('todo', 'À analyser')}</div>
+  const todo = d.audits.length - done;
+  return `${pageBand({ title: `${done} audit${done > 1 ? 's' : ''} analysé${done > 1 ? 's' : ''}`, text: todo ? `${todo} commerce${todo > 1 ? 's attendent' : ' attend'} encore son analyse.`.replace(/attendent encore son/, 'attendent encore leur') : 'Tous vos audits sont à jour : les rapports sont prêts à remettre.', shop: 'restaurant', actions: btn({ label: 'Auditer un client', variant: 'primary', ico: 'search', attrs: 'data-nav="clients"' }) })}
+    ${bannerSlot(snap)}${noticeBlock(notice)}
+    <section class="ds-card ds-d-stack">
+      ${searchField({ value: f.q, placeholder: 'Commerce, ville…', label: 'Rechercher un audit', attrs: 'data-audit-filter' })}
+      <div class="ds-chips" role="group" aria-label="Filtrer par état">${mk('', 'Tous')}${mk('done', 'Analysés')}${mk('todo', 'À analyser')}</div>
     </section>
     <div id="auditsResults">${auditsResultsHtml(d, f, snap && snap.status === 'running' ? snap.auditId : null)}</div>`;
 }
@@ -59,7 +61,7 @@ function ring(score) {
 
 function scoreCard(an) {
   const diag = an.diag;
-  const pill = (label, p) => p && p.score != null ? bar({ label, pct: p.score }) : `<p class="ds-row__meta">${escHtml(label)} : non mesurable (données insuffisantes).</p>`;
+  const pill = (label, p) => p && p.score != null ? bar({ label, pct: p.score, tone: scoreTone(p.score) }) : `<p class="ds-row__meta">${escHtml(label)} : non mesurable (données insuffisantes).</p>`;
   const range = diag.scoreRange && diag.coverage < 100 && diag.scoreRange.low != null
     ? `<p class="ds-row__meta">Fourchette selon les contrôles non mesurés : ${escHtml(diag.scoreRange.low)} à ${escHtml(diag.scoreRange.high)} /100.</p>` : '';
   const head = an.hasScore
@@ -247,14 +249,13 @@ export function auditDossierView(a, c, d, ctl) {
   const run = mine && mine.status === 'done' ? mine : ctl.last(a.id);
   const date = fmtDateTime(auditDate(a));
   const canRun = !(snap && snap.status === 'running');
-  const head = `<section class="ds-card ds-dossier-head">
-    <div class="ds-client-id">${avatar(c && c.name, c ? clientCategory(c) : '')}<div class="ds-client-id__txt"><h2>${escHtml((c && c.name) || 'Commerce')}</h2>
-      <p class="ds-row__meta">${escHtml([c && c.city, a.title].filter(Boolean).join(' · '))}</p>
-      <p class="ds-row__meta">${an.done ? 'Analysé le ' + escHtml(date) : 'Pas encore analysé'}</p></div></div>
-    <div class="ds-d-actions">
-      ${an.done && canRun ? btn({ label: 'Télécharger le rapport PDF', variant: 'primary', attrs: `data-report-pdf="${escHtml(a.id)}"` }) + btn({ label: 'Prévisualiser le rapport', attrs: `data-report-preview="${escHtml(a.id)}"` }) : ''}
-      ${canRun ? btn({ label: an.done ? 'Relancer l’analyse' : 'Lancer l’analyse', variant: an.done ? 'default' : 'primary', attrs: `data-audit-run="${escHtml(a.id)}"` }) : ''}
-      ${c ? btn({ label: 'Fiche client', attrs: `data-open-client="${escHtml(c.id)}"` }) : ''}</div></section>`;
+  const head = shopBand({
+    name: (c && c.name) || 'Commerce', category: c ? clientCategory(c) : '', score: an.done && an.hasScore ? an.score : null,
+    lines: [[c && c.city, a.title].filter(Boolean).join(' · '), an.done ? 'Analysé le ' + date : 'Pas encore analysé'],
+    actions: `${an.done && canRun ? btn({ label: 'Télécharger le rapport PDF', variant: 'primary', ico: 'download', attrs: `data-report-pdf="${escHtml(a.id)}"` }) + btn({ label: 'Aperçu', ico: 'file', attrs: `data-report-preview="${escHtml(a.id)}" aria-label="Prévisualiser le rapport"` }) : ''}
+      ${canRun ? btn({ label: an.done ? 'Relancer' : 'Lancer l’analyse', variant: an.done ? 'default' : 'primary', ico: an.done ? 'refresh' : 'search', attrs: `data-audit-run="${escHtml(a.id)}"${an.done ? ' aria-label="Relancer l’analyse"' : ''}` }) : ''}
+      ${c ? btn({ label: 'Fiche client', ico: 'shop', attrs: `data-open-client="${escHtml(c.id)}"` }) : ''}`,
+  });
   const back = `<div class="ds-backrow">${btn({ label: '← Audits', attrs: 'data-nav="audits"' })}</div>`;
   const common = `${back}${bannerSlot(busyElsewhere ? snap : null, a.id)}${noticeBlock(ctl.notice())}`;
 
