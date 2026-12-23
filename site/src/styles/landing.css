@@ -20,6 +20,7 @@
 
 /* En-tête : opaque, zone de sécurité haute incluse */
 .ds-l-head { position: sticky; top: 0; z-index: 40; background: var(--ds-bg-1); border-bottom: 1px solid var(--ds-line-soft); padding-top: var(--ds-safe-top); }
+.ds-l-head::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 160px; background: inherit; pointer-events: none; }
 .ds-l-head__in { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-4); min-height: 68px; }
 .ds-l-logo img { height: 48px; width: auto; }
 .ds-l-nav, .ds-l-cta { display: none; }

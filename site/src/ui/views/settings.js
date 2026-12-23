@@ -112,10 +112,10 @@ function brandCard(s) {
   const msgs = [];
   if (s.status === 'absent') msgs.push('<p class="ds-msg ds-msg--warn">Aucun réglage enregistré pour ce compte : les valeurs par défaut sont affichées. Elles seront créées à votre premier enregistrement.</p>');
   if (!s.canEdit) msgs.push('<p class="ds-msg ds-msg--warn">Lecture seule : seul le compte administrateur peut modifier les réglages.</p>');
-  if (s.notice) msgs.push(`<p class="ds-msg ds-msg--${s.notice.kind === 'ok' ? 'ok' : 'error'}" role="${s.notice.kind === 'ok' ? 'status' : 'alert'}">${escHtml(s.notice.text)}</p>`);
+  const notice = s.notice ? `<p class="ds-msg ds-msg--${s.notice.kind === 'ok' ? 'ok' : 'error'}" role="${s.notice.kind === 'ok' ? 'status' : 'alert'}">${escHtml(s.notice.text)}</p>` : '';
   const meta = s.updatedAt ? `<p class="ds-hint">Dernier enregistrement : ${escHtml(fmt(s.updatedAt))}.</p>` : '';
   const actions = s.canEdit
-    ? `<div class="ds-savebar"><button type="button" class="ds-btn" data-settings-cancel ${s.dirty ? '' : 'hidden'}>Annuler</button><button type="submit" class="ds-btn ds-btn--primary" data-settings-save ${!s.dirty || s.saving ? 'disabled' : ''}>${s.saving ? 'Enregistrement…' : 'Enregistrer'}</button></div>` : '';
+    ? `<div class="ds-savebar">${notice}<button type="button" class="ds-btn" data-settings-cancel ${s.dirty ? '' : 'hidden'}>Annuler</button><button type="submit" class="ds-btn ds-btn--primary" data-settings-save ${!s.dirty || s.saving ? 'disabled' : ''}>${s.saving ? 'Enregistrement…' : 'Enregistrer'}</button></div>` : notice;
   return `<form data-settings-form novalidate class="ds-setform">${msgs.join('')}${sections}${meta}${actions}</form>`;
 }
 
