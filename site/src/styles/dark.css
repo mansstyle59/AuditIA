@@ -1,13 +1,13 @@
-/* AuditIA — thème sombre : nuit indigo, jamais gris. Feuille activée par l'attribut media du lien #themeDark (voir core/theme.js).
+/* AuditIA — thème sombre : même nuit violette que FormIA (téléphone) et même gris-violet que l'administration (ordinateur). Feuille activée par l'attribut media du lien #themeDark (voir core/theme.js).
    Les zones « ciel du soir » et les vitrines restent identiques. */
 :root {
   color-scheme: dark;
-  --ds-bg-0: #0E0B2B; --ds-bg-1: #161238; --ds-bg-2: #211C52; --ds-bg-3: #332C74;
-  --ds-surface: #1A1645; --ds-surface-2: #211C52; --ds-surface-hi: #2B2466;
-  --ds-line: #453D8C; --ds-line-soft: #2D2763;
-  --ds-primary: #A696FF; --ds-primary-2: #B9ACFF; --ds-primary-deep: #C6BBFF; --ds-on-primary: #17124A;
-  --ds-lavender: #B9ACFF; --ds-lavender-2: #C6BBFF; --ds-glow: #A696FF; --ds-accent-soft: #332B78;
-  --ds-text: #FFFFFF; --ds-text-2: #DDD9F7; --ds-muted: #B3ADDB;
+  --ds-bg-0: #262244; --ds-bg-1: #322C56; --ds-bg-2: #3D3667; --ds-bg-3: #544B82;
+  --ds-surface: #322C56; --ds-surface-2: #3D3667; --ds-surface-hi: #473D77;
+  --ds-line: #645A94; --ds-line-soft: #4D4579;
+  --ds-primary: #CDBCFF; --ds-primary-2: #DDD0FF; --ds-primary-deep: #DDD0FF; --ds-on-primary: #150A33;
+  --ds-lavender: #CDBCFF; --ds-lavender-2: #DDD0FF; --ds-glow: #CDBCFF; --ds-accent-soft: #473D77;
+  --ds-text: #F3F1FA; --ds-text-2: #E2DDF1; --ds-muted: #CFC9E3;
   --ds-good: #5FD693; --ds-good-2: #3DC47A; --ds-warn: #F5B45C; --ds-danger: #FF8B7E;
   --ds-ok-bg: #143F33;   --ds-ok-fg: #D6F7E4;   --ds-ok-fg-2: #7FE3AB;
   --ds-warn-bg: #4A3214; --ds-warn-fg: #FFE7C2; --ds-warn-fg-2: #FFC877;
@@ -15,22 +15,33 @@
   --ds-low-bg: #41193A; --ds-low-line: #6A2C4C; --ds-low-fg: #FFA79C;
   --ds-mid-bg: #3B2A33; --ds-mid-line: #66492F; --ds-mid-fg: #FFC877;
   --ds-top-bg: #163B45; --ds-top-line: #22614F; --ds-top-fg: #7FE3AB;
-  --ds-grad-hero: linear-gradient(180deg, #1D1760 0%, #33279F 62%, #5A44CF 100%);
-  --ds-band-bg: var(--ds-grad-hero); --ds-band-line: #453D8C; --ds-band-text: #FFFFFF; --ds-band-muted: #DDD9F7;
-  --ds-band-btn: #2A2273; --ds-band-btn-line: #6A5FC4; --ds-band-cta: #FFC93C; --ds-band-cta-2: #FFD96B; --ds-band-on-cta: #17124A;
-  --ds-grad-banner: linear-gradient(120deg, #2B2466 0%, #232C70 100%);
-  --ds-tile-violet: #332B78; --ds-tile-violet-fg: #BDB1FF;
+  --ds-grad-hero: radial-gradient(70% 90% at 90% 0%, rgba(150, 70, 255, 0.3), transparent 70%), linear-gradient(165deg, #4F27B0 0%, #3A1594 45%, #1B0C4A 100%);
+  --ds-band-bg: linear-gradient(180deg, #473D77 0%, #3A3363 100%); --ds-band-line: #5B5190; --ds-band-text: #F3F1FA; --ds-band-muted: #E2DDF1;
+  --ds-band-btn: #322C56; --ds-band-btn-line: #7A6FB0; --ds-band-cta: #CDBCFF;
+  --ds-grad-banner: linear-gradient(120deg, #473D77 0%, #3D3667 100%);
+  --ds-tile-violet: #473D77; --ds-tile-violet-fg: #CDBCFF;
   --ds-tile-blue: #1D3472;   --ds-tile-blue-fg: #93BBFF;
   --ds-tile-green: #163F45;  --ds-tile-green-fg: #7FE3AB;
   --ds-tile-yellow: #473718; --ds-tile-yellow-fg: #FFD15C;
   --ds-tile-pink: #4C1F4D;   --ds-tile-pink-fg: #FF9CC4;
+  --ds-btn-bg-2: #5F17D4; --ds-head: #262244; --ds-side: #353440; --ds-side-line: #575562; --ds-side-on: #4A4066;
+  --ds-ico-1: #A48BFF; --ds-ico-2: #6B5AB8; --ds-ico-4: #322C56; --ds-mark: #CDBCFF; --ds-mark-opacity: 0.07;
   --ds-shadow-card: none; --ds-shadow-glow: none;
   --ds-shadow-nav: 0 -6px 18px rgba(5, 3, 20, 0.5); --ds-shadow-pop: 0 10px 30px rgba(5, 3, 20, 0.6);
 }
 
-/* Icônes du menu */
-.ds-navico { --n1: #9C95CF; --n2: #524A96; --n3: #6B62B4; --n4: #161238; }
-.is-active .ds-navico { --n1: #A696FF; --n2: #6E5BD8; --n3: #FFC93C; }
+
+@media (min-width: 900px) {
+  :root {
+    --ds-bg-0: #302F38; --ds-bg-1: #3A3943; --ds-bg-2: #474652; --ds-bg-3: #575562; --ds-head: #302F38;
+    --ds-surface: #3A3943; --ds-surface-2: #474652; --ds-surface-hi: #4A4066; --ds-line: #6A6776; --ds-line-soft: #575562;
+    --ds-primary: #D0BAF8; --ds-primary-deep: #E0D1FB; --ds-lavender: #D0BAF8; --ds-lavender-2: #E0D1FB; --ds-accent-soft: #4A4066; --ds-on-primary: #1C1426;
+    --ds-text: #F3F2F6; --ds-text-2: #E3E1E8; --ds-muted: #D2CFDA;
+    --ds-btn-bg: #6B45BE; --ds-btn-bg-2: #7A54CC;
+    --ds-band-bg: #3F3950; --ds-band-line: #575562; --ds-band-text: #F3F2F6; --ds-band-muted: #D2CFDA; --ds-band-btn: #3A3943; --ds-band-btn-line: #7A7688; --ds-band-cta: #D0BAF8;
+    --ds-tile-violet: #4A4066; --ds-tile-violet-fg: #D0BAF8; --ds-ico-4: #353440; --ds-grad-banner: #3F3950;
+  }
+}
 
 /* Logo de la page publique */
 .ds-logo--light { display: none; }

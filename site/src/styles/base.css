@@ -1,7 +1,7 @@
 /* AuditIA — base (police des titres, reset léger, typographie, accessibilité). */
 @font-face {
-  font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap;
-  src: url("../../assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("../../assets/fonts/schibsted-grotesk-latin.woff2") format("woff2");
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -16,6 +16,16 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+/* Filigrane : le logo AuditIA, très pâle, derrière les pages (même principe que FormIA et l'administration).
+   Couleur unie découpée par un masque : ni filtre ni flou, et il ne reçoit aucun clic. */
+body { isolation: isolate; }
+body::before {
+  content: ""; position: fixed; z-index: -1; right: -84px; bottom: -36px; width: min(78vh, 88vw); aspect-ratio: 1; pointer-events: none;
+  background: var(--ds-mark); opacity: var(--ds-mark-opacity);
+  -webkit-mask: url("../../assets/filigrane.svg") center / contain no-repeat; mask: url("../../assets/filigrane.svg") center / contain no-repeat;
+}
+@media (max-width: 899.98px) { body::before { bottom: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom) - 28px); } }
+@media print { body::before { display: none; } }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-family: var(--ds-font-title); line-height: 1.12; letter-spacing: -0.015em; font-weight: 700; text-wrap: balance; }
 img, svg { display: block; max-width: 100%; }

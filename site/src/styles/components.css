@@ -13,16 +13,16 @@
 .ds-btn:hover { background: var(--ds-surface-2); border-color: var(--ds-primary-2); }
 .ds-btn:active { background: var(--ds-surface-hi); }
 .ds-btn[disabled] { opacity: .55; cursor: default; }
-.ds-btn--primary { border-color: var(--ds-primary); background: var(--ds-primary); color: var(--ds-on-primary, #FFFFFF); box-shadow: var(--ds-shadow-glow); }
-.ds-btn--primary:hover { background: var(--ds-primary-deep); border-color: var(--ds-primary-deep); }
-.ds-btn--primary:active { background: var(--ds-primary-deep); }
+.ds-btn--primary { border-color: transparent; background: var(--ds-btn-bg) border-box; color: var(--ds-btn-fg); box-shadow: var(--ds-shadow-glow); }
+.ds-btn--primary:hover { background: var(--ds-btn-bg-2); border-color: transparent; }
+.ds-btn--primary:active { background: var(--ds-btn-bg-2); }
 .ds-btn--block { width: 100%; }
 .ds-btn .ds-icon { width: 18px; height: 18px; }
 /* Action principale posée sur le ciel du soir */
-.ds-btn--sun { background: var(--ds-sun); border-color: var(--ds-sun); color: var(--ds-on-sun); font-weight: 700; box-shadow: none; }
-.ds-btn--sun:hover, .ds-btn--sun:active { background: var(--ds-sun-2); border-color: var(--ds-sun-2); }
-.ds-btn--ghost { background: var(--ds-brand-bg-2); border-color: #6A5FC4; color: #FFFFFF; box-shadow: none; }
-.ds-btn--ghost:hover, .ds-btn--ghost:active { background: #3A3189; border-color: #A79FF0; }
+.ds-btn--sun { background: #FFFFFF; border-color: #FFFFFF; color: #3A1594; font-weight: 700; box-shadow: none; }
+.ds-btn--sun:hover, .ds-btn--sun:active { background: #ECE4FF; border-color: #ECE4FF; }
+.ds-btn--ghost { background: var(--ds-brand-bg-2); border-color: #8E6BE0; color: #FFFFFF; box-shadow: none; }
+.ds-btn--ghost:hover, .ds-btn--ghost:active { background: #5B36B8; border-color: #CDBCFF; }
 
 /* Cartes : surfaces opaques, bordure fine, sans flou */
 .ds-card {
@@ -366,10 +366,9 @@ button.ds-tier { cursor: pointer; }
 /* Compteur du menu */
 .ds-nav-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #C1281F; color: #FFFFFF; font-size: 0.75rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 
-/* Icônes du menu : camaïeu au repos, couleurs de la marque sur l'onglet actif */
-.ds-navico { width: 28px; height: 28px; flex: none; --n1: #7F79AB; --n2: #CBC7E3; --n3: #B3AED4; --n4: #FFFFFF; }
+/* Icônes du menu : violet, lilas et orange, comme dans FormIA et l'administration */
+.ds-navico { width: 28px; height: 28px; flex: none; --n1: var(--ds-ico-1); --n2: var(--ds-ico-2); --n3: var(--ds-ico-3); --n4: var(--ds-ico-4); }
 .ds-navico .n1 { fill: var(--n1); } .ds-navico .n2 { fill: var(--n2); } .ds-navico .n3 { fill: var(--n3); } .ds-navico .n4 { fill: var(--n4); }
-.is-active .ds-navico { --n1: #5B35E5; --n2: #B7A6FB; --n3: #FFC02E; }
 
 /* ---------- Résumé client : à lire en une minute ---------- */
 .ds-seg--3, .ds-seg.ds-seg--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -412,23 +411,23 @@ button.ds-tier { cursor: pointer; }
 
 /* Mode présentation : plein écran, toujours clair (lisible dehors et facile à montrer), même si le téléphone est en sombre.
    Zones de sécurité iPhone gérées ici une seule fois. */
-.ds-pres { position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column; color-scheme: light; background: #FFFFFF; color: #17124A; padding: var(--ds-safe-top) var(--ds-safe-right) var(--ds-safe-bottom) var(--ds-safe-left);
-  --ds-surface: #FFFFFF; --ds-surface-2: #F7F8FD; --ds-text: #17124A; --ds-text-2: #3B3768; --ds-muted: #5F5A85; --ds-line: #C9CDE8; --ds-line-soft: #DDE0F0; --ds-bg-3: #E3E5F4;
-  --ds-primary: #5B35E5; --ds-primary-2: #7C5CFF; --ds-primary-deep: #431FBF; --ds-on-primary: #FFFFFF; --ds-good: #15803D;
+.ds-pres { position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column; color-scheme: light; background: #FFFFFF; color: #1B1450; padding: var(--ds-safe-top) var(--ds-safe-right) var(--ds-safe-bottom) var(--ds-safe-left);
+  --ds-surface: #FFFFFF; --ds-surface-2: #F7F4FF; --ds-text: #1B1450; --ds-text-2: #3D3769; --ds-muted: #5F5A85; --ds-line: #D5CBF0; --ds-line-soft: #E4DEF6; --ds-bg-3: #DDD4F5;
+  --ds-primary: #5413C0; --ds-primary-2: #7A4FE0; --ds-primary-deep: #3F0E94; --ds-on-primary: #FFFFFF; --ds-good: #15803D;
   --ds-ok-bg: #E3F5EA; --ds-ok-fg-2: #15803D; --ds-warn-bg: #FDF0DF; --ds-warn-fg-2: #A34A06; --ds-err-bg: #FBE6E6; --ds-err-fg-2: #B91C1C;
   --ds-tile-green: #DDF4E5; --ds-tile-green-fg: #12803F; --ds-tile-yellow: #FFF0C2; --ds-tile-yellow-fg: #8A5A00; }
 .ds-pres__bar, .ds-pres__nav { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); padding: var(--ds-s-2) var(--ds-s-4); }
 .ds-pres__count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ds-muted); }
-.ds-pres__close { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #EEF0FA; color: #17124A; }
+.ds-pres__close { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #ECE6FC; color: #1B1450; }
 .ds-pres__close .ds-icon { width: 24px; height: 24px; }
 .ds-pres__nav { padding-block: var(--ds-s-3); } .ds-pres__nav .ds-btn { flex: 1 1 0; min-height: 52px; max-width: 280px; }
-.ds-pres button:focus-visible { outline: 3px solid #7C5CFF; outline-offset: 2px; }
+.ds-pres button:focus-visible { outline: 3px solid #7A4FE0; outline-offset: 2px; }
 .ds-pres__track { flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .ds-pres__track::-webkit-scrollbar { display: none; }
 .ds-pres__slide { flex: 0 0 100%; min-width: 0; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; display: flex; }
 .ds-pres__in { width: 100%; max-width: 760px; margin: auto; padding: var(--ds-s-4) var(--ds-s-5); display: grid; gap: var(--ds-s-4); }
 .ds-pres h2 { font-size: clamp(1.75rem, 1.4rem + 1.8vw, 2.75rem); }
-.ds-pres__shop { justify-self: stretch; display: grid; justify-items: center; padding-top: var(--ds-s-5); border-radius: var(--ds-r-lg); background: linear-gradient(180deg, #CFE2FF 0%, #ECE8FF 100%); overflow: hidden; }
+.ds-pres__shop { justify-self: stretch; display: grid; justify-items: center; padding-top: var(--ds-s-5); border-radius: var(--ds-r-lg); background: linear-gradient(180deg, #DCCFFF 0%, #F6F1FF 100%); overflow: hidden; }
 .ds-pres__shop .ds-storefront { width: min(200px, 50vw); }
 .ds-pres__big { font-family: var(--ds-font-title); font-size: clamp(1.375rem, 1.2rem + 1vw, 2rem); line-height: 1.2; color: var(--ds-primary); }
 .ds-pres__note { font-size: var(--ds-fs-sm); color: var(--ds-muted); }
@@ -436,7 +435,7 @@ button.ds-tier { cursor: pointer; }
 .ds-pres .ds-nb__bar { height: 18px; }
 .ds-pres .ds-prio h3 { font-size: 1.1875rem; }
 .ds-pres__offer { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-s-4); }
-.ds-pres__offer > li { padding: var(--ds-s-5); border-radius: var(--ds-r-lg); background: #F0EDFF; }
+.ds-pres__offer > li { padding: var(--ds-s-5); border-radius: var(--ds-r-lg); background: #ECE4FF; }
 .ds-pres__offer > li > b { display: block; font-family: var(--ds-font-title); font-size: 1.75rem; color: var(--ds-primary); }
 .ds-pres__offer p { color: var(--ds-muted); font-size: var(--ds-fs-sm); } .ds-pres__offer ul { margin: var(--ds-s-3) 0 0; padding-left: 1.2em; }
 

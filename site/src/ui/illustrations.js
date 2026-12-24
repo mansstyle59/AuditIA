@@ -48,7 +48,7 @@ export function streetSvg(shops, { label = '', cls = '' } = {}) {
   const list = shops.slice(0, 5), W = list.length * 124 + 92;
   const houses = list.map((s, i) => facade({ x: 52 + i * 124, id: s.id, score: s.score, wall: WALLS[i % 5], h: HEIGHTS[i % 5] })).join('');
   return `<svg class="ds-street ${cls}" viewBox="0 0 ${W} 252" role="img" aria-label="${escHtml(label)}" xmlns="http://www.w3.org/2000/svg">
-    <path d="M-260 236C-120 190 ${W * 0.1} 150 ${W * 0.36} 178S${W * 0.62} 128 ${W * 0.76} 152S${W + 160} 190 ${W + 400} 236Z" fill="#3A2BA0"/>
+    <path d="M-260 236C-120 190 ${W * 0.1} 150 ${W * 0.36} 178S${W * 0.62} 128 ${W * 0.76} 152S${W + 160} 190 ${W + 400} 236Z" fill="#5427B8"/>
     ${cypress(22, 1.1)}${cypress(W - 20, 0.9)}${houses}
     <rect x="-3000" y="230" width="6000" height="24" fill="#C9C2EC"/><rect x="-3000" y="230" width="6000" height="4" fill="#E9E5FB"/>
     ${list.slice(1).map((_, i) => lamp(52 + (i + 1) * 124 - 6)).join('')}</svg>`;

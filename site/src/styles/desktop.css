@@ -1,5 +1,5 @@
 /* AuditIA — coquille ordinateur et tablette (>= 900 px).
-   Barre latérale de marque (violet nuit) fixe, contenu clair en colonnes : ce n'est pas une version agrandie du mobile. */
+   Barre latérale claire fixe, comme l'administration de FormIA, contenu clair en colonnes : ce n'est pas une version agrandie du mobile. */
 @media (min-width: 900px) {
   .ds-desktop {
     display: grid;
@@ -11,8 +11,8 @@
     position: sticky; top: 0; height: 100vh; height: 100dvh;
     display: flex; flex-direction: column; gap: var(--ds-s-8);
     padding: var(--ds-s-6) var(--ds-s-4);
-    background: var(--ds-brand-bg); color: var(--ds-brand-text);
-    border-right: 1px solid var(--ds-brand-line);
+    background: var(--ds-side); color: var(--ds-text);
+    border-right: 1px solid var(--ds-side-line);
   }
   .ds-d-brand { display: flex; align-items: center; gap: var(--ds-s-3); padding: 0 var(--ds-s-2); font-family: var(--ds-font-title); font-size: 1.375rem; font-weight: 750; letter-spacing: -0.01em; }
   .ds-d-brand__mark {
@@ -25,23 +25,21 @@
   .ds-d-nav__item {
     display: flex; align-items: center; gap: var(--ds-s-3); flex: none;
     min-height: 48px; padding: 6px var(--ds-s-3) 6px 6px;
-    border: 0; border-radius: var(--ds-r-md); background: transparent; color: var(--ds-brand-muted);
-    font-size: var(--ds-fs-md); font-weight: 600; text-align: left;
+    border: 0; border-radius: var(--ds-r-md); background: transparent; color: var(--ds-muted);
+    font-size: var(--ds-fs-md); font-weight: 500; text-align: left;
   }
   .ds-d-nav__ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--ds-r-sm); }
-  .ds-d-nav__item .ds-navico { width: 26px; height: 26px; --n1: #C4BDF0; --n2: #7A70C4; --n3: #8F85D8; --n4: var(--ds-brand-bg); }
-  .ds-d-nav__item:hover { background: var(--ds-brand-bg-2); color: var(--ds-brand-text); }
-  .ds-d-nav__item.is-active { background: var(--ds-brand-bg-2); color: var(--ds-brand-text); }
-  .ds-d-nav__item.is-active .ds-d-nav__ico { background: #FFFFFF; }
-  .ds-d-nav__item.is-active .ds-navico { --n1: #5B35E5; --n2: #B7A6FB; --n3: #FFC02E; --n4: #FFFFFF; }
-  .ds-d-nav__item:focus-visible, .ds-d-account__out:focus-visible { outline: 2px solid var(--ds-sun); outline-offset: -2px; }
+  .ds-d-nav__item .ds-navico { width: 26px; height: 26px; }
+  .ds-d-nav__item:hover { background: var(--ds-side-on); color: var(--ds-text); }
+  .ds-d-nav__item.is-active { background: var(--ds-side-on); color: var(--ds-primary); font-weight: 700; }
+  .ds-d-nav__item:focus-visible, .ds-d-account__out:focus-visible { outline: 2px solid var(--ds-primary); outline-offset: -2px; }
   .ds-d-nav__item .ds-nav-badge { margin-left: auto; }
 
-  .ds-d-account { display: grid; grid-template-columns: 36px minmax(0, 1fr) 44px; align-items: center; gap: var(--ds-s-2); padding: var(--ds-s-4) 0 0 6px; border-top: 1px solid var(--ds-brand-line); }
-  .ds-d-account__pic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #7C5CFF; color: #17124A; font-weight: 800; }
-  .ds-d-account__mail { font-size: var(--ds-fs-xs); color: var(--ds-brand-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ds-d-account__out { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--ds-r-sm); background: transparent; color: var(--ds-brand-muted); }
-  .ds-d-account__out:hover { background: var(--ds-brand-bg-2); color: #FFFFFF; }
+  .ds-d-account { display: grid; grid-template-columns: 36px minmax(0, 1fr) 44px; align-items: center; gap: var(--ds-s-2); padding: var(--ds-s-4) 0 0 6px; border-top: 1px solid var(--ds-side-line); }
+  .ds-d-account__pic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 800; }
+  .ds-d-account__mail { font-size: var(--ds-fs-xs); color: var(--ds-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-d-account__out { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--ds-r-sm); background: transparent; color: var(--ds-muted); }
+  .ds-d-account__out:hover { background: var(--ds-side-on); color: var(--ds-text); }
 
   .ds-d-main { min-width: 0; padding: var(--ds-s-8) clamp(24px, 3vw, 48px) var(--ds-s-16); }
   .ds-d-inner { max-width: var(--ds-container); margin: 0 auto; display: grid; gap: var(--ds-s-5); }

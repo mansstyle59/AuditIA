@@ -12,7 +12,7 @@ export function applyTheme(v = getTheme()) {
   // Couleur de la barre du navigateur : suit le choix, ou l'appareil en automatique
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
     const own = m.dataset.tone;
-    m.setAttribute('content', v === 'dark' ? '#161238' : v === 'light' ? '#FFFFFF' : own === 'dark' ? '#161238' : '#FFFFFF');
+    m.setAttribute('content', v === 'dark' ? '#262244' : v === 'light' ? '#EFE9FE' : own === 'dark' ? '#262244' : '#EFE9FE');
   });
 }
 export function setTheme(v) {
