@@ -1,5 +1,5 @@
 /* AuditIA — coquille mobile (iPhone et Android, < 900 px).
-   En-tête blanc opaque (texte de la barre d'état iOS lisible), navigation fixe en bas,
+   En-tête opaque de la couleur du fond (texte de la barre d'état iOS lisible), navigation fixe en bas,
    zones de sécurité iOS gérées une seule fois ici. Aucun flou, filtre ni transparence. */
 @media (max-width: 899.98px) {
   html[data-layout="mobile"], html[data-layout="mobile"] body { background: var(--ds-bg-0); }
@@ -15,7 +15,7 @@
     display: flex; align-items: center; gap: var(--ds-s-3);
     padding: calc(var(--ds-safe-top) + var(--ds-s-2)) max(var(--ds-s-4), var(--ds-safe-left)) var(--ds-s-2) max(var(--ds-s-4), var(--ds-safe-right));
     min-height: var(--ds-header-h);
-    background: var(--ds-bg-1);
+    background: var(--ds-head);
     border-bottom: 1px solid var(--ds-line-soft);
   }
   /* Safari iPhone affiche la page derrière l'heure, au-dessus du bandeau collé : le fond du bandeau est prolongé vers le haut,
@@ -53,7 +53,7 @@
     height: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom));
     padding: 0 var(--ds-safe-right) var(--ds-safe-bottom) var(--ds-safe-left);
     background: var(--ds-bg-1);
-    border-top: 1px solid var(--ds-line-soft);
+    border-radius: 24px 24px 0 0;
     box-shadow: var(--ds-shadow-nav);
   }
   .ds-m-tab {
@@ -64,7 +64,7 @@
   }
   .ds-m-tab__ico { position: relative; display: grid; place-items: center; width: 56px; height: 34px; border-radius: var(--ds-r-pill); transition: background-color .15s ease; }
   .ds-m-tab .ds-nav-badge { position: absolute; top: -4px; right: -3px; box-shadow: 0 0 0 2px var(--ds-bg-1); }
-  .ds-m-tab.is-active { color: var(--ds-text); font-weight: 700; }
+  .ds-m-tab.is-active { color: var(--ds-primary); font-weight: 700; }
   .ds-m-tab.is-active .ds-m-tab__ico { background: var(--ds-accent-soft); }
   .ds-m-tab:active { background: var(--ds-surface-2); }
 

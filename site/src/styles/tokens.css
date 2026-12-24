@@ -1,31 +1,32 @@
-/* AuditIA — design system v5 « la rue commerçante » (décembre 2026).
-   Thème clair, et thème sombre dans dark.css : encre indigo, violet WebbIA, jaune vitrine pour ce qui est « allumé », ciel du soir pour les bandeaux.
+/* AuditIA — design system v6 « la rue commerçante, famille FormIA » (décembre 2026).
+   Mêmes couleurs, police et boutons que FormIA, FormuseIA, Help FormIA et leur administration.
+   Téléphone et tablette : fond lavande, boutons arrondis. Ordinateur (>= 900 px, plus bas) : fond blanc, menu clair, boutons sobres. Thème sombre : dark.css.
    Page publique et connexion (html[data-layout="auth"]) : mêmes couleurs, tailles plus grandes, redéfinies plus bas.
    Tous les composants lisent ces variables : changer une couleur ici la change partout. */
 :root {
   color-scheme: light;
   /* Fonds */
-  --ds-bg-0: #F5F6FC;          /* fond de l'application */
+  --ds-bg-0: #EFE9FE;          /* fond de l'application */
   --ds-bg-1: #FFFFFF;          /* en-têtes, barres */
-  --ds-bg-2: #EEF0FA;          /* zones secondaires */
-  --ds-bg-3: #E3E5F4;          /* pistes de barres, fonds neutres */
+  --ds-bg-2: #ECE6FC;          /* zones secondaires */
+  --ds-bg-3: #DDD4F5;          /* pistes de barres, fonds neutres */
   /* Surfaces */
   --ds-surface: #FFFFFF;
-  --ds-surface-2: #F7F8FD;
-  --ds-surface-hi: #ECEAFD;
-  --ds-line: #D3D5EA;
-  --ds-line-soft: #E4E6F3;
+  --ds-surface-2: #F7F4FF;
+  --ds-surface-hi: #ECE4FF;
+  --ds-line: #D5CBF0;
+  --ds-line-soft: #E4DEF6;
   /* Accents violets */
-  --ds-primary: #5B35E5;
-  --ds-primary-2: #7C5CFF;
-  --ds-primary-deep: #431FBF;
-  --ds-lavender: #5B35E5;      /* accent texte (liens, chevrons, surtitres) */
-  --ds-lavender-2: #431FBF;
-  --ds-glow: #7C5CFF;
-  --ds-accent-soft: #EAE5FD;   /* fond des éléments actifs */
+  --ds-primary: #5413C0;
+  --ds-primary-2: #7A4FE0;
+  --ds-primary-deep: #3F0E94;
+  --ds-lavender: #5413C0;      /* accent texte (liens, chevrons, surtitres) */
+  --ds-lavender-2: #3F0E94;
+  --ds-glow: #7A22F0;
+  --ds-accent-soft: #ECE4FF;   /* fond des éléments actifs */
   /* Texte */
-  --ds-text: #17124A;
-  --ds-text-2: #3B3768;
+  --ds-text: #1B1450;
+  --ds-text-2: #3D3769;
   --ds-muted: #5F5A85;
   --ds-on-primary: #FFFFFF;
   --ds-on-light: #24104D;
@@ -40,27 +41,33 @@
   --ds-err-bg: #FBE6E6;  --ds-err-fg: #7F1D1D;  --ds-err-fg-2: #B91C1C;
   --ds-on-good: #14532D; --ds-on-warn: #7C2D12;  --ds-on-danger: #7F1D1D;
   /* Dégradés : réservés aux bandeaux de marque */
-  --ds-grad-hero: linear-gradient(180deg, #17124A 0%, #2E2294 62%, #5A44CF 100%);
-  --ds-grad-cta: linear-gradient(135deg, #3F6BFF 0%, #5B35E5 100%);
-  --ds-grad-banner: linear-gradient(120deg, #ECEAFD 0%, #E2E9FE 100%);
+  --ds-grad-hero: radial-gradient(70% 90% at 90% 0%, rgba(150, 70, 255, 0.28), transparent 70%), linear-gradient(165deg, #4A22A8 0%, #3A1594 45%, #1B0C4A 100%);
+  --ds-grad-cta: linear-gradient(90deg, #7A22F0 0%, #6A1EE6 55%, #7A20EE 100%);
+  --ds-grad-banner: linear-gradient(120deg, #F3EDFF 0%, #E4D9FF 100%);
   /* Bandeau de marque (barre latérale, bandeau d'accueil) */
-  --ds-brand-bg: #17124A;
-  --ds-brand-bg-2: #2A2273;
-  --ds-brand-line: #3A3189;
+  --ds-brand-bg: #3A1594;
+  --ds-brand-bg-2: #4A24A6;
+  --ds-brand-line: #5B36B8;
   --ds-brand-text: #FFFFFF;
-  --ds-brand-muted: #C9C3EE;
+  --ds-brand-muted: #DDD2F5;
   /* Jaune vitrine (point jaune du logo WebbIA) : fonds et signaux uniquement, jamais du texte sur blanc */
-  --ds-sun: #FFC93C; --ds-sun-2: #FFD96B; --ds-on-sun: #17124A;
+  --ds-sun: #FFA94D; --ds-sun-2: #FFBC73; --ds-on-sun: #1B1450;
   /* Couleurs d'états posées en fond (synthèse par niveau) et barres */
   --ds-low-bg: #FDF0EE; --ds-low-line: #F6D5D1; --ds-low-fg: #B4231A;
   --ds-mid-bg: #FEF6E9; --ds-mid-line: #F5E0BD; --ds-mid-fg: #9A4A06;
   --ds-top-bg: #EBF8F0; --ds-top-line: #C9E9D5; --ds-top-fg: #12703A;
   /* Bandeaux de rubrique : la rue en plein jour (le ciel du soir reste sur l'accueil) */
-  --ds-band-bg: linear-gradient(180deg, #CFE2FF 0%, #ECE8FF 100%); --ds-band-line: #CBD6F5;
-  --ds-band-text: #17124A; --ds-band-muted: #3B3768; --ds-band-btn: #FFFFFF; --ds-band-btn-line: #B9C2E6;
-  --ds-band-cta: #5B35E5; --ds-band-cta-2: #431FBF; --ds-band-on-cta: #FFFFFF;
+  --ds-band-bg: linear-gradient(180deg, #DCCFFF 0%, #F6F1FF 100%); --ds-band-line: #D5CBF0;
+  --ds-band-text: #1B1450; --ds-band-muted: #3D3769; --ds-band-btn: #FFFFFF; --ds-band-btn-line: #C9BBEE;
+  --ds-band-cta: #5413C0;
+  /* Bouton principal, en-tête, menu, icônes du menu et filigrane */
+  --ds-btn-bg: var(--ds-grad-cta); --ds-btn-bg-2: #5F17D4; --ds-btn-fg: #FFFFFF;
+  --ds-head: #EFE9FE;
+  --ds-side: #F8F7FA; --ds-side-line: #E3E1E8; --ds-side-on: #F0EDF5;
+  --ds-ico-1: #6D4AE8; --ds-ico-2: #CFC2FB; --ds-ico-3: #FFA94D; --ds-ico-4: #FFFFFF;
+  --ds-mark: #5B2CA8; --ds-mark-opacity: 0.1;
   /* Pastilles d'icônes : fond clair + trait foncé de la même teinte */
-  --ds-tile-violet: #EAE5FD; --ds-tile-violet-fg: #5B35E5;
+  --ds-tile-violet: #ECE4FF; --ds-tile-violet-fg: #5413C0;
   --ds-tile-blue: #DFE9FD;   --ds-tile-blue-fg: #1F5FD6;
   --ds-tile-green: #DDF4E5;  --ds-tile-green-fg: #12803F;
   --ds-tile-yellow: #FFF0C2; --ds-tile-yellow-fg: #8A5A00;
@@ -70,10 +77,10 @@
   --ds-s-5: 20px; --ds-s-6: 24px; --ds-s-8: 32px; --ds-s-10: 40px;
   --ds-s-12: 48px; --ds-s-16: 64px;
   /* Rayons : plus sobres */
-  --ds-r-sm: 10px; --ds-r-md: 14px; --ds-r-lg: 20px; --ds-r-xl: 24px; --ds-r-pill: 999px; --ds-r-btn: 10px;
+  --ds-r-sm: 10px; --ds-r-md: 14px; --ds-r-lg: 20px; --ds-r-xl: 24px; --ds-r-pill: 999px; --ds-r-btn: 22px;
   /* Typographie */
-  --ds-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
-  --ds-font-title: "Bricolage Grotesque", var(--ds-font);
+  --ds-font: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --ds-font-title: var(--ds-font);
   --ds-fs-xs: 0.8125rem;
   --ds-fs-sm: 0.9375rem;
   --ds-fs-md: 1rem;
@@ -82,10 +89,10 @@
   --ds-fs-h2: clamp(1.375rem, 1.15rem + 1vw, 1.75rem);
   --ds-fs-h1: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
   /* Ombres légères */
-  --ds-shadow-card: 0 1px 2px rgba(23, 18, 74, 0.04), 0 1px 1px rgba(23, 18, 74, 0.03);
-  --ds-shadow-glow: 0 1px 2px rgba(67, 31, 191, 0.25);
-  --ds-shadow-nav: 0 -1px 0 rgba(23, 18, 74, 0.04), 0 -6px 18px rgba(23, 18, 74, 0.06);
-  --ds-shadow-pop: 0 10px 30px rgba(23, 18, 74, 0.12);
+  --ds-shadow-card: 0 14px 30px -22px rgba(70, 40, 170, 0.45);
+  --ds-shadow-glow: 0 10px 22px -10px rgba(120, 40, 255, 0.6);
+  --ds-shadow-nav: 0 -10px 28px -14px rgba(70, 40, 170, 0.35);
+  --ds-shadow-pop: 0 18px 40px -18px rgba(70, 40, 170, 0.4);
   /* Tailles d'interface */
   --ds-touch: 44px;
   --ds-header-h: 60px;
@@ -100,8 +107,24 @@
 
 /* Page publique et connexion : même thème clair, tailles plus généreuses. */
 html[data-layout="auth"] {
-  --ds-r-sm: 12px; --ds-r-md: 16px; --ds-r-lg: 20px; --ds-r-btn: 14px;
+  --ds-r-sm: 12px; --ds-r-md: 16px; --ds-r-lg: 20px; --ds-r-btn: 24px;
   --ds-fs-h2: clamp(1.625rem, 1.25rem + 1.6vw, 2.25rem);
   --ds-fs-h1: clamp(2.125rem, 1.4rem + 3vw, 3.75rem);
   --ds-touch: 48px; --ds-header-h: 64px; --ds-tabbar-h: 68px; --ds-container: 1200px;
+}
+
+/* Ordinateur : la version sobre de la famille (fond blanc, traits fins, aucune ombre, boutons peu arrondis). */
+@media (min-width: 900px) {
+  :root {
+    --ds-bg-0: #FFFFFF; --ds-bg-2: #F4F2F7; --ds-bg-3: #E3E1E8; --ds-head: #FFFFFF;
+    --ds-surface-2: #F8F7FA; --ds-surface-hi: #F0EDF5; --ds-line: #D3D0DB; --ds-line-soft: #E3E1E8;
+    --ds-primary: #5B2CA8; --ds-primary-deep: #4A2190; --ds-lavender: #5B2CA8; --ds-lavender-2: #4A2190; --ds-accent-soft: #F0EDF5;
+    --ds-text: #1C1C1A; --ds-text-2: #3F3D45; --ds-muted: #5C5866;
+    --ds-btn-bg: #5B2CA8; --ds-btn-bg-2: #4A2190;
+    --ds-band-bg: linear-gradient(90deg, #F4F0FB 0%, #E4D9FA 100%); --ds-band-line: #DCD3EE; --ds-band-text: #1C1C1A; --ds-band-muted: #5C5866; --ds-band-btn-line: #D3D0DB; --ds-band-cta: #5B2CA8;
+    --ds-tile-violet: #F0EDF5; --ds-tile-violet-fg: #5B2CA8;
+    --ds-r-sm: 8px; --ds-r-md: 10px; --ds-r-lg: 12px; --ds-r-xl: 14px; --ds-r-btn: 8px;
+    --ds-shadow-card: none; --ds-shadow-glow: none;
+  }
+  html[data-layout="auth"] { --ds-r-sm: 8px; --ds-r-md: 10px; --ds-r-lg: 12px; --ds-r-btn: 8px; }
 }

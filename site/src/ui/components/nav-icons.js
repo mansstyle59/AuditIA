@@ -1,5 +1,5 @@
 // AuditIA — icônes du menu : formes pleines à quatre couleurs (.n1 principale, .n2 claire, .n3 accent, .n4 fond).
-// Au repos elles sont en camaïeu ; l'onglet actif prend les couleurs de la marque (voir components.css).
+// Violet, lilas et orange, comme les menus de FormIA et de l’administration (voir --ds-ico-* dans tokens.css).
 const teeth = [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<rect class="n1" x="11.4" y="2.2" width="5.2" height="6" rx="1.6" transform="rotate(${a} 14 14)"/>`).join('');
 const page = '<path class="n1" d="M7.5 2.5h9L23.5 9.5V22.5a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-17a3 3 0 0 1 3-3Z"/><path class="n2" d="M16.5 2.5 23.5 9.5h-5a2 2 0 0 1-2-2Z"/><rect class="n4" x="8.5" y="16.5" width="2.8" height="5" rx="1.2"/><rect class="n4" x="12.6" y="14" width="2.8" height="7.5" rx="1.2"/><rect class="n3" x="16.7" y="11.5" width="2.8" height="10" rx="1.2"/>';
 const SET = {
