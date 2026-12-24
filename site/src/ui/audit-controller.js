@@ -142,7 +142,7 @@ export function createAuditController(ctx) {
     runningId: () => engine.runningAuditId(),
     snapshot: () => engine.state(),
     last: id => engine.last(id),
-    run, launchForClient, refreshLive,
+    run, launchForClient, confirmLaunch, refreshLive,
     notice: () => s.notice, clearNotice: () => { s.notice = null; },
     reset() { gen++; stopTicker(); engine.dismiss(); s.notice = null; s.launching = false; s.filter = { q: '', state: '' }; },
     /* Saisie dans la recherche des audits : seule la liste est recomposée (le champ garde le focus). */

@@ -14,6 +14,7 @@ import { clientsView, clientsResultsHtml } from './views/clients.js';
 import { clientDetailView } from './views/client-detail.js';
 import { createSearchController } from './search-controller.js';
 import { createAuditController } from './audit-controller.js';
+import { parseHelpLink, createHelpArrival } from './from-help.js';
 import { auditsView, auditDossierView } from './views/audits.js';
 import { createSettingsController } from './settings-controller.js';
 import { authScreen, authLoading, authError } from './screens/auth.js';
@@ -71,6 +72,13 @@ const audits = createAuditController({
   rerender: () => { if (state.user && state.data.status === 'ready' && state.view !== 'prospects') renderWorkspace(); },
   reload: silentReload,
   open: id => { openAudit(id); },
+});
+// Lien venu de Help FormIA : gardé pendant la connexion, utilisé une seule fois quand les données sont prêtes
+let helpLink = parseHelpLink(location.hash);
+const arrive = createHelpArrival({
+  getData: () => state.data, setData: d => { if (state.user) state.data = d; }, getSupabase: () => getAuthClient(),
+  openClient: id => { state.view = 'client'; state.clientId = id; renderWorkspace(); window.scrollTo(0, 0); },
+  openAudit: id => openAudit(id), confirm: id => audits.confirmLaunch(id), launch: id => audits.launchForClient(id),
 });
 // Suivi commercial : noté depuis la fiche d'un commerce ou son dossier d'audit
 const follow = createFollowController({
@@ -240,7 +248,9 @@ async function loadData() {
     state.data = { status: 'error', clients: [], audits: [], error: dataErrorMessage(err) };
   }
   renderWorkspace();
+  if (helpLink && state.data.status === 'ready') { const l = helpLink; helpLink = null; history.replaceState(null, '', location.pathname); arrive(l); }
 }
+window.addEventListener('hashchange', () => { const l = parseHelpLink(location.hash); if (l) { helpLink = l; if (state.user) loadData(); } });
 
 // Marque enregistrée : chargée en arrière-plan ; l'écran reste utilisable avec la marque par défaut en attendant ou en cas d'échec.
 async function loadBrandNow(user) {

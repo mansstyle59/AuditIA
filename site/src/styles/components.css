@@ -492,3 +492,11 @@ button.ds-tier { cursor: pointer; }
 .ds-note-row { display: flex; justify-content: space-between; gap: var(--ds-s-3); margin-bottom: var(--ds-s-1); font-weight: 600; } .ds-note-row b { font-family: var(--ds-font-title); font-size: 1.25rem; line-height: 1.1; }
 .ds-brief__act { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); } .ds-brief__act .ds-btn { flex: 1 1 110px; padding-inline: var(--ds-s-2); } .ds-brief__act .ds-btn--primary { flex-basis: 100%; }
 @media (max-width: 359.98px) { .ds-q__side { white-space: normal; max-width: 84px; } .ds-q__side b { font-size: 1rem; text-align: right; } }
+
+/* Choix de la fiche Google à l'arrivée depuis Help FormIA */
+.ds-place { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.ds-place__q { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.ds-place__q .ds-input { min-width: 0; font-size: 16px; }
+.ds-place__l { display: grid; gap: 8px; margin: 12px 0 16px; color: var(--ds-text-2); }
+.ds-place__i { display: grid; gap: 2px; width: 100%; min-height: 56px; padding: 9px 14px; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); color: var(--ds-text); font: inherit; text-align: left; cursor: pointer; }
+.ds-place__i small { color: var(--ds-text-2); font-size: 14px; }
