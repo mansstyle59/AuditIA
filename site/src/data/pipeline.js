@@ -44,6 +44,18 @@ export function pipeline(clients, audits, now = Date.now()) {
   return { rows, count, todo };
 }
 
+/* Bandeau d'accueil : quoi faire en premier, et pourquoi ce commerce plutôt qu'un autre. */
+export function firstAction(todo, now = Date.now()) {
+  const r = todo[0]; if (!r) return '';
+  const name = r.client.name || 'ce commerce', sc = r.stat.sc == null ? null : Math.round(r.stat.sc);
+  if (r.step.id === 'follow') return `Commencez par relancer ${name} : audit présenté il y a ${days(followOf(r.client).le, now)} jours, sans suite notée.`;
+  if (r.step.id === 'analyze') return `Commencez par analyser ${name} : pas encore de score à lui montrer.`;
+  if (r.step.id === 'client') return `Commencez par refaire l’audit de ${name} : le dernier date de ${days(r.stat.date, now)} jours.`;
+  const same = todo.filter(x => x.step.id === 'present');
+  const why = same.length < 2 ? `son audit est prêt, ${sc} sur 100` : Math.round(same[1].stat.sc) === sc ? `l’un de vos scores les plus faibles à présenter, ${sc} sur 100` : `votre score le plus faible à présenter, ${sc} sur 100`;
+  return `Commencez par présenter ${name} : ${why}.`;
+}
+
 /* Page Audits : une ligne par commerce (son dernier audit), les plus anciens repliés dessous.
    Un commerce ajouté sans audit y figure aussi : il est à analyser. */
 export function auditGroups(clients, audits, { q = '', state = '' } = {}, now = Date.now()) {

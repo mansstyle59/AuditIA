@@ -47,3 +47,16 @@ test('prospects : meilleur potentiel d’abord, déjà suivis à la fin', () => 
   const r = sortProspects([{ placeId: 'a', name: 'A', website: 'x', hours: ['l'], rating: 5, reviews: 90 }, { placeId: 'b', name: 'B', reviews: 2 }, { placeId: 'z', name: 'Z', reviews: 0 }], [{ id: 1, name: 'Z', details: { place_id: 'z' } }]);
   assert.deepEqual(r.map(x => x.placeId), ['b', 'a', 'z']);
 });
+
+test('accueil : la première action dit pourquoi ce commerce', async () => {
+  const { firstAction } = await import('../src/data/pipeline.js');
+  const now = Date.parse('2026-12-24T12:00:00Z');
+  const row = (id, name, sc, suivi) => ({ client: { name, details: suivi ? { suivi } : {} }, stat: { sc, date: '2026-10-15T12:00:00Z' }, step: { id } });
+  assert.equal(firstAction([], now), '');
+  assert.match(firstAction([row('present', 'A', 41), row('present', 'B', 60)], now), /présenter A : votre score le plus faible à présenter, 41 sur 100/);
+  assert.match(firstAction([row('present', 'A', 41), row('present', 'B', 41)], now), /l’un de vos scores les plus faibles/);
+  assert.match(firstAction([row('present', 'A', 41)], now), /son audit est prêt, 41 sur 100/);
+  assert.match(firstAction([row('follow', 'A', 41, { etat: 'presente', le: '2026-12-15T12:00:00Z' })], now), /relancer A : audit présenté il y a 9 jours/);
+  assert.match(firstAction([row('analyze', 'A', null)], now), /analyser A : pas encore de score/);
+  assert.match(firstAction([row('client', 'A', 80)], now), /refaire l’audit de A : le dernier date de 70 jours/);
+});
