@@ -2,7 +2,7 @@
 // Chiffres réels uniquement ; mêmes étapes et mêmes lignes que les pages Clients et Audits.
 import { btn, card, emptyState, linkRow, avatar } from '../components/ui.js';
 import { portfolio, clientCategory } from '../../data/portfolio.js';
-import { pipeline } from '../../data/pipeline.js';
+import { pipeline, firstAction } from '../../data/pipeline.js';
 import { clientRow, stepStrip, deltaHtml } from './client-row.js';
 import { heroBand } from './hero.js';
 import { escHtml } from '../../core/utils.js';
@@ -25,11 +25,11 @@ function progressCard(rows) {
 
 function home(data, { max, shops, withReload }) {
   if (!data.clients.length) return welcome();
-  const p = pipeline(data.clients, data.audits), rest = p.todo.length - max, first = p.todo[0];
+  const p = pipeline(data.clients, data.audits), rest = p.todo.length - max;
   const todo = p.todo.length
     ? `<ul class="ds-shoprows">${p.todo.slice(0, max).map(r => clientRow(r, true)).join('')}</ul>${rest > 0 ? btn({ label: `Voir ${rest > 1 ? `les ${rest} autres` : 'le suivant'}`, block: true, attrs: 'data-goto-step=""' }) : ''}`
     : `<div class="ds-card"><p>Aucune relance, aucun audit en attente. Trouvez un nouveau commerce pour continuer.</p></div>`;
-  return `${heroBand({ withReload, clients: data.clients, audits: data.audits, max: shops, todo: p.todo.length, first: first ? `${first.step.action.toLowerCase()} ${first.client.name || 'ce commerce'}` : '' })}
+  return `${heroBand({ withReload, clients: data.clients, audits: data.audits, max: shops, todo: p.todo.length, first: firstAction(p.todo) })}
     ${stepStrip(p.count, { attr: 'data-goto-step' })}
     <div class="ds-d-split"><section class="ds-d-stack"><h2 class="ds-section-title ds-section-title--flush">À faire maintenant</h2>${todo}</section>
       <div class="ds-d-stack">${streetCard(data)}${progressCard(p.rows)}</div></div>`;

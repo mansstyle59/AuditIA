@@ -26,7 +26,7 @@ export function heroBand({ withReload = false, clients = [], audits = [], max = 
   return `<section class="ds-hero" aria-label="Présentation">
     <div class="ds-hero__text">
       <h2 class="ds-hero__title">${!shops.length ? `${hello}, prêt à auditer&nbsp;?` : todo ? `${hello}, ${todo} chose${todo > 1 ? 's' : ''} à faire` : `${hello}, tout est à jour`}</h2>
-      <p class="ds-hero__lead">${shops.length ? (todo ? `Commencez par ${escHtml(first)}.` : 'Rien ne presse : c’est le bon moment pour trouver un nouveau commerce.') : 'Trouvez un commerce, lancez un audit complet et remettez un rapport PDF professionnel.'}</p>
+      <p class="ds-hero__lead">${shops.length ? (todo ? escHtml(first) : 'Rien ne presse : c’est le bon moment pour trouver un nouveau commerce.') : 'Trouvez un commerce, lancez un audit complet et remettez un rapport PDF professionnel.'}</p>
     <div class="ds-hero__actions">${btn({ label: 'Trouver des commerces', variant: 'primary', ico: 'search', attrs: 'data-nav="prospects"' })}${withReload ? btn({ label: 'Actualiser', ico: 'refresh', attrs: 'data-reload' }) : ''}</div>
     </div>
     ${streetSvg(street, { label })}
