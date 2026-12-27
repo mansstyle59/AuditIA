@@ -13,7 +13,7 @@ export function applyTheme(v = getTheme()) {
   const dark = v === 'dark' || (v !== 'light' && estNuit());
   if (link) link.media = dark ? 'all' : 'not all';
   // Couleur de la barre du navigateur : celle du thème affiché
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#262244' : '#EFE9FE'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#1F2735' : '#EFE9FE'));
 }
 export function setTheme(v) {
   try { if (v === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) { /* mémoire indisponible : le choix vaut pour cette visite */ }

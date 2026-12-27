@@ -7,7 +7,7 @@
   <!-- Le site a son propre thème sombre : les extensions ne doivent pas le recolorer -->
   <meta name="darkreader-lock">
   <meta name="theme-color" data-tone="light" content="#EFE9FE" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" data-tone="dark" content="#262244" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" data-tone="dark" content="#1F2735" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="AuditIA">
@@ -30,7 +30,7 @@
     var t = null; try { t = localStorage.getItem('auditia-theme'); } catch (e) {}
     var h = new Date().getHours(), dk = t === 'dark' || (t !== 'light' && (h < 8 || h >= 18));
     document.getElementById('themeDark').media = dk ? 'all' : 'not all';
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', dk ? '#262244' : '#EFE9FE'); });
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', dk ? '#1F2735' : '#EFE9FE'); });
   </script>
 </head>
 <body>
