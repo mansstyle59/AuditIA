@@ -41,6 +41,13 @@ export async function insertClient(client, row) {
   return r.data;
 }
 
+// Supprime un commerce ; ses audits partent avec lui (clé étrangère en cascade). Vérifie que la ligne a bien disparu.
+export async function deleteClient(client, id) {
+  const r = await client.from('clients').delete().eq('id', id).select('id');
+  if (r.error) throw r.error;
+  if (!r.data || !r.data.length) throw new Error('Aucune ligne supprimée');
+}
+
 // Crée le dossier d'audit d'un client (même insertion que l'ancienne interface : startAuditFor).
 export async function insertAudit(client, row) {
   const r = await client.from('audits').insert(row).select().single();

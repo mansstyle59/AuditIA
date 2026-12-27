@@ -19,7 +19,7 @@ import { auditsView, auditDossierView } from './views/audits.js';
 import { createSettingsController } from './settings-controller.js';
 import { authScreen, authLoading, authError } from './screens/auth.js';
 import { landingClick } from './screens/landing.js';
-import { loadWorkspaceData, loadAuditFull, dataErrorMessage } from '../data/queries.js';
+import { loadWorkspaceData, loadAuditFull, dataErrorMessage, deleteClient } from '../data/queries.js';
 import { loadBrand } from '../data/settings.js';
 import { defaultBrand } from '../settings/brand.js';
 import { paintBrand } from './components/brand.js';
@@ -273,6 +273,27 @@ function enter(user) {
   loadBrandNow(user);
 }
 
+// Suppression d'un commerce : toujours confirmée, un seul à la fois.
+async function removeClient(button) {
+  const id = button.dataset.clientDelete, c = state.data.clients.find(x => String(x.id) === id);
+  if (!c) return;
+  const running = audits.snapshot();
+  if (running && running.status === 'running' && String(running.clientId) === id) { window.alert('Une analyse est en cours pour ce commerce. Attendez sa fin avant de le supprimer.'); return; }
+  const n = state.data.audits.filter(a => String(a.client_id) === id).length;
+  if (!window.confirm(`Supprimer « ${c.name} » ? C’est définitif.${n ? (n > 1 ? `\n\nSes ${n} audits sont supprimés aussi.` : '\n\nSon audit est supprimé aussi.') : ''}`)) return;
+  const user = state.user;
+  busy(button, true, 'Suppression…');
+  try {
+    await deleteClient(await getAuthClient(), c.id);
+    if (state.user !== user) return;
+    state.data = { ...state.data, clients: state.data.clients.filter(x => String(x.id) !== id), audits: state.data.audits.filter(a => String(a.client_id) !== id) };
+    state.view = 'clients'; state.clientId = null; renderWorkspace(); window.scrollTo(0, 0);
+  } catch (err) {
+    busy(button, false);
+    window.alert('Le commerce n’a pas été supprimé. Vérifiez votre connexion, puis réessayez.');
+  }
+}
+
 function refreshClientResults() {
   const el = document.getElementById('clientsResults');
   if (el) el.innerHTML = clientsResultsHtml(state.data, state.ui);
@@ -349,6 +370,8 @@ root.addEventListener('click', event => {
   if (search.onClick(t)) return;
   if (settings.onClick(t)) return;
   if (follow.onClick(t)) return;
+  const del = t.closest('[data-client-delete]');
+  if (del) { removeClient(del); return; }
   const gs = t.closest('[data-goto-step], [data-goto-tier]');
   if (gs) { state.ui = { ...state.ui, q: '', step: gs.dataset.gotoStep || '', tier: gs.dataset.gotoTier || '' }; state.view = 'clients'; renderWorkspace(); window.scrollTo(0, 0); return; }
   const cs = t.closest('[data-client-step]');
