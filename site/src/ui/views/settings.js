@@ -142,7 +142,7 @@ export function brandLiveHtml(s) {
 
 function appearanceCard() {
   const cur = getTheme();
-  return card({ title: 'Apparence', body: `<div class="ds-themes" role="group" aria-label="Apparence de l’application">${[['auto', 'Automatique', 'Comme votre téléphone'], ['light', 'Clair', 'Toujours clair'], ['dark', 'Sombre', 'Toujours sombre']].map(([id, l, t]) => `<button type="button" class="ds-theme${cur === id ? ' is-on' : ''}" aria-pressed="${cur === id}" data-theme-choice="${id}"><span class="ds-theme__pic ds-theme__pic--${id}" aria-hidden="true"><i></i><i></i></span><b>${l}</b><small>${t}</small></button>`).join('')}</div><p class="ds-hint">Ce choix vaut pour cet appareil. Si les couleurs restent ternes dans Safari, une extension modifie le site : désactivez-la pour cette page.</p>` });
+  return card({ title: 'Apparence', body: `<div class="ds-themes" role="group" aria-label="Apparence de l’application">${[['auto', 'Automatique', 'Sombre de 19 h à 7 h'], ['light', 'Clair', 'Toujours clair'], ['dark', 'Sombre', 'Toujours sombre']].map(([id, l, t]) => `<button type="button" class="ds-theme${cur === id ? ' is-on' : ''}" aria-pressed="${cur === id}" data-theme-choice="${id}"><span class="ds-theme__pic ds-theme__pic--${id}" aria-hidden="true"><i></i><i></i></span><b>${l}</b><small>${t}</small></button>`).join('')}</div><p class="ds-hint">Ce choix vaut pour cet appareil. Si les couleurs restent ternes dans Safari, une extension modifie le site : désactivez-la pour cette page.</p>` });
 }
 
 function refreshCard() {
