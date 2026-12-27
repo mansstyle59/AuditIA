@@ -2,8 +2,8 @@
 // Le thème sombre est une feuille à part (styles/dark.css) : on change seulement quand elle s'applique.
 const KEY = 'auditia-theme';
 const MEDIA = { auto: 'auto', light: 'not all', dark: 'all' };
-// Automatique : clair de 7 h à 19 h, sombre sinon (heure de l'appareil).
-export function estNuit(d = new Date()) { const h = d.getHours(); return h < 7 || h >= 19; }
+// Automatique : clair de 8 h à 18 h, sombre sinon (heure de l'appareil).
+export function estNuit(d = new Date()) { const h = d.getHours(); return h < 8 || h >= 18; }
 
 export function getTheme() {
   try { const v = localStorage.getItem(KEY); return MEDIA[v] ? v : 'auto'; } catch (e) { return 'auto'; }
@@ -20,7 +20,7 @@ export function setTheme(v) {
   applyTheme(MEDIA[v] ? v : 'auto');
 }
 
-// Page restée ouverte : bascule seule à 7 h et à 19 h (les minuteries dorment en arrière-plan sur iPhone).
+// Page restée ouverte : bascule seule à 8 h et à 18 h (les minuteries dorment en arrière-plan sur iPhone).
 if (typeof window !== 'undefined' && window.addEventListener) {
   const suivre = () => { if (getTheme() === 'auto') applyTheme('auto'); };
   setInterval(suivre, 15000);

@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="./src/styles/dark.css" id="themeDark" media="not all">
   <script>/* Apparence choisie dans Réglages, appliquée avant l'affichage (même règle que src/core/theme.js) */
     var t = null; try { t = localStorage.getItem('auditia-theme'); } catch (e) {}
-    var h = new Date().getHours(), dk = t === 'dark' || (t !== 'light' && (h < 7 || h >= 19));
+    var h = new Date().getHours(), dk = t === 'dark' || (t !== 'light' && (h < 8 || h >= 18));
     document.getElementById('themeDark').media = dk ? 'all' : 'not all';
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', dk ? '#262244' : '#EFE9FE'); });
   </script>
