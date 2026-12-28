@@ -23,7 +23,7 @@ async function getCreateClient() {
     if (window.supabase && window.supabase.createClient) return window.supabase.createClient;
   } catch (e) { /* secours ci-dessous */ }
   // 2) Secours : CDN esm.sh (comme l'ancienne interface)
-  const mod = await import('https://esm.sh/@supabase/supabase-js@2.57.0');
+  const mod = await import('https://esm.sh/@supabase/supabase-js@2.121.0');
   return mod.createClient;
 }
 
