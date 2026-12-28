@@ -65,20 +65,32 @@ export const EXAMPLE_STREET = [
   { id: 'boulangerie', score: 84 }, { id: 'coiffure', score: 41 }, { id: 'restaurant', score: 76 }, { id: 'garage', score: null }, { id: 'fleuriste', score: 62 },
 ];
 
-// Pastille d'icône colorée
-export const featIcon = (name, tone = 'violet') => `<span class="ds-tile ds-tile--${tone}">${icon(name)}</span>`;
-
-// Exemple de rapport : score, axes et première action
+// Extrait de rapport : note, six axes avec leur constat, trois actions. Commerce, notes et constats inventés, signalés comme tels.
+const EXTRACT = [
+  ['google', 'Votre fiche Google', 81, 'good', 'Adresse, téléphone et horaires sont en place. Il manque les horaires des jours fériés.'],
+  ['star', 'Vos avis clients', 74, 'warn', '38 avis, 4,6 sur 5. Les dix derniers sont restés sans réponse.'],
+  ['search', 'Être trouvé sur Google', 60, 'warn', 'Visible sur « fleuriste » dans sa commune, absente sur « livraison de fleurs ».'],
+  ['share', 'Annuaires et réseaux', 55, 'warn', 'Présente sur Facebook et PagesJaunes, avec deux numéros de téléphone différents.'],
+  ['globe', 'Votre site internet', 48, 'danger', 'Lent sur téléphone. Les horaires n’y sont pas écrits.'],
+  ['spark', 'Être compris par les IA', 35, 'danger', 'ChatGPT et Gemini ne peuvent pas lire ses services ni sa zone de livraison.'],
+];
+const ACTIONS = [
+  ['Écrire les horaires et le téléphone sur la page d’accueil du site.', 'Effet fort, une heure de travail'],
+  ['Mettre le même numéro partout.', 'Effet fort, une demi-journée'],
+  ['Répondre aux dix derniers avis.', 'Effet moyen, trente minutes'],
+];
 export function reportPreviewHtml() {
   const score = 62, c = 2 * Math.PI * 46;
-  const axes = [['google', 'Fiche Google', 81, 'good'], ['star', 'Avis clients', 74, 'warn'], ['globe', 'Site web', 48, 'danger'], ['spark', 'Visibilité dans les IA', 35, 'danger']];
-  return `<figure class="ds-rp" aria-label="Exemple fictif de rapport AuditIA">
+  return `<figure class="ds-rp" aria-label="Extrait fictif d’un rapport AuditIA">
     <figcaption class="ds-rp__head"><strong>Fleuriste, centre-ville</strong><span class="ds-badge ds-badge--demo">Exemple fictif</span></figcaption>
     <div class="ds-rp__top">
-      <svg class="ds-rp__ring" viewBox="0 0 110 110" role="img" aria-label="Score d’exemple : ${score} sur 100"><circle cx="55" cy="55" r="46" fill="none" stroke="var(--ds-bg-3)" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--ds-warn)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * score / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="62" text-anchor="middle" class="ds-rp__num">${score}</text><text x="55" y="78" text-anchor="middle" class="ds-rp__sub">sur 100</text></svg>
-      <ul class="ds-rp__axes">${axes.map(([ico, label, v, tone]) => `<li>${icon(ico)}<span>${label}</span><b>${v}</b><span class="ds-bar__track"><span class="ds-bar__fill ds-bar__fill--${tone}" style="--pct:${v}%"></span></span></li>`).join('')}</ul>
-      <div class="ds-rp__shop">${storefrontSvg('fleuriste', score)}</div>
+      <div class="ds-rp__score">
+        <svg class="ds-rp__ring" viewBox="0 0 110 110" role="img" aria-label="Note d’exemple : ${score} sur 100"><circle cx="55" cy="55" r="46" fill="none" stroke="var(--ds-bg-3)" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--ds-warn)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * score / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="62" text-anchor="middle" class="ds-rp__num">${score}</text><text x="55" y="78" text-anchor="middle" class="ds-rp__sub">sur 100</text></svg>
+        <div class="ds-rp__shop">${storefrontSvg('fleuriste', score)}</div>
+        <p><strong>Visibilité moyenne.</strong> On la trouve sur Google, mais son site et les IA la desservent.</p>
+      </div>
+      <ul class="ds-rp__axes">${EXTRACT.map(([ico, label, v, tone, found]) => `<li>${icon(ico)}<h3>${label}</h3><b>${v}</b><span class="ds-bar__track"><span class="ds-bar__fill ds-bar__fill--${tone}" style="--pct:${v}%"></span></span><p>${found}</p></li>`).join('')}</ul>
     </div>
-    <div class="ds-rp__next">${featIcon('bolt', 'yellow')}<p><strong>À faire en premier</strong>Ajouter les horaires et le téléphone sur la page d’accueil du site.</p></div>
+    <div class="ds-rp__next"><h3>À faire, dans cet ordre</h3><ol>${ACTIONS.map(([what, effort]) => `<li><strong>${what}</strong><span>${effort}</span></li>`).join('')}</ol></div>
   </figure>`;
 }
