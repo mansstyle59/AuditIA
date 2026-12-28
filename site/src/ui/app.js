@@ -418,7 +418,8 @@ wide.addEventListener('change', () => { if (state.user) renderWorkspace(); });
 /* ---------- Démarrage ---------- */
 async function boot() {
   applyTheme();
-  root.innerHTML = authLoading();
+  // Visiteur : la page publique est déjà écrite dans index.html, on la garde pendant la vérification
+  if (!root.querySelector('.ds-landing')) root.innerHTML = authLoading();
   setLayout('auth');
   try {
     await getAuthClient();

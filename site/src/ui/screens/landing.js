@@ -1,25 +1,21 @@
 // AuditIA — page d'accueil publique (avant connexion) : composition marketing, affichage uniquement.
 // Mobile et ordinateur ont des compositions différentes (menu, illustration, grille) ; le texte est commun.
 // Aucune statistique commerciale : seuls des faits du produit sont affichés. Les rapports montrés sont des exemples fictifs.
-import { streetSvg, storefrontSvg, featIcon, reportPreviewHtml, EXAMPLE_STREET } from '../illustrations.js';
+import { streetSvg, storefrontSvg, reportPreviewHtml, EXAMPLE_STREET } from '../illustrations.js';
 import { icon } from '../components/ui.js';
 import { navIcon } from '../components/nav-icons.js';
 
 const TAGLINE = 'Auditer mieux, décider plus clairement';
 
+// Prise de rendez-vous téléphonique avec WebbIA (page de réservation de Help FormIA, sujet déjà écrit).
+export const RDV_URL = 'https://maitriser-claude.dewulf-denis.workers.dev/help/rdv/?sujet=audit#448f168a495f4c30bc0dbb3baf57285280db3416';
+
 const NAV = [
   { id: 'top', label: 'Accueil', ico: 'home' },
-  { id: 'fonctionnalites', label: 'Fonctionnalités', ico: 'bolt' },
-  { id: 'exemples', label: 'Exemples de rapports', ico: 'file' },
-  { id: 'contenu-audit', label: 'Contenu de l’audit', ico: 'chart' },
-  { id: 'apropos', label: 'À propos', ico: 'shop' },
-];
-
-const WHY = [
-  { ico: 'search', tone: 'blue', title: 'Audit complet', text: 'Analyse de votre visibilité et de votre présence en ligne.' },
-  { ico: 'file', tone: 'violet', title: 'Rapport pro', text: 'Un rapport clair, illustré et prêt à remettre à vos clients.' },
-  { ico: 'bolt', tone: 'yellow', title: 'Plan d’action', text: 'Des recommandations concrètes et priorisées pour progresser.' },
-  { ico: 'target', tone: 'pink', title: 'Visibilité locale', text: 'Repérez ce qui freine un commerce local et ce qu’il faut corriger en premier.' },
+  { id: 'exemples', label: 'Le rapport', ico: 'file' },
+  { id: 'pourqui', label: 'Pour qui', ico: 'shop' },
+  { id: 'etapes', label: 'Comment ça se passe', ico: 'chart' },
+  { id: 'apropos', label: 'À propos', ico: 'user' },
 ];
 
 const FOR_WHO = [
@@ -28,13 +24,20 @@ const FOR_WHO = [
   { shop: 'artisan', score: 80, label: 'Artisans et services', text: 'Plombiers, électriciens, garages, multiservices' },
 ];
 
+const STEPS = [
+  ['Vous choisissez un créneau', 'WebbIA vous appelle à l’heure choisie. Vous parlez de votre commerce et de ce que vous attendez.'],
+  ['Nous faisons l’analyse', 'Fiche Google, avis, site, annuaires, recherches locales et réponses des IA : tout ce qu’un client peut voir de vous.'],
+  ['Vous recevez votre rapport', 'Un PDF en mots simples, avec votre note, les constats et les actions à faire dans l’ordre.'],
+];
+
 const TABS = [
   { id: 'top', label: 'Accueil', ico: 'home' },
-  { id: 'fonctionnalites', label: 'Fonctions', ico: 'bolt' },
-  { id: 'exemples', label: 'Exemples', ico: 'chart' },
+  { id: 'exemples', label: 'Le rapport', ico: 'chart' },
+  { id: 'etapes', label: 'Étapes', ico: 'bolt' },
   { id: 'connexion', label: 'Connexion', ico: 'user' },
 ];
 
+const askBtn = cls => `<a class="${cls}" href="${RDV_URL}">Demander mon audit</a>`;
 const scrollBtn = (id, label, cls) => `<button type="button" class="${cls}" data-scroll="${id}">${label}</button>`;
 
 function header() {
@@ -42,12 +45,13 @@ function header() {
     <div class="ds-l-wrap ds-l-head__in">
       <a class="ds-l-logo" href="./" aria-label="AuditIA par WebbIA — accueil"><img class="ds-logo--light" src="./auditia-logo.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"><img class="ds-logo--dark" src="./auditia-logo-dark.svg?v=9" alt="AuditIA par WebbIA" width="224" height="72"></a>
       <nav class="ds-l-nav" aria-label="Navigation du site">${NAV.map((n, i) => scrollBtn(n.id, n.label, 'ds-l-nav__item' + (i === 0 ? ' is-active' : ''))).join('')}</nav>
-      <div class="ds-l-cta">${scrollBtn('connexion', 'Connexion', 'ds-btn ds-l-btn')}${scrollBtn('connexion', 'Lancer un audit', 'ds-btn ds-btn--primary ds-l-btn')}</div>
+      <div class="ds-l-cta">${scrollBtn('connexion', 'Connexion', 'ds-btn ds-l-btn')}${askBtn('ds-btn ds-btn--primary ds-l-btn')}</div>
       <button type="button" class="ds-l-burger" data-menu-toggle aria-expanded="false" aria-controls="lMenu" aria-label="Ouvrir le menu">${icon('menu')}</button>
     </div>
     <nav class="ds-l-menu" id="lMenu" aria-label="Menu" hidden>
       ${NAV.map(n => scrollBtn(n.id, icon(n.ico) + n.label, 'ds-l-menu__item')).join('')}
-      ${scrollBtn('connexion', 'Connexion', 'ds-l-menu__item ds-l-menu__item--cta')}
+      ${scrollBtn('connexion', icon('user') + 'Connexion', 'ds-l-menu__item')}
+      ${askBtn('ds-l-menu__item ds-l-menu__item--cta')}
     </nav>
   </header>`;
 }
@@ -56,80 +60,52 @@ function hero() {
   return `<section class="ds-l-hero" aria-labelledby="lTitle"><div class="ds-l-wrap ds-l-hero__in">
     <div class="ds-l-hero__text">
       <h1 id="lTitle" class="ds-l-title">Votre vitrine est-elle allumée sur Google et dans les IA&nbsp;?</h1>
-      <p class="ds-l-lead">AuditIA mesure la visibilité d’un commerce local, lui donne un score sur 100 et prépare le plan d’action pour l’améliorer.</p>
-      <div class="ds-l-actions">${scrollBtn('exemples', 'Voir un exemple', 'ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}${scrollBtn('fonctionnalites', 'Découvrir AuditIA', 'ds-btn ds-btn--ghost ds-l-btn ds-l-btn--lg')}</div>
+      <p class="ds-l-lead">À Narbonne et dans l’Aude, AuditIA mesure la visibilité de votre commerce, lui donne une note sur 100 et vous dit quoi corriger en premier.</p>
+      <div class="ds-l-actions">${askBtn('ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}${scrollBtn('exemples', 'Voir un exemple', 'ds-btn ds-btn--ghost ds-l-btn ds-l-btn--lg')}</div>
     </div>
     <div class="ds-l-hero__visual">${streetSvg(EXAMPLE_STREET, { cls: 'ds-street--wide', label: 'Illustration : une rue de cinq commerces. Les plus visibles ont leur vitrine allumée. Scores fictifs.' })}${streetSvg(EXAMPLE_STREET.slice(0, 3), { cls: 'ds-street--narrow', label: 'Illustration : une rue de trois commerces. Les plus visibles ont leur vitrine allumée. Scores fictifs.' })}</div>
   </div></section>
   <p class="ds-l-caption ds-l-wrap">Scores fictifs, pour l’illustration.</p>`;
 }
 
-function why() {
-  return `<section class="ds-l-split ds-l-wrap" id="fonctionnalites" aria-labelledby="lWhy">
-    <div>
-      <h2 id="lWhy" class="ds-l-h2">Pourquoi choisir AuditIA&nbsp;?</h2>
-      <ul class="ds-l-why">${WHY.map(w => `<li>${featIcon(w.ico, w.tone)}<div><h3>${w.title}</h3><p>${w.text}</p></div></li>`).join('')}</ul>
+function report() {
+  return `<section class="ds-l-wrap ds-l-report" id="exemples" aria-labelledby="lReport">
+    <div class="ds-l-report__intro">
+      <h2 id="lReport" class="ds-l-h2">Ce que vous lisez dans votre rapport</h2>
+      <p class="ds-l-section-lead">Six notes expliquées simplement, ce qui a été constaté, puis les actions classées par ordre d’effet. Voici un extrait, pour une fleuriste inventée.</p>
     </div>
-    <div id="exemples">
-      <h2 class="ds-l-h2">Aperçu d’un rapport</h2>
-      ${reportPreviewHtml()}
-    </div>
+    ${reportPreviewHtml()}
   </section>`;
 }
 
 function forWho() {
-  return `<section class="ds-l-forwho ds-l-wrap" aria-labelledby="lFor">
+  return `<section class="ds-l-forwho ds-l-wrap" id="pourqui" aria-labelledby="lFor">
     <h2 id="lFor" class="ds-l-h2">Pour qui&nbsp;?</h2>
     <ul class="ds-l-for">${FOR_WHO.map(f => `<li class="ds-l-for__card"><span class="ds-l-for__art">${storefrontSvg(f.shop, f.score)}</span><span class="ds-l-for__txt"><strong>${f.label}</strong><span>${f.text}</span></span></li>`).join('')}</ul>
   </section>`;
 }
 
-function auditDetails() {
-  const areas = [
-    ['google', 'blue', 'Fiche établissement', 'Informations, catégories, coordonnées, horaires et cohérence des données publiques.'],
-    ['search', 'green', 'Référencement local', 'Présence locale, pages utiles, titres, contenus et éléments SEO accessibles.'],
-    ['chart', 'violet', 'Visibilité & concurrence', 'Repères de visibilité et comparaison des informations disponibles, sans promesse de classement.'],
-    ['star', 'yellow', 'Avis & confiance', 'Volume et qualité apparente des avis, réponses et signaux de confiance visibles.'],
-    ['gauge', 'pink', 'Performance du site', 'Temps de chargement et indicateurs techniques disponibles, notamment via PageSpeed.'],
-    ['bolt', 'violet', 'Priorités d’amélioration', 'Actions classées par impact estimé, effort et urgence pour guider les prochaines étapes.'],
-  ];
-  const steps = [
-    ['1', 'Choisissez le commerce', 'Recherchez l’établissement ou renseignez ses informations principales.'],
-    ['2', 'Lancez l’analyse', 'AuditIA rassemble les données accessibles et évalue les différents axes.'],
-    ['3', 'Passez à l’action', 'Consultez le score, les constats et les recommandations dans le dossier et le PDF.'],
-  ];
-  return `<section class="ds-l-wrap ds-l-details" id="contenu-audit" aria-labelledby="lDetails">
-    <h2 id="lDetails" class="ds-l-h2">Que contient un audit AuditIA ?</h2>
-    <p class="ds-l-section-lead">Une vue structurée de la présence en ligne du commerce, avec des constats compréhensibles et des pistes concrètes.</p>
-    <ul class="ds-l-audit-grid">${areas.map(([ico, tone, title, text]) => `<li>${featIcon(ico, tone)}<div><h3>${title}</h3><p>${text}</p></div></li>`).join('')}</ul>
-    <div class="ds-l-deliverables">
-      <div><h3>Des résultats faciles à exploiter</h3><p>Retrouvez les éléments clés dans l’espace AuditIA et préparez un rapport PDF professionnel à partager avec votre client.</p></div>
-      <ul class="ds-l-deliver-list">
-        <li><strong>Score sur 100</strong><span>Un repère synthétique, à lire avec le détail des critères.</span></li>
-        <li><strong>Constats et points à améliorer</strong><span>Les éléments repérés pendant l’analyse, avec leur contexte.</span></li>
-        <li><strong>Plan d’action priorisé</strong><span>Des recommandations organisées pour avancer étape par étape.</span></li>
-      </ul>
-    </div>
-  </section>
-  <section class="ds-l-wrap ds-l-process" aria-labelledby="lProcess">
-    <h2 id="lProcess" class="ds-l-h2">Simple, de la recherche au rapport</h2>
-    <ol class="ds-l-steps">${steps.map(([num,title,text]) => `<li><span class="ds-l-step-num">${num}</span><div><h3>${title}</h3><p>${text}</p></div></li>`).join('')}</ol>
-    <p class="ds-l-disclaimer">Les résultats dépendent des informations accessibles et des services connectés. Un score est un indicateur d’aide à la décision, pas une garantie de positionnement Google ni de croissance commerciale.</p>
+function process() {
+  return `<section class="ds-l-wrap ds-l-process" id="etapes" aria-labelledby="lProcess">
+    <h2 id="lProcess" class="ds-l-h2">Comment ça se passe</h2>
+    <ol class="ds-l-steps">${STEPS.map(([title, text], i) => `<li><span class="ds-l-step-num">${i + 1}</span><div><h3>${title}</h3><p>${text}</p></div></li>`).join('')}</ol>
+    <p class="ds-l-disclaimer">Les résultats dépendent des informations accessibles au moment de l’analyse. La note aide à décider. Elle ne garantit ni une position sur Google, ni une hausse de chiffre d’affaires.</p>
   </section>`;
 }
 
 function cta() {
   return `<section class="ds-l-wrap"><div class="ds-l-banner">
-    <div class="ds-l-banner__text"><h2>Passez à l’action avec AuditIA</h2><p>Obtenez un audit professionnel et un plan personnalisé pour développer votre activité.</p></div>
+    <div class="ds-l-banner__text"><h2>Et votre commerce, on le voit&nbsp;?</h2><p>Choisissez un créneau. WebbIA vous appelle et prépare votre audit.</p></div>
     ${storefrontSvg('fleuriste', 80)}
-    ${scrollBtn('connexion', 'Lancer un audit maintenant', 'ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}
+    ${askBtn('ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}
   </div></section>`;
 }
 
 function about() {
   return `<section class="ds-l-wrap ds-l-about" id="apropos" aria-labelledby="lAbout">
     <h2 id="lAbout" class="ds-l-h2">À propos</h2>
-    <p>AuditIA, par WebbIA, est un assistant de visibilité locale : il analyse la présence en ligne d’un commerce (fiche Google, site web, référencement, visibilité dans les outils d’IA), puis prépare un rapport PDF et un plan d’action.</p>
+    <p>AuditIA est l’outil d’audit de WebbIA. Il analyse ce que vos clients voient de vous en ligne : fiche Google, avis, site web, annuaires, recherches locales et réponses des assistants comme ChatGPT ou Gemini.</p>
+    <p>WebbIA travaille avec les commerces, les artisans et les restaurants de Narbonne, de Ginestas et du reste de l’Aude.</p>
   </section>`;
 }
 
@@ -138,9 +114,9 @@ export function landingScreen({ loginCard }) {
     ${header()}
     <main>
       ${hero()}
-      ${why()}
+      ${report()}
       ${forWho()}
-      ${auditDetails()}
+      ${process()}
       ${cta()}
       ${about()}
       <section class="ds-l-login ds-l-wrap" id="connexion" aria-label="Connexion">${loginCard}</section>

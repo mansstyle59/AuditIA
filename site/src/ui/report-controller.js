@@ -9,7 +9,7 @@ import { slugify } from '../report/report-model.js';
 import { escHtml } from '../core/utils.js';
 
 const LOCAL_JSPDF = new URL('../../vendor/jspdf.umd.min.js', import.meta.url).href;
-const CDN_JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const CDN_JSPDF = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
 
 function loadScript(src) {
   return new Promise((resolve, reject) => {

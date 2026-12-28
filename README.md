@@ -10,7 +10,8 @@ Un site statique publié tel quel sur GitHub Pages, sans étape de compilation.
 
 - `site/` — l'application.
   - `site/index.html` — redirection vers l'interface officielle.
-  - `site/nouvelle-interface.html` — interface officielle (chargée par `site/src/`).
+  - `site/index.html` — page officielle (chargée par `site/src/`). L'accueil public y est écrit par `node tools/accueil.mjs`, à relancer après une modification de `landing.js`, `auth.js` ou `illustrations.js`.
+  - `site/nouvelle-interface.html` — ancienne adresse, renvoie vers la page officielle en gardant la fin du lien.
   - `site/src/` — modules JavaScript et CSS (auth, audit, api, report, settings, ui).
   - `site/tests/` — tests du moteur d'audit, du rapport et des sources.
   - `site/vendor/` — bibliothèques embarquées (Supabase, jsPDF, html2canvas).

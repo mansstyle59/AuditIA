@@ -1,44 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr" data-layout="auth">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <!-- Le site a son propre thème sombre : les extensions ne doivent pas le recolorer -->
-  <meta name="darkreader-lock">
-  <meta name="theme-color" data-tone="light" content="#EFE9FE" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" data-tone="dark" content="#1F2735" media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="AuditIA">
-  <title>AuditIA : audit de visibilité des commerces locaux</title>
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=9">
-  <link rel="icon" type="image/svg+xml" href="./auditia-icon.svg?v=9">
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=9">
-  <link rel="preload" href="./assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./src/styles/tokens.css">
-  <link rel="stylesheet" href="./src/styles/base.css">
-  <link rel="stylesheet" href="./src/styles/components.css">
-  <link rel="stylesheet" href="./src/styles/mobile.css">
-  <link rel="stylesheet" href="./src/styles/desktop.css">
-  <link rel="stylesheet" href="./src/styles/auth.css">
-  <link rel="stylesheet" href="./src/styles/report.css">
-  <link rel="stylesheet" href="./src/styles/settings.css">
-  <link rel="stylesheet" href="./src/styles/landing.css">
-  <link rel="stylesheet" href="./src/styles/dark.css" id="themeDark" media="not all">
-  <script>/* Apparence choisie dans Réglages, appliquée avant l'affichage (même règle que src/core/theme.js) */
-    var t = null; try { t = localStorage.getItem('auditia-theme'); } catch (e) {}
-    var h = new Date().getHours(), dk = t === 'dark' || (t !== 'light' && (h < 8 || h >= 18));
-    document.getElementById('themeDark').media = dk ? 'all' : 'not all';
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', dk ? '#1F2735' : '#EFE9FE'); });
-  </script>
+  <title>AuditIA</title>
+  <link rel="canonical" href="https://mansstyle59.github.io/AuditIA/">
+  <!-- Ancienne adresse : on garde la fin du lien (commerce ou audit à ouvrir, envoyés par Help FormIA) -->
+  <script>location.replace('./' + location.search + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=./"></noscript>
 </head>
 <body>
-  <div id="app">
-    <p class="ds-sr-only">Chargement de l'interface…</p>
-  </div>
-  <noscript><p style="padding:24px">Cette page nécessite JavaScript.</p></noscript>
-  <script src="./src/core/fenetres.js"></script>
-  <script type="module" src="./src/ui/app.js"></script>
+  <p>AuditIA a changé d’adresse. <a href="./">Ouvrir AuditIA</a></p>
 </body>
 </html>
