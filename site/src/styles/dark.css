@@ -2,30 +2,30 @@
    Les zones « ciel du soir » et les vitrines restent identiques. */
 :root {
   color-scheme: dark;
-  --ds-bg-0: #1F2735; --ds-bg-1: #2B3548; --ds-bg-2: #354157; --ds-bg-3: #544B82;
-  --ds-surface: #2B3548; --ds-surface-2: #354157; --ds-surface-hi: #413F68;
-  --ds-line: #645A94; --ds-line-soft: #46546C;
-  --ds-primary: #CDBCFF; --ds-primary-2: #DDD0FF; --ds-primary-deep: #DDD0FF; --ds-on-primary: #150A33;
-  --ds-lavender: #CDBCFF; --ds-lavender-2: #DDD0FF; --ds-glow: #CDBCFF; --ds-accent-soft: #413F68;
-  --ds-text: #F3F1FA; --ds-text-2: #E2DDF1; --ds-muted: #CFC9E3;
-  --ds-good: #5FD693; --ds-good-2: #3DC47A; --ds-warn: #F5B45C; --ds-danger: #FF8B7E;
-  --ds-ok-bg: #143F33;   --ds-ok-fg: #D6F7E4;   --ds-ok-fg-2: #7FE3AB;
-  --ds-warn-bg: #4A3214; --ds-warn-fg: #FFE7C2; --ds-warn-fg-2: #FFC877;
-  --ds-err-bg: #51202F;  --ds-err-fg: #FFE0DC;  --ds-err-fg-2: #FFA79C;
-  --ds-low-bg: #41193A; --ds-low-line: #6A2C4C; --ds-low-fg: #FFA79C;
-  --ds-mid-bg: #3B2A33; --ds-mid-line: #66492F; --ds-mid-fg: #FFC877;
-  --ds-top-bg: #163B45; --ds-top-line: #22614F; --ds-top-fg: #7FE3AB;
-  --ds-grad-hero: radial-gradient(70% 90% at 90% 0%, rgba(150, 70, 255, 0.3), transparent 70%), linear-gradient(165deg, #4F27B0 0%, #3A1594 45%, #1B0C4A 100%);
-  --ds-band-bg: linear-gradient(180deg, #413F68 0%, #3A3363 100%); --ds-band-line: #5B5190; --ds-band-text: #F3F1FA; --ds-band-muted: #E2DDF1;
-  --ds-band-btn: #2B3548; --ds-band-btn-line: #7A6FB0; --ds-band-cta: #CDBCFF;
-  --ds-grad-banner: linear-gradient(120deg, #413F68 0%, #354157 100%);
-  --ds-tile-violet: #413F68; --ds-tile-violet-fg: #CDBCFF;
-  --ds-tile-blue: #1D3472;   --ds-tile-blue-fg: #93BBFF;
-  --ds-tile-green: #163F45;  --ds-tile-green-fg: #7FE3AB;
-  --ds-tile-yellow: #473718; --ds-tile-yellow-fg: #FFD15C;
-  --ds-tile-pink: #4C1F4D;   --ds-tile-pink-fg: #FF9CC4;
-  --ds-btn-bg-2: #5F17D4; --ds-head: #1F2735; --ds-side: #253044; --ds-side-line: #46546C; --ds-side-on: #413F68;
-  --ds-ico-1: #A48BFF; --ds-ico-2: #6B5AB8; --ds-ico-4: #2B3548; --ds-mark: #CDBCFF; --ds-mark-opacity: 0.07;
+  --ds-bg-0: #242220; --ds-bg-1: #2E2B29; --ds-bg-2: #383532; --ds-bg-3: #4B4555;
+  --ds-surface: #2E2B29; --ds-surface-2: #383532; --ds-surface-hi: #3E394A;
+  --ds-line: #5E5866; --ds-line-soft: #4A4642;
+  --ds-primary: #B9ABDC; --ds-primary-2: #C8BDE2; --ds-primary-deep: #C8BDE2; --ds-on-primary: #150A33;
+  --ds-lavender: #B9ABDC; --ds-lavender-2: #C8BDE2; --ds-glow: #B9ABDC; --ds-accent-soft: #3E394A;
+  --ds-text: #DDD8D0; --ds-text-2: #CFC9C1; --ds-muted: #B6AFA6;
+  --ds-good: #75C494; --ds-good-2: #5DB27D; --ds-warn: #E3B780; --ds-danger: #E08D82;
+  --ds-ok-bg: #253C34;   --ds-ok-fg: #C2D8CB;   --ds-ok-fg-2: #94D4AE;
+  --ds-warn-bg: #433424; --ds-warn-fg: #DECEB6; --ds-warn-fg-2: #E5C08C;
+  --ds-err-bg: #472830;  --ds-err-fg: #DFCAC7;  --ds-err-fg-2: #EAAEA6;
+  --ds-low-bg: #392134; --ds-low-line: #5D3749; --ds-low-fg: #EAAEA6;
+  --ds-mid-bg: #372C32; --ds-mid-line: #5E4C3C; --ds-mid-fg: #E5C08C;
+  --ds-top-bg: #25393F; --ds-top-line: #3A5C51; --ds-top-fg: #94D4AE;
+  --ds-grad-hero: radial-gradient(70% 90% at 90% 0%, rgba(138,91,215,0.3), transparent 70%), linear-gradient(165deg, #4B3E8B 0%, #372E73 45%, #201D3D 100%);
+  --ds-band-bg: linear-gradient(180deg, #3E394A 0%, #3A3754 100%); --ds-band-line: #57517D; --ds-band-text: #DDD8D0; --ds-band-muted: #CFC9C1;
+  --ds-band-btn: #2E2B29; --ds-band-btn-line: #756E9D; --ds-band-cta: #B9ABDC;
+  --ds-grad-banner: linear-gradient(120deg, #3E394A 0%, #383532 100%);
+  --ds-tile-violet: #3E394A; --ds-tile-violet-fg: #B9ABDC;
+  --ds-tile-blue: #28385D;   --ds-tile-blue-fg: #94B0E1;
+  --ds-tile-green: #263D40;  --ds-tile-green-fg: #94D4AE;
+  --ds-tile-yellow: #423827; --ds-tile-yellow-fg: #E3C57D;
+  --ds-tile-pink: #442944;   --ds-tile-pink-fg: #EBA8C2;
+  --ds-btn-bg-2: #5637AD; --ds-head: #242220; --ds-side: #292725; --ds-side-line: #4A4642; --ds-side-on: #3E394A;
+  --ds-ico-1: #9888DA; --ds-ico-2: #665D9F; --ds-ico-4: #2E2B29; --ds-mark: #B9ABDC; --ds-mark-opacity: 0.07;
   --ds-shadow-card: none; --ds-shadow-glow: none;
   --ds-shadow-nav: 0 -6px 18px rgba(5, 3, 20, 0.5); --ds-shadow-pop: 0 10px 30px rgba(5, 3, 20, 0.6);
 }
@@ -33,13 +33,13 @@
 
 @media (min-width: 900px) {
   :root {
-    --ds-bg-0: #1F2735; --ds-bg-1: #2B3548; --ds-bg-2: #354157; --ds-bg-3: #46546C; --ds-head: #1F2735;
-    --ds-surface: #2B3548; --ds-surface-2: #354157; --ds-surface-hi: #413F68; --ds-line: #6A6776; --ds-line-soft: #46546C;
-    --ds-primary: #D0BAF8; --ds-primary-deep: #E0D1FB; --ds-lavender: #D0BAF8; --ds-lavender-2: #E0D1FB; --ds-accent-soft: #413F68; --ds-on-primary: #1C1426;
-    --ds-text: #F3F2F6; --ds-text-2: #E3E1E8; --ds-muted: #D2CFDA;
-    --ds-btn-bg: #6B45BE; --ds-btn-bg-2: #7A54CC;
-    --ds-band-bg: #3F3950; --ds-band-line: #46546C; --ds-band-text: #F3F2F6; --ds-band-muted: #D2CFDA; --ds-band-btn: #2B3548; --ds-band-btn-line: #7A7688; --ds-band-cta: #D0BAF8;
-    --ds-tile-violet: #413F68; --ds-tile-violet-fg: #D0BAF8; --ds-ico-4: #253044; --ds-grad-banner: #3F3950;
+    --ds-bg-0: #242220; --ds-bg-1: #2E2B29; --ds-bg-2: #383532; --ds-bg-3: #4A4642; --ds-head: #242220;
+    --ds-surface: #2E2B29; --ds-surface-2: #383532; --ds-surface-hi: #3E394A; --ds-line: #605B56; --ds-line-soft: #4A4642;
+    --ds-primary: #B9ABDC; --ds-primary-deep: #C8BDE2; --ds-lavender: #B9ABDC; --ds-lavender-2: #C8BDE2; --ds-accent-soft: #3E394A; --ds-on-primary: #1C1426;
+    --ds-text: #DDD8D0; --ds-text-2: #CFC9C1; --ds-muted: #B6AFA6;
+    --ds-btn-bg: #634DA1; --ds-btn-bg-2: #725BAE;
+    --ds-band-bg: #3A3642; --ds-band-line: #4A4642; --ds-band-text: #DDD8D0; --ds-band-muted: #B6AFA6; --ds-band-btn: #2E2B29; --ds-band-btn-line: #736D67; --ds-band-cta: #B9ABDC;
+    --ds-tile-violet: #3E394A; --ds-tile-violet-fg: #B9ABDC; --ds-ico-4: #292725; --ds-grad-banner: #3A3642;
   }
 }
 
@@ -48,5 +48,19 @@
 .ds-logo--dark { display: block; }
 
 /* Thème sombre : contour des champs et texte d'exemple lisibles (palette commune). */
-html:not(#_):not(#_):not(#_) :is(input,select,textarea):not([type="checkbox"],[type="radio"],[type="range"],[type="submit"],[type="button"],[type="file"],[type="color"],:focus){border-color:#73839F}
-html:not(#_):not(#_):not(#_) :is(input,textarea)::placeholder{color:#A9B4CA;opacity:1}
+html:not(#_):not(#_):not(#_) :is(input,select,textarea):not([type="checkbox"],[type="radio"],[type="range"],[type="submit"],[type="button"],[type="file"],[type="color"],:focus){border-color:#7D766E}
+html:not(#_):not(#_):not(#_) :is(input,textarea)::placeholder{color:#A8A198;opacity:1}
+
+/* Nuit douce : boutons, jauges et vitrines moins lumineux (le texte n'est jamais filtré). */
+html:not(#_):not(#_) .ds-btn--primary { background: #634DA1; color: #E6E1DA; box-shadow: none; }
+html:not(#_):not(#_) .ds-btn--primary:is(:hover, :active) { background: #725BAE; }
+html:not(#_):not(#_) :is(.ds-btn--sun, .ds-hero__actions .ds-btn--primary) { background: #D9D3CB; border-color: #D9D3CB; color: #2E2452; }
+html:not(#_):not(#_) :is(.ds-btn--sun, .ds-hero__actions .ds-btn--primary):is(:hover, :active) { background: #CBC4BA; border-color: #CBC4BA; }
+html:not(#_):not(#_) :is(.ds-btn--ghost, .ds-hero__actions .ds-btn:not(.ds-btn--primary)) { background: #453B69; border-color: #7C6FA8; color: #E6E1DA; }
+html:not(#_):not(#_) .ds-btn--ghost:is(:hover, :active) { background: #50457A; }
+html:not(#_):not(#_) :is(.ds-hero__title, .ds-l-title, .ds-l-banner h2) { color: #E6E1DA; }
+:is(.ds-mix i.is-low, .ds-bar__fill--danger):not(#_) { background: #B9594F; }
+:is(.ds-mix i.is-good, .ds-bar__fill--warn):not(#_) { background: #BF8A48; }
+.ds-mix i.is-top:not(#_) { background: #4C9468; }
+svg:is(.ds-street, .ds-storefront) { filter: brightness(0.82) saturate(0.86); }
+.ds-doc:not(#_), .ds-logo-edit__box:not(#_) { background: #E6E1DA; }
