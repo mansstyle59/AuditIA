@@ -51,7 +51,7 @@ export function auditsView(d, f, notice, snap) {
   const mk = (v, label, k) => `<button type="button" class="ds-chip${f.state === v ? ' is-on' : ''}" data-audit-state="${v}" aria-pressed="${f.state === v}">${label} <b>${k}</b></button>`;
   return `${pageBand({ title: n.done ? `${n.done} commerce${n.done > 1 ? 's' : ''} ${n.done > 1 ? 'et' : 'ou'} entreprise${n.done > 1 ? 's' : ''} analysé${n.done > 1 ? 's' : ''}` : 'Aucune analyse pour l’instant', text: n.todo ? (n.todo > 1 ? `${n.todo} attendent encore leur score.` : 'Un seul attend encore son score.') : n.old ? 'Certains audits datent : refaites-les pour suivre l’évolution.' : n.all ? 'Tout est à jour : les rapports sont prêts à remettre.' : 'Ajoutez un commerce ou une entreprise, puis lancez son premier audit.', shop: 'restaurant' })}
     ${bannerSlot(snap)}${noticeBlock(notice)}
-    <div class="ds-filters">${searchField({ value: f.q, placeholder: 'Commerce, ville…', label: 'Rechercher un audit', attrs: 'data-audit-filter' })}
+    <div class="ds-filters">${searchField({ value: f.q, placeholder: 'Commerce ou entreprise, ville…', label: 'Rechercher un audit', attrs: 'data-audit-filter' })}
       <div class="ds-chips" role="group" aria-label="Filtrer les audits">${mk('', 'Tous', n.all)}${mk('todo', 'À analyser', n.todo)}${mk('done', 'Rapports prêts', n.done)}${mk('old', 'À refaire', n.old)}</div></div>
     <div id="auditsResults">${auditsResultsHtml(d, f, snap && snap.status === 'running' ? snap.auditId : null)}</div>`;
 }

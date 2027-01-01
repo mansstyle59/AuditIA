@@ -102,14 +102,14 @@ export function createAuditController(ctx) {
     if (document.querySelector('.ds-confirm-overlay')) return;
     const data = ctx.getData();
     const client = data.clients.find(c => String(c.id) === String(clientId)) || null;
-    const name = (client && client.name) || 'ce commerce';
+    const name = (client && client.name) || 'ce commerce ou cette entreprise';
     const reuse = reusableAudit(data.audits, clientId);
     const el = document.createElement('div');
     el.className = 'ds-confirm-overlay';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'dsConfirmTitle');
     el.innerHTML = `<div class="ds-confirm ds-card">
       <h3 class="ds-card__title" id="dsConfirmTitle">${reuse ? 'Reprendre l’analyse ?' : 'Lancer un nouvel audit ?'}</h3>
-      <p class="ds-confirm__text">${reuse ? 'Un dossier non analysé existe déjà pour' : 'Un audit va être créé pour'} <b>${escHtml(name)}</b>. L’analyse interroge Google, le site du commerce et les sources publiques ; le résultat est enregistré dans le dossier.</p>
+      <p class="ds-confirm__text">${reuse ? 'Un dossier non analysé existe déjà pour' : 'Un audit va être créé pour'} <b>${escHtml(name)}</b>. L’analyse interroge Google, son site web et les sources publiques ; le résultat est enregistré dans le dossier.</p>
       <div class="ds-d-actions"><button type="button" class="ds-btn ds-btn--primary" data-confirm-yes>${reuse ? 'Reprendre l’analyse' : 'Lancer l’audit'}</button><button type="button" class="ds-btn" data-confirm-no>Annuler</button></div>
     </div>`;
     document.body.appendChild(el);

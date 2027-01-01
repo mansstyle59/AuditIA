@@ -35,7 +35,7 @@ export function followCard(client, { busy = false, error = '' } = {}) {
   if (!client) return '';
   const f = followOf(client), d = f.le ? new Date(f.le) : null;
   const date = d && !Number.isNaN(d.getTime()) ? ' le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
-  const hint = { '': 'Après votre rendez-vous, touchez « Présenté » : l’accueil vous proposera de relancer au bout de 7 jours.', presente: `Présenté${date}. La relance apparaît sur l’accueil 7 jours après.`, client: `Client${date}. L’accueil vous propose un nouvel audit quand le dernier a plus de 60 jours.`, refus: `Noté${date}. Ce commerce n’apparaît plus dans vos choses à faire.` }[f.etat];
+  const hint = { '': 'Après votre rendez-vous, touchez « Présenté » : l’accueil vous proposera de relancer au bout de 7 jours.', presente: `Présenté${date}. La relance apparaît sur l’accueil 7 jours après.`, client: `Client${date}. L’accueil vous propose un nouvel audit quand le dernier a plus de 60 jours.`, refus: `Noté${date}. Ce commerce ou cette entreprise n’apparaît plus dans vos choses à faire.` }[f.etat];
   return `<section class="ds-card ds-follow"><h2 class="ds-card__title"><span class="ds-tile ds-tile--sm ds-tile--green">${icon('chat')}</span><span>Où en êtes-vous ?</span></h2>
     <div class="ds-follow__btns" role="group" aria-label="Suivi commercial">${FOLLOW.map(([k, l]) => `<button type="button" class="ds-chip${f.etat === k ? ' is-on' : ''}" aria-pressed="${f.etat === k}" data-follow="${k}" data-follow-client="${e(client.id)}"${busy ? ' disabled' : ''}>${l}</button>`).join('')}</div>
     <p class="ds-hint" role="status">${busy ? 'Enregistrement…' : hint}</p>${error ? `<p class="ds-note ds-note--warn" role="alert">${e(error)}</p>` : ''}</section>`;

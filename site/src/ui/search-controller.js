@@ -80,7 +80,7 @@ export function createSearchController(ctx) {
     if (!sw || st.status === 'loading') return;
     const first = !st.rows.length, total = Math.min(CALLS_PER_PASS, sw.queue.length), before = sw.calls;
     const rows = () => sortProspects([...sw.found.values()].filter(keepTown(st.town)), clients());
-    const say = () => { s[slot].msg = `${rows().length} commerces trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
+    const say = () => { s[slot].msg = `${rows().length} commerces et entreprises trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
     s[slot] = { ...st, status: 'loading', more: !first, error: '', errKind: '', msg: 'Google est interrogé métier par métier…' };
     ctx.rerender(); if (first) showOut();
     try {

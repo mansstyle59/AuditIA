@@ -9,7 +9,7 @@ export function createFollowController(ctx) {
     const client = ctx.getData().clients.find(c => String(c.id) === String(id));
     if (!client || followOf(client).etat === etat) return;
     // Une analyse en cours réécrira la fiche à la fin : on attend pour ne pas perdre le suivi
-    if (ctx.runningClientId() != null && String(ctx.runningClientId()) === String(id)) { s = { id, busy: false, error: 'Analyse en cours pour ce commerce : notez le suivi dès qu’elle est terminée.' }; ctx.rerender(); return; }
+    if (ctx.runningClientId() != null && String(ctx.runningClientId()) === String(id)) { s = { id, busy: false, error: 'Analyse en cours pour ce commerce ou cette entreprise : notez le suivi dès qu’elle est terminée.' }; ctx.rerender(); return; }
     const user = ctx.getUser();
     s = { id, busy: true, error: '' }; ctx.rerender();
     try {

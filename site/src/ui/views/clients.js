@@ -9,7 +9,7 @@ const SORTS = [['urgence', 'Plus faibles'], ['recent', 'Récents'], ['nom', 'De 
 
 // Barre de recherche et de tri : reste en place quand les résultats changent
 export function clientsToolbarHtml(ui) {
-  const sort = `<label class="ds-field ds-sort"><span class="ds-sr-only">Trier les commerces</span><select class="ds-input" data-client-sort>${SORTS.map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  const sort = `<label class="ds-field ds-sort"><span class="ds-sr-only">Trier les commerces et entreprises</span><select class="ds-input" data-client-sort>${SORTS.map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   return `<div class="ds-toolbar">${searchField({ value: ui.q, placeholder: 'Nom, ville, métier…', label: 'Rechercher un commerce ou une entreprise', attrs: 'data-client-filter' })}${sort}</div>`;
 }
 
@@ -26,12 +26,12 @@ export function clientsResultsHtml(data, ui) {
   const list = rows.length ? `<ul class="ds-shoprows ds-shoprows--cols">${rows.map(r => clientRow(r)).join('')}</ul>`
     : emptyState({ title: 'Aucun commerce ni entreprise ici', text: ui.q ? `Rien pour « ${ui.q} » avec ces filtres.` : 'Aucun commerce ni entreprise à cette étape pour le moment.' });
   return `${stepStrip(all.count, { current: ui.step, attr: 'data-client-step' })}${more}
-    <p class="ds-countline" aria-live="polite"><span>${rows.length} commerce${rows.length > 1 ? 's' : ''}${filtered ? ` sur ${p.total}` : ''}</span>${filtered ? '<button type="button" class="ds-linkbtn" data-client-clear>Tout afficher</button>' : ''}</p>${list}`;
+    <p class="ds-countline" aria-live="polite"><span>${rows.length} commerce${rows.length > 1 ? 's et entreprises' : ' ou entreprise'}${filtered ? ` sur ${p.total}` : ''}</span>${filtered ? '<button type="button" class="ds-linkbtn" data-client-clear>Tout afficher</button>' : ''}</p>${list}`;
 }
 
 export function clientsView(data, ui) {
   const n = data.clients.length;
-  return `${pageBand({ title: n ? `${n} commerce${n > 1 ? 's' : ''} dans votre rue` : 'Votre rue est encore vide', text: n ? 'Où en est chacun, et quoi faire ensuite.' : 'Ajoutez votre premier commerce pour commencer.', shop: 'fleuriste', actions: btn({ label: 'Ajouter un commerce', variant: 'primary', ico: 'plus', attrs: 'data-nav="prospects"' }) })}
+  return `${pageBand({ title: n ? `${n > 1 ? n + ' commerces et entreprises' : '1 commerce ou entreprise'} dans votre rue` : 'Votre rue est encore vide', text: n ? 'Où en est chacun, et quoi faire ensuite.' : 'Ajoutez votre premier commerce ou votre première entreprise pour commencer.', shop: 'fleuriste', actions: btn({ label: 'Ajouter un commerce ou une entreprise', variant: 'primary', ico: 'plus', attrs: 'data-nav="prospects"' }) })}
     ${n ? clientsToolbarHtml(ui) : ''}
     <div class="ds-d-stack" id="clientsResults">${clientsResultsHtml(data, ui)}</div>`;
 }
