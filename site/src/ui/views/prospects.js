@@ -90,10 +90,11 @@ function sweepOut(n, src, s, clients, audits) {
   const test = (VIEWS.find(v => v[0] === s.view) || VIEWS[0])[2], all = n.rows.map((p, i) => [p, i]), list = all.filter(([p]) => test(p)), left = n.sweep.queue.length, stop = n.sweep.stop;
   const loading = n.status === 'loading';
   const why = { rate: 'Votre limite de 10 demandes par minute est atteinte : attendez une minute, puis continuez.', day: 'Votre limite de 150 demandes par jour est atteinte : la suite sera possible demain.', error: 'Google n’a pas répondu à certaines demandes : continuez pour les reprendre.' }[stop] || 'Certains secteurs comptent plus de 20 commerces et entreprises : il faut les découper pour tout voir.';
-  const hint = `<p class="ds-hint">${plural(Math.min(9, left), 'demande')} à Google, sur ${left} en attente. Choisir un seul métier va plus vite.</p>`;
+  const etaTxt = left <= 9 ? 'moins d’1 minute' : `~${Math.ceil(left / 9)} min`;
+  const hint = `<p class="ds-hint">${plural(Math.min(9, left), 'demande')} à Google, sur ${left} en attente · fin estimée : ${etaTxt}. Choisir un seul métier va plus vite.</p>`;
   const suite = loading || stop === 'day' ? ''
     : s.auto
-      ? (stop === 'rate' ? '' : `<p class="ds-hint" role="status">La recherche continue toute seule : prochain envoi dans ~${s.autoIn || 5} s (limite Google : 10 demandes par minute).</p>`) + btn({ label: 'Mettre en pause', block: true, ico: 'clock', attrs: 'data-ps-autopause' }) + hint
+      ? (stop === 'rate' ? '' : `<p class="ds-hint" role="status">La recherche continue toute seule : prochain envoi dans ~${s.autoIn || 5} s, fin estimée dans ${etaTxt} (limite Google : 10 demandes par minute).</p>`) + btn({ label: 'Mettre en pause', block: true, ico: 'clock', attrs: 'data-ps-autopause' }) + hint
       : btn({ label: 'Continuer la recherche', variant: 'primary', block: true, ico: 'refresh', attrs: 'data-ps-continue' }) + btn({ label: 'Laisser continuer tout seul', block: true, attrs: 'data-ps-autoplay' }) + hint;
   const rest = left || loading ? `<div class="ds-card ds-more"><b>${loading ? 'Recherche en cours' : 'La liste n’est pas encore complète'}</b><p class="ds-hint" role="status" data-ps-progress>${escHtml(loading ? n.msg : why)}</p>${suite}</div>`
     : `<p class="ds-note ds-note--ok" role="status">Liste complète : tous les secteurs ont été explorés${n.sweep.dense ? ', sauf quelques rues très denses' : ''}.</p>`;

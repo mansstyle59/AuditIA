@@ -88,8 +88,8 @@ export function createSearchController(ctx) {
     if (!sw || st.status === 'loading') return;
     const first = !st.rows.length, total = Math.min(CALLS_PER_PASS, sw.queue.length), before = sw.calls;
     const rows = () => sortProspects([...sw.found.values()].filter(keepTown(st.town)), clients());
-    const say = () => { callTimes.push(Date.now()); s[slot].msg = `${rows().length} commerces et entreprises trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
-    s[slot] = { ...st, status: 'loading', more: !first, error: '', errKind: '', msg: 'Google est interrogé métier par métier…' };
+    const say = () => { callTimes.push(Date.now()); const leftCalls = sw.queue.length + Math.max(0, total - (sw.calls - before)); const eta = first ? '' : ` · fin estimée : ${leftCalls <= 9 ? 'moins d’1 minute' : '~' + Math.ceil(leftCalls / 9) + ' min'}`; s[slot].msg = `${rows().length} commerces et entreprises trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}${eta}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
+    s[slot] = { ...st, status: 'loading', more: !first, error: '', errKind: '', msg: first ? 'Google est interrogé métier par métier… Les résultats arrivent au fur et à mesure ; la liste complète prend en général 1 à 3 minutes.' : 'Google est interrogé métier par métier…' };
     ctx.rerender(); if (first) showOut();
     try {
       await runPass(getClient, sw, { onProgress: () => { if (live(g) && s[slot].sweep === sw) say(); }, alive: () => live(g) });
