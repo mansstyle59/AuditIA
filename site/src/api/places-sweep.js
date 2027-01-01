@@ -68,6 +68,19 @@ export async function runPass(getClient, sweep, { page = nearbyPage, onProgress 
   return sweep;
 }
 
+// Commune où se trouve une position (géocodage inverse, service public geo.api.gouv.fr). null si aucune.
+export async function communeAt(lat, lng, get = fetch) {
+  const u = new URL('https://geo.api.gouv.fr/communes');
+  u.searchParams.set('lat', String(lat)); u.searchParams.set('lon', String(lng));
+  u.searchParams.set('fields', 'nom,code'); u.searchParams.set('limit', '1');
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await get(u.toString(), { signal: c.signal }); if (!r.ok) return null;
+    const list = await r.json();
+    return Array.isArray(list) && list[0] && list[0].nom ? list[0].nom : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+
 // Commune française (service public geo.api.gouv.fr) : centre et rayon qui la couvre. null si elle est inconnue.
 export async function findTown(input, get = fetch) {
   const cp = (String(input).match(/\b\d{5}\b/) || [])[0], name = String(input).replace(/\d+|[()]/g, ' ').trim();

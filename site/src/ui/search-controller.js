@@ -4,7 +4,7 @@
 // Si la clé n'est pas configurée côté serveur, le proxy répond 424 : l'erreur est affichée avec errKind 'config'.
 import { PlacesError, searchText, autocomplete, placeDetails, getBrowserPosition } from '../api/places.js';
 import { parseTarget, sortProspects, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene, TEXT_JOBS } from '../data/places-search.js';
-import { startSweep, runPass, findTown, CALLS_PER_PASS } from '../api/places-sweep.js';
+import { startSweep, runPass, findTown, communeAt, CALLS_PER_PASS } from '../api/places-sweep.js';
 import { cleanSiret, isValidSiret, searchSirene, searchAnnuaire } from '../api/sirene.js';
 import { createAuditSources } from '../api/audit-sources.js';
 import { norm } from '../core/utils.js';
@@ -13,7 +13,7 @@ import { prospectsView, outHtml, noticeHtml } from './views/prospects.js';
 
 const fresh = () => ({
   tab: 'nl', key: { status: 'idle', error: '' }, notice: null, adding: false, last: null,
-  guide: { job: '', city: null }, near: { job: '', km: 5 }, view: '', shown: 30,
+  guide: { job: '', city: null }, near: { job: '', km: 5 }, view: '', shown: 30, auto: true, autoIn: 0,
   nl: { q: '', status: 'idle', rows: [], parsed: null, raw: 0, removed: 0, error: '', errKind: '', sweep: null, where: '', msg: '' },
   nearby: { status: 'idle', rows: [], raw: 0, error: '', errKind: '', city: '', msg: '', sweep: null, where: '' },
   siret: { q: '', status: 'idle', business: null, googleRows: [], error: '' },
@@ -29,6 +29,8 @@ const msgOf = e => (e instanceof PlacesError ? e.message : 'Une erreur est surve
 export function createSearchController(ctx) {
   let s = fresh();
   let gen = 0;          // change à chaque réinitialisation : une réponse tardive est ignorée
+  let autoTimer = null; // reprise automatique du balayage en attente
+  const callTimes = []; // horodatages des demandes Google, pour respecter la limite de 10 par minute
   let acSeq = 0;
   let acTimer = null;
 
@@ -57,24 +59,27 @@ export function createSearchController(ctx) {
   }
 
   // ----- recherche en langage naturel -----
-  async function runNl(q) {
+  // Recherche texte précise (métiers sans catégorie Google) : un seul envoi, au plus 20 fiches.
+  async function runTextInto(slot, q) {
     const text = String(q || '').trim();
     if (!text) return;
-    s.nl.q = text; s.last = { type: 'nl', arg: text }; s.notice = null;
+    if (slot === 'nl') s.nl.q = text;
+    s.last = { type: 'text', slot, arg: text }; s.notice = null;
     const g = gen, parsed = parseTarget(text); s.view = ''; s.shown = 30;
-    s.nl = { ...s.nl, status: 'loading', rows: [], parsed, sweep: null, msg: '', error: '', errKind: '' };
+    s[slot] = { ...s[slot], status: 'loading', rows: [], parsed, sweep: null, msg: '', error: '', errKind: '' };
     ctx.rerender();
     try {
       const raw = await searchText(getClient, parsed);
       if (!live(g)) return;
       const f = applyFilters(raw, parsed);
-      s.nl = { ...s.nl, status: 'done', rows: sortProspects(f.rows, clients()), raw: raw.length, removed: f.removed, parsed };
+      s[slot] = { ...s[slot], status: 'done', rows: sortProspects(f.rows, clients()), raw: raw.length, removed: f.removed, parsed };
     } catch (e) {
       if (!live(g)) return;
-      s.nl = { ...s.nl, status: 'error', errKind: kindOf(e), error: msgOf(e) };
+      s[slot] = { ...s[slot], status: 'error', errKind: kindOf(e), error: msgOf(e) };
     }
     ctx.rerender(); showOut();
   }
+  const runNl = q => runTextInto('nl', q);
 
   // ----- recherche complète d'une zone (ville choisie ou position) : slot = 'nl' ou 'nearby' -----
   const keepTown = town => p => !town || !p.city || norm(p.city) === norm(town);
@@ -83,20 +88,41 @@ export function createSearchController(ctx) {
     if (!sw || st.status === 'loading') return;
     const first = !st.rows.length, total = Math.min(CALLS_PER_PASS, sw.queue.length), before = sw.calls;
     const rows = () => sortProspects([...sw.found.values()].filter(keepTown(st.town)), clients());
-    const say = () => { s[slot].msg = `${rows().length} commerces et entreprises trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
+    const say = () => { callTimes.push(Date.now()); s[slot].msg = `${rows().length} commerces et entreprises trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
     s[slot] = { ...st, status: 'loading', more: !first, error: '', errKind: '', msg: 'Google est interrogé métier par métier…' };
     ctx.rerender(); if (first) showOut();
     try {
       await runPass(getClient, sw, { onProgress: () => { if (live(g) && s[slot].sweep === sw) say(); }, alive: () => live(g) });
       if (!live(g) || s[slot].sweep !== sw) return;
       s[slot] = { ...s[slot], status: 'done', more: false, rows: rows(), raw: sw.found.size, removed: 0, parsed: null };
+      scheduleAuto(slot, sw, g);
     } catch (e) {
       if (!live(g) || s[slot].sweep !== sw) return;
       s[slot] = { ...s[slot], status: 'error', more: false, errKind: kindOf(e), error: msgOf(e) };
     }
     ctx.rerender(); if (first) showOut();
   }
+  // Reprise automatique : le balayage continue tout seul, au rythme permis par la limite Google
+  // (10 demandes par minute). Bouton « Mettre en pause » dans la carte de progression.
+  function stopAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } s.autoIn = 0; }
+  function scheduleAuto(slot, sw, g) {
+    stopAuto();
+    if (!s.auto || !sw.queue.length || sw.stop === 'day' || s[slot].sweep !== sw) return;
+    const now = Date.now();
+    while (callTimes.length && callTimes[0] < now - 62000) callTimes.shift();
+    let delay = 2500;
+    if (sw.stop === 'rate') delay = 60000;
+    else if (callTimes.length >= 9) delay = Math.max(4000, callTimes[callTimes.length - 9] + 62000 - now);
+    s.autoIn = Math.ceil(Math.min(delay, 65000) / 1000);
+    autoTimer = setTimeout(() => {
+      autoTimer = null;
+      if (!live(g) || !s.auto || s[slot].sweep !== sw || s.tab !== slot) return;
+      pass(slot);
+    }, delay);
+  }
+
   function begin(slot, zone, where, town = '') {
+    stopAuto();
     s.view = ''; s.shown = 30; s.notice = null; s.last = { type: 'sweep', slot, zone, where, town };
     s[slot] = { ...s[slot], status: 'idle', rows: [], sweep: startSweep(zone), where, town };
     return pass(slot);
@@ -104,7 +130,7 @@ export function createSearchController(ctx) {
 
   async function runCity(slot, city, job) {
     // Métiers sans catégorie Google (TEXT_JOBS) : la recherche texte est la seule précise.
-    if (slot === 'nl' && job && TEXT_JOBS.includes(job)) return runNl(`${job} ${city}`);
+    if (job && TEXT_JOBS.includes(job)) return runTextInto(slot, `${job} ${city}`);
     const g = gen;
     s.last = { type: 'city', slot, city, job };
     s[slot] = { ...s[slot], status: 'loading', more: false, rows: [], sweep: null, msg: 'Localisation de la ville…', error: '', errKind: '' };
@@ -130,6 +156,11 @@ export function createSearchController(ctx) {
     try {
       const pos = await getBrowserPosition();
       if (!live(g)) return;
+      if (job && TEXT_JOBS.includes(job)) {
+        const c = await communeAt(pos.latitude, pos.longitude);
+        if (!live(g)) return;
+        if (c) { s.nearby = { ...s.nearby, town: c, where: `près de ${c}` }; return runTextInto('nearby', `${job} ${c}`); }
+      }
       return begin('nearby', { lat: pos.latitude, lng: pos.longitude, radius: km * 1000, job }, `à moins de ${km} km`);
     } catch (e) {
       if (!live(g)) return;
@@ -324,14 +355,16 @@ export function createSearchController(ctx) {
   function rowsFor(src) { return src === 'nearby' ? s.nearby.rows : src === 'siret' ? s.siret.googleRows : s.nl.rows; }
 
   return {
-    reset() { gen++; acSeq++; clearTimeout(acTimer); s = fresh(); },
+    reset() { gen++; acSeq++; clearTimeout(acTimer); clearTimeout(autoTimer); autoTimer = null; s = fresh(); },
     html() { return prospectsView(s, clients(), ctx.getAudits ? ctx.getAudits() : []); },
     // appelé après chaque rendu de la section
     mounted() { ensureKey(); },
     onClick(t) {
       const tab = t.closest('[data-ps-tab]');
-      if (tab) { s.tab = tab.dataset.psTab; s.notice = null; ctx.rerender(); return true; }
+      if (tab) { stopAuto(); s.tab = tab.dataset.psTab; s.notice = null; ctx.rerender(); return true; }
       if (t.closest('[data-ps-continue]')) { pass(s.tab === 'nearby' ? 'nearby' : 'nl'); return true; }
+      if (t.closest('[data-ps-autopause]')) { s.auto = false; stopAuto(); refresh(); return true; }
+      if (t.closest('[data-ps-autoplay]')) { s.auto = true; refresh(); pass(s.tab === 'nearby' ? 'nearby' : 'nl'); return true; }
       if (t.closest('[data-ps-showmore]')) { s.shown += 30; refresh(); return true; }
       const vw = t.closest('[data-ps-view]');
       if (vw) { s.view = vw.dataset.psView; s.shown = 30; refresh(); return true; }
@@ -343,7 +376,7 @@ export function createSearchController(ctx) {
       if (t.closest('[data-ps-keyretry]')) { s.key = { status: 'idle', error: '' }; ensureKey(); ctx.rerender(); return true; }
       if (t.closest('[data-ps-retry]')) {
         const l = s.last || { type: s.tab };
-        if (l.type === 'city') runCity(l.slot, l.city, l.job); else if (l.type === 'sweep') begin(l.slot, l.zone, l.where, l.town); else if (l.type === 'nearby') runNearby(); else if (l.type === 'siret') runSiret(l.arg); else if (l.type === 'annuaire') runAnnuaire(); else runNl(l.arg || s.nl.q);
+        if (l.type === 'city') runCity(l.slot, l.city, l.job); else if (l.type === 'sweep') begin(l.slot, l.zone, l.where, l.town); else if (l.type === 'nearby') runNearby(); else if (l.type === 'siret') runSiret(l.arg); else if (l.type === 'annuaire') runAnnuaire(); else if (l.type === 'text') runTextInto(l.slot, l.arg); else runNl(l.arg || s.nl.q);
         return true;
       }
       const soc = t.closest('[data-ps-social]');

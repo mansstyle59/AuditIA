@@ -90,7 +90,12 @@ function sweepOut(n, src, s, clients, audits) {
   const test = (VIEWS.find(v => v[0] === s.view) || VIEWS[0])[2], all = n.rows.map((p, i) => [p, i]), list = all.filter(([p]) => test(p)), left = n.sweep.queue.length, stop = n.sweep.stop;
   const loading = n.status === 'loading';
   const why = { rate: 'Votre limite de 10 demandes par minute est atteinte : attendez une minute, puis continuez.', day: 'Votre limite de 150 demandes par jour est atteinte : la suite sera possible demain.', error: 'Google n’a pas répondu à certaines demandes : continuez pour les reprendre.' }[stop] || 'Certains secteurs comptent plus de 20 commerces et entreprises : il faut les découper pour tout voir.';
-  const rest = left || loading ? `<div class="ds-card ds-more"><b>${loading ? 'Recherche en cours' : 'La liste n’est pas encore complète'}</b><p class="ds-hint" role="status" data-ps-progress>${escHtml(loading ? n.msg : why)}</p>${loading || stop === 'day' ? '' : btn({ label: 'Continuer la recherche', variant: 'primary', block: true, ico: 'refresh', attrs: 'data-ps-continue' }) + `<p class="ds-hint">${plural(Math.min(9, left), 'demande')} à Google, sur ${left} en attente. Choisir un seul métier va plus vite.</p>`}</div>`
+  const hint = `<p class="ds-hint">${plural(Math.min(9, left), 'demande')} à Google, sur ${left} en attente. Choisir un seul métier va plus vite.</p>`;
+  const suite = loading || stop === 'day' ? ''
+    : s.auto
+      ? (stop === 'rate' ? '' : `<p class="ds-hint" role="status">La recherche continue toute seule : prochain envoi dans ~${s.autoIn || 5} s (limite Google : 10 demandes par minute).</p>`) + btn({ label: 'Mettre en pause', block: true, ico: 'clock', attrs: 'data-ps-autopause' }) + hint
+      : btn({ label: 'Continuer la recherche', variant: 'primary', block: true, ico: 'refresh', attrs: 'data-ps-continue' }) + btn({ label: 'Laisser continuer tout seul', block: true, attrs: 'data-ps-autoplay' }) + hint;
+  const rest = left || loading ? `<div class="ds-card ds-more"><b>${loading ? 'Recherche en cours' : 'La liste n’est pas encore complète'}</b><p class="ds-hint" role="status" data-ps-progress>${escHtml(loading ? n.msg : why)}</p>${suite}</div>`
     : `<p class="ds-note ds-note--ok" role="status">Liste complète : tous les secteurs ont été explorés${n.sweep.dense ? ', sauf quelques rues très denses' : ''}.</p>`;
   const cards = list.slice(0, s.shown).map(([p, i]) => placeCard(p, i, src, clients, s.adding, audits, s.social, src === 'nearby' ? s.near.job : s.guide.job)).join('');
   return `<p class="ds-countline" aria-live="polite"><span><b>${n.rows.length} résultat${n.rows.length > 1 ? 's' : ''}</b> ${escHtml(n.where)}, le meilleur potentiel d’abord</span></p>
@@ -173,6 +178,10 @@ function nearbyOut(s, clients, audits) {
     <label class="ds-field"><span class="ds-field__label">Ville</span><input class="ds-input" name="city" type="text" autocomplete="off" maxlength="80" placeholder="Ex. Narbonne" value="${escHtml(n.city)}"></label>
     <div class="ds-d-actions">${btn({ label: 'Chercher dans cette ville', variant: 'primary', type: 'submit' })}${btn({ label: 'Réessayer la localisation', attrs: 'data-ps-nearby' })}</div></form>`;
   if (denied) return city;
+  if (n.status === 'done' && !n.sweep) {
+    if (!n.rows.length) return emptyState({ title: 'Aucun résultat', text: 'Aucun établissement ne correspond autour de vous. Essayez un rayon plus large, ou cherchez par ville.' });
+    return `<p class="ds-row__meta" aria-live="polite">${n.rows.length} établissement${n.rows.length > 1 ? 's' : ''} trouvé${n.rows.length > 1 ? 's' : ''}${n.town ? ' près de ' + escHtml(n.town) : ''}, le meilleur potentiel d’abord</p>` + resultsList(n.rows, 'nearby', clients, s.adding, audits, s.social, s.near.job);
+  }
   return goodProspect();
 }
 

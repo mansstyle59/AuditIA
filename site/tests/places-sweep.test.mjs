@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startSweep, runPass, splitZone, findTown, JOB_TYPES, FAMILIES } from '../src/api/places-sweep.js';
+import { startSweep, runPass, splitZone, findTown, communeAt, JOB_TYPES, FAMILIES } from '../src/api/places-sweep.js';
 import { JOBS, TEXT_JOBS } from '../src/data/places-search.js';
 import { parseNaturalLanguageTarget } from '../src/api/places-model.js';
 import { PlacesError } from '../src/api/places.js';
@@ -37,6 +37,13 @@ test('ville : centre, rayon et département ; inconnue : null', async () => {
   const get = async () => ({ ok: true, json: async () => [{ nom: 'Narbonne', centre: { coordinates: [3.0337, 43.1493] }, surface: 17477, codeDepartement: '11' }] });
   const t = await findTown('narbonne', get); assert.equal(t.name, 'Narbonne'); assert.equal(t.lat, 43.1493); assert.ok(t.radius > 7500 && t.radius <= 12000);
   assert.equal(await findTown('Zzz', get), null);
+});
+
+test('communeAt retrouve la commune d’une position, null si le service ne répond pas', async () => {
+  const get = async () => ({ ok: true, json: async () => [{ nom: 'Azille', code: '11022' }] });
+  assert.equal(await communeAt(43.2763, 2.6581, get), 'Azille');
+  assert.equal(await communeAt(43.2763, 2.6581, async () => ({ ok: false, json: async () => [] })), null);
+  assert.equal(await communeAt(43.2763, 2.6581, async () => { throw new Error('réseau'); }), null);
 });
 
 // Types filtrables officiels (Table A, Places API New) parmi ceux qu'AuditIA utilise — vérifiés sur la doc
