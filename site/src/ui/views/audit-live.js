@@ -61,7 +61,7 @@ export function liveHtml(snap) {
       <span class="ds-count ds-count--lim"><b>${c.limited}</b> indisponible${c.limited > 1 ? 's' : ''}</span>
     </div>
     ${err}
-    ${snap.hasWeb ? '' : '<p class="ds-row__meta">Ce commerce n’a pas de site web : 5 sources liées au site sont sans objet et ne comptent pas dans la progression.</p>'}
+    ${snap.hasWeb ? '' : '<p class="ds-row__meta">Ce commerce ou cette entreprise n’a pas de site web : 5 sources liées au site sont sans objet et ne comptent pas dans la progression.</p>'}
     <ul class="ds-srcs" aria-label="Sources">${snap.sources.map(sourceRow).join('')}</ul>
     ${facts}
     ${running ? '<p class="ds-row__meta">Vous pouvez quitter cet écran : l’analyse continue et le dossier se met à jour à la fin.</p>' : ''}

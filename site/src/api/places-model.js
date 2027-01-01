@@ -59,6 +59,23 @@ export function parseNaturalLanguageTarget(raw){
         {re:/\b(pharmacie|pharmacies)\b/i,type:'pharmacy'},
         {re:/\b(salle de sport|salles de sport|fitness)\b/i,type:'gym'},
         {re:/\b(café|cafés|cafe|cafes)\b/i,type:'cafe'},
+        {re:/\b(pâtisserie|pâtisseries|patisserie|patisseries)\b/i,type:'bakery'},
+        {re:/\b(barbier|barbiers)\b/i,type:'barber_shop'},
+        {re:/\b(onglerie|ongleries)\b/i,type:'nail_salon'},
+        {re:/\b(boucherie|boucheries)\b/i,type:'butcher_shop'},
+        {re:/\b(épicerie|épiceries|epicerie|epiceries)\b/i,type:'grocery_store'},
+        {re:/\b(traiteur|traiteurs)\b/i,type:'meal_takeaway'},
+        {re:/\b(peintre|peintres)\b/i,type:'painter'},
+        {re:/\b(maçon|maçons|macon|macons|maçonnerie)\b/i,type:'general_contractor'},
+        {re:/\b(menuisier|menuisiers|menuiserie)\b/i,type:'general_contractor'},
+        {re:/\b(couvreur|couvreurs)\b/i,type:'roofing_contractor'},
+        {re:/\b(serrurier|serruriers)\b/i,type:'locksmith'},
+        {re:/\b(vétérinaire|vétérinaires|veterinaire|veterinaires)\b/i,type:'veterinary_care'},
+        {re:/\b(bijouterie|bijouteries|joaillerie)\b/i,type:'jewelry_store'},
+        {re:/\b(pressing|pressings)\b/i,type:'laundry'},
+        {re:/\b(déménageur|déménageurs|demenageur|demenageurs|déménagement)\b/i,type:'moving_company'},
+        {re:/\b(carrossier|carrossiers|carrosserie)\b/i,type:'car_repair'},
+        {re:/\b(gîte|gîtes|gite|gites|chambre d’hôtes|chambres d’hôtes)\b/i,type:'lodging'},
         {re:/\b(avocat|avocats|cabinet d'avocats)\b/i,type:'lawyer'}
       ];
       const matched=rules.find(r=>r.re.test(low));

@@ -22,7 +22,7 @@ export const EDITABLE_KEYS = EDITABLE.map(f => f.key);
 // Intégrations : seules Places et PageSpeed sont raccordées aux analyses de la nouvelle interface.
 // Les autres clés peuvent être enregistrées ici, mais leur présence ne signifie pas que le connecteur est déjà activé.
 export const API_SERVICES = [
-  { column: 'google_places_api_key', label: 'Google Places', role: 'Recherche, coordonnées et détails des commerces.', group: 'core', used: true, secret: true, url: 'https://console.cloud.google.com/google/maps-apis/credentials', link: 'Gérer la clé Google Cloud' },
+  { column: 'google_places_api_key', label: 'Google Places', role: 'Recherche, coordonnées et détails des commerces et entreprises.', group: 'core', used: true, secret: true, url: 'https://console.cloud.google.com/google/maps-apis/credentials', link: 'Gérer la clé Google Cloud' },
   { column: 'pagespeed_api_key', label: 'PageSpeed Insights', role: 'Mesure des performances et indicateurs Lighthouse.', group: 'core', used: true, secret: true, url: 'https://console.cloud.google.com/apis/library/pagespeedonline.googleapis.com', link: 'Activer PageSpeed Insights' },
   { column: 'google_maps_api_key', label: 'Google Maps', role: 'Clé conservée pour une future carte interactive.', group: 'other', used: false, secret: true, url: 'https://console.cloud.google.com/google/maps-apis/credentials', link: 'Gérer la clé Google Maps' },
   { column: 'bing_webmaster_api_key', label: 'Bing Webmaster Tools', role: 'Données de visibilité Bing — connecteur non activé dans cette version.', group: 'other', used: false, secret: true, url: 'https://www.bing.com/webmasters/', link: 'Ouvrir Bing Webmaster Tools' },

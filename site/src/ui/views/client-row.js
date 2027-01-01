@@ -10,7 +10,7 @@ const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
 // Bouton unique de la ligne : la prochaine chose à faire pour ce commerce
 export function stepButton({ client, stat, step }) {
   const at = step.kind === 'launch' ? `data-audit-launch="${e(client.id)}"` : step.kind === 'audit' && stat.lastId ? `data-open-audit="${e(stat.lastId)}"` : `data-open-client="${e(client.id)}"`;
-  return `<button type="button" class="ds-btn${step.todo ? ' ds-btn--soft' : ''}" ${at} aria-label="${e(step.action + ' : ' + (client.name || 'commerce'))}">${e(step.action)}</button>`;
+  return `<button type="button" class="ds-btn${step.todo ? ' ds-btn--soft' : ''}" ${at} aria-label="${e(step.action + ' : ' + (client.name || 'ce commerce ou cette entreprise'))}">${e(step.action)}</button>`;
 }
 
 export function shopRow({ client, stat, open, note = '', noteTone = '', right = null, actions = '', more = '' }) {

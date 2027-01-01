@@ -7,12 +7,12 @@ import { clientRow, stepStrip, deltaHtml } from './client-row.js';
 import { heroBand } from './hero.js';
 import { escHtml } from '../../core/utils.js';
 
-const welcome = () => heroBand() + emptyState({ title: 'Bienvenue sur AuditIA', text: 'Trois étapes : trouvez un commerce, lancez son audit, présentez-lui le résultat.' });
+const welcome = () => heroBand() + emptyState({ title: 'Bienvenue sur AuditIA', text: 'Trois étapes : trouvez un commerce ou une entreprise, lancez son audit, présentez-lui le résultat.' });
 
 const LEVELS = { low: 'moins de 50', good: '50 à 74', top: '75 et plus', none: 'pas de score' };
 function streetCard(data) {
   const p = portfolio(data.clients, data.audits);
-  return card({ title: 'Votre rue', body: `<div class="ds-mix"><p class="ds-mix__avg"><b>${p.avg == null ? '–' : p.avg}</b><span>${p.avg == null ? 'Le score moyen apparaît après un premier audit.' : 'sur 100, score moyen de vos commerces'}</span></p>
+  return card({ title: 'Votre rue', body: `<div class="ds-mix"><p class="ds-mix__avg"><b>${p.avg == null ? '–' : p.avg}</b><span>${p.avg == null ? 'Le score moyen apparaît après un premier audit.' : 'sur 100, score moyen de vos commerces et entreprises'}</span></p>
     <div class="ds-mix__bar" aria-hidden="true">${p.tiers.filter(x => x[2]).map(([k, , n]) => `<i class="is-${k}" style="flex-grow:${n}"></i>`).join('')}</div>
     <div class="ds-mix__legend">${p.tiers.map(([k, label, n]) => `<button type="button" data-goto-tier="${k}"${n ? '' : ' disabled'}><i class="is-${k}"></i><span>${label}<small>${LEVELS[k]}</small></span><b>${n}</b></button>`).join('')}</div></div>` });
 }
@@ -28,7 +28,7 @@ function home(data, { max, shops, withReload }) {
   const p = pipeline(data.clients, data.audits), rest = p.todo.length - max;
   const todo = p.todo.length
     ? `<ul class="ds-shoprows">${p.todo.slice(0, max).map(r => clientRow(r, true)).join('')}</ul>${rest > 0 ? btn({ label: `Voir ${rest > 1 ? `les ${rest} autres` : 'le suivant'}`, block: true, attrs: 'data-goto-step=""' }) : ''}`
-    : `<div class="ds-card"><p>Aucune relance, aucun audit en attente. Trouvez un nouveau commerce pour continuer.</p></div>`;
+    : `<div class="ds-card"><p>Aucune relance, aucun audit en attente. Trouvez un nouveau commerce ou une nouvelle entreprise pour continuer.</p></div>`;
   return `${heroBand({ withReload, clients: data.clients, audits: data.audits, max: shops, todo: p.todo.length, first: firstAction(p.todo) })}
     ${stepStrip(p.count, { attr: 'data-goto-step' })}
     <div class="ds-d-split"><section class="ds-d-stack"><h2 class="ds-section-title ds-section-title--flush">À faire maintenant</h2>${todo}</section>

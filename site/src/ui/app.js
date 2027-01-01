@@ -278,7 +278,7 @@ async function removeClient(button) {
   const id = button.dataset.clientDelete, c = state.data.clients.find(x => String(x.id) === id);
   if (!c) return;
   const running = audits.snapshot();
-  if (running && running.status === 'running' && String(running.clientId) === id) { window.alert('Une analyse est en cours pour ce commerce. Attendez sa fin avant de le supprimer.'); return; }
+  if (running && running.status === 'running' && String(running.clientId) === id) { window.alert('Une analyse est en cours pour ce commerce ou cette entreprise. Attendez sa fin avant de le supprimer.'); return; }
   const n = state.data.audits.filter(a => String(a.client_id) === id).length;
   if (!window.confirm(`Supprimer « ${c.name} » ? C’est définitif.${n ? (n > 1 ? `\n\nSes ${n} audits sont supprimés aussi.` : '\n\nSon audit est supprimé aussi.') : ''}`)) return;
   const user = state.user;
@@ -290,7 +290,7 @@ async function removeClient(button) {
     state.view = 'clients'; state.clientId = null; renderWorkspace(); window.scrollTo(0, 0);
   } catch (err) {
     busy(button, false);
-    window.alert('Le commerce n’a pas été supprimé. Vérifiez votre connexion, puis réessayez.');
+    window.alert('La fiche n’a pas été supprimée. Vérifiez votre connexion, puis réessayez.');
   }
 }
 

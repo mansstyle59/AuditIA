@@ -59,14 +59,14 @@ const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 function sweepOut(n, src, s, clients, audits) {
   const test = (VIEWS.find(v => v[0] === s.view) || VIEWS[0])[2], all = n.rows.map((p, i) => [p, i]), list = all.filter(([p]) => test(p)), left = n.sweep.queue.length, stop = n.sweep.stop;
   const loading = n.status === 'loading';
-  const why = { rate: 'Votre limite de 10 demandes par minute est atteinte : attendez une minute, puis continuez.', day: 'Votre limite de 150 demandes par jour est atteinte : la suite sera possible demain.', error: 'Google n’a pas répondu à certaines demandes : continuez pour les reprendre.' }[stop] || 'Certains secteurs ont plus de 20 commerces : il faut les découper pour tout voir.';
+  const why = { rate: 'Votre limite de 10 demandes par minute est atteinte : attendez une minute, puis continuez.', day: 'Votre limite de 150 demandes par jour est atteinte : la suite sera possible demain.', error: 'Google n’a pas répondu à certaines demandes : continuez pour les reprendre.' }[stop] || 'Certains secteurs comptent plus de 20 commerces et entreprises : il faut les découper pour tout voir.';
   const rest = left || loading ? `<div class="ds-card ds-more"><b>${loading ? 'Recherche en cours' : 'La liste n’est pas encore complète'}</b><p class="ds-hint" role="status" data-ps-progress>${escHtml(loading ? n.msg : why)}</p>${loading || stop === 'day' ? '' : btn({ label: 'Continuer la recherche', variant: 'primary', block: true, ico: 'refresh', attrs: 'data-ps-continue' }) + `<p class="ds-hint">${plural(Math.min(9, left), 'demande')} à Google, sur ${left} en attente. Choisir un seul métier va plus vite.</p>`}</div>`
     : `<p class="ds-note ds-note--ok" role="status">Liste complète : tous les secteurs ont été explorés${n.sweep.dense ? ', sauf quelques rues très denses' : ''}.</p>`;
   const cards = list.slice(0, s.shown).map(([p, i]) => placeCard(p, i, src, clients, s.adding, audits)).join('');
-  return `<p class="ds-countline" aria-live="polite"><span><b>${plural(n.rows.length, 'commerce')}</b> ${escHtml(n.where)}, le meilleur potentiel d’abord</span></p>
+  return `<p class="ds-countline" aria-live="polite"><span><b>${n.rows.length} résultat${n.rows.length > 1 ? 's' : ''}</b> ${escHtml(n.where)}, le meilleur potentiel d’abord</span></p>
     ${rest}<div class="ds-chips" role="group" aria-label="Trier les résultats">${VIEWS.map(([k, l, f]) => `<button type="button" class="ds-chip${s.view === k ? ' is-on' : ''}" data-ps-view="${k}" aria-pressed="${s.view === k}">${l} <b>${n.rows.filter(f).length}</b></button>`).join('')}</div>
-    ${list.length ? `<div class="ds-places">${cards}</div>` : emptyState({ title: 'Aucun résultat', text: n.rows.length ? 'Aucun commerce dans ce tri.' : 'Google ne connaît aucun commerce de ce type ici.' })}
-    ${list.length > s.shown ? btn({ label: `Afficher ${Math.min(30, list.length - s.shown)} commerces de plus`, block: true, attrs: 'data-ps-showmore' }) : ''}`;
+    ${list.length ? `<div class="ds-places">${cards}</div>` : emptyState({ title: 'Aucun résultat', text: n.rows.length ? 'Aucun résultat dans ce tri.' : 'Google ne connaît aucun commerce ni entreprise de ce type ici.' })}
+    ${list.length > s.shown ? btn({ label: `Afficher ${Math.min(30, list.length - s.shown)} résultats de plus`, block: true, attrs: 'data-ps-showmore' }) : ''}`;
 }
 const loadingOut = n => `<div class="ds-card ds-empty"><span class="ds-spinner" aria-hidden="true"></span><p class="ds-empty__text" role="status" data-ps-progress>${escHtml(n.msg || 'Recherche en cours…')}</p></div>`;
 
@@ -83,13 +83,13 @@ function failure(kind, message, retry) {
 }
 
 // ---------- onglet 1 : recherche en langage naturel ----------
-const jobSelect = (cur, attr) => `<label class="ds-field"><span class="ds-field__label">Quel métier ?</span><select class="ds-input" name="job" ${attr}><option value="">Tous les commerces</option>${JOBS.map(j => `<option${cur === j ? ' selected' : ''}>${escHtml(j)}</option>`).join('')}</select></label>`;
+const jobSelect = (cur, attr) => `<label class="ds-field"><span class="ds-field__label">Quel métier ?</span><select class="ds-input" name="job" ${attr}><option value="">Tous les commerces et entreprises</option>${JOBS.map(j => `<option${cur === j ? ' selected' : ''}>${escHtml(j)}</option>`).join('')}</select></label>`;
 function nlForm(s, clients) {
   const g = s.guide, cities = topCities(clients), city = g.city == null ? cities[0] || '' : g.city, busy = s.nl.status === 'loading';
   return `<form class="ds-card ds-psearch" id="psGuideForm" novalidate>
     <div class="ds-form-grid">${jobSelect(g.job, 'data-psg="job"')}
     <label class="ds-field"><span class="ds-field__label">Dans quelle ville ?</span><input class="ds-input" name="city" type="text" autocomplete="off" maxlength="80" placeholder="Nom ou code postal" value="${escHtml(city)}" data-psg="city"></label></div>
-    ${cities.length > 1 ? `<div class="ds-chips" role="group" aria-label="Villes de vos commerces">${cities.map(v => `<button type="button" class="ds-chip" data-ps-city="${escHtml(v)}">${escHtml(v)}</button>`).join('')}</div>` : ''}
+    ${cities.length > 1 ? `<div class="ds-chips" role="group" aria-label="Villes de vos commerces et entreprises">${cities.map(v => `<button type="button" class="ds-chip" data-ps-city="${escHtml(v)}">${escHtml(v)}</button>`).join('')}</div>` : ''}
     ${btn({ label: busy ? 'Recherche…' : 'Rechercher', variant: 'primary', block: true, ico: 'search', type: 'submit', attrs: busy ? 'disabled' : '' })}
   </form>
   <details class="ds-morefilters"><summary>Ou décrivez avec vos mots</summary><form class="ds-card ds-psearch" id="psNlForm" novalidate>
@@ -139,7 +139,7 @@ function nearbyOut(s, clients, audits) {
   const denied = n.status === 'denied';
   const city = `<form class="ds-card ds-psearch" id="psCityForm" novalidate>
     <p class="ds-note ds-note--warn" role="alert">${escHtml(n.error)}</p>
-    <p class="ds-empty__text">Pas de position ? Indiquez une ville ou un code postal : tous ses commerces seront cherchés.</p>
+    <p class="ds-empty__text">Pas de position ? Indiquez une ville ou un code postal : tous ses commerces et entreprises seront cherchés.</p>
     <label class="ds-field"><span class="ds-field__label">Ville</span><input class="ds-input" name="city" type="text" autocomplete="off" maxlength="80" placeholder="Ex. Narbonne" value="${escHtml(n.city)}"></label>
     <div class="ds-d-actions">${btn({ label: 'Chercher dans cette ville', variant: 'primary', type: 'submit' })}${btn({ label: 'Réessayer la localisation', attrs: 'data-ps-nearby' })}</div></form>`;
   if (denied) return city;
@@ -200,7 +200,7 @@ function addForm(s, clients) {
   const src = p.placeId ? '<p class="ds-note">Fiche chargée depuis Google Places. Vous pouvez corriger les champs avant l’ajout.</p>' : '<p class="ds-note">Saisie libre : seuls ces champs seront enregistrés.</p>';
   const dupHtml = dup ? `<p class="ds-note ds-note--warn" role="alert">« ${escHtml(dup.client.name)} » est déjà dans votre portefeuille.</p><div class="ds-d-actions">${btn({ label: 'Voir la fiche', attrs: `data-open-client="${escHtml(dup.client.id)}"` })}</div>` : '';
   return `<form class="ds-card ds-psearch" id="psAddForm" novalidate>
-    <h2 class="ds-card__title">${p.placeId ? 'Commerce sélectionné' : 'Nouveau commerce'}</h2>${src}${info}
+    <h2 class="ds-card__title">${p.placeId ? 'Commerce ou entreprise sélectionné' : 'Nouveau commerce ou entreprise'}</h2>${src}${info}
     <div class="ds-form-grid">
       <label class="ds-field"><span class="ds-field__label">Nom</span><input class="ds-input" name="name" required maxlength="120" value="${escHtml(p.name || '')}"></label>
       <label class="ds-field"><span class="ds-field__label">Ville</span><input class="ds-input" name="city" maxlength="120" value="${escHtml(p.city || '')}"></label>
@@ -221,14 +221,14 @@ function manualOut(s, clients) {
   let list = '';
   if (m.status === 'loading') list = '<p class="ds-row__meta" role="status">Recherche…</p>';
   else if (m.status === 'error') list = `<p class="ds-note ds-note--warn" role="alert">${escHtml(m.error)}</p>`;
-  else if (m.status === 'done' && !m.suggestions.length) list = '<p class="ds-row__meta" role="status">Aucun commerce trouvé. Essayez le nom et la ville.</p>';
+  else if (m.status === 'done' && !m.suggestions.length) list = '<p class="ds-row__meta" role="status">Aucun commerce ni entreprise trouvé. Essayez le nom et la ville.</p>';
   else if (m.suggestions.length) list = `<ul class="ds-list ds-suggest">${m.suggestions.map(x => `<li><button type="button" class="ds-row ds-row--btn" data-ps-pick="${escHtml(x.placeId)}"><span class="ds-row__main"><span class="ds-row__title">${escHtml(x.main)}</span>${x.secondary ? `<span class="ds-row__meta">${escHtml(x.secondary)}</span>` : ''}</span><span class="ds-row__chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>`;
   return pickErr + list;
 }
 
 function manualHead(s) {
   const noKey = s.key.status === 'missing';
-  const search = noKey ? '' : `<label class="ds-field"><span class="ds-field__label">Nom du commerce (Google propose les fiches)</span>
+  const search = noKey ? '' : `<label class="ds-field"><span class="ds-field__label">Nom du commerce ou de l’entreprise (Google propose les fiches)</span>
       <input class="ds-input" type="search" autocomplete="off" maxlength="120" placeholder="Ex. Boulangerie Dupont Carcassonne" value="${escHtml(s.manual.q)}" data-ps-ac></label>`;
   return `<div class="ds-card ds-psearch">${search}<div class="ds-d-actions">${btn({ label: 'Saisir à la main', ico: 'plus', attrs: 'data-ps-manual' })}</div></div>`;
 }

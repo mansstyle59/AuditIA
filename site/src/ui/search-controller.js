@@ -3,7 +3,7 @@
 // Migration LOT 8 : les appels Google passent par le proxy serveur (secure-api). Le navigateur ne lit plus aucune clé.
 // Si la clé n'est pas configurée côté serveur, le proxy répond 424 : l'erreur est affichée avec errKind 'config'.
 import { PlacesError, searchText, autocomplete, placeDetails, getBrowserPosition } from '../api/places.js';
-import { parseTarget, sortProspects, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene } from '../data/places-search.js';
+import { parseTarget, sortProspects, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene, TEXT_JOBS } from '../data/places-search.js';
 import { startSweep, runPass, findTown, CALLS_PER_PASS } from '../api/places-sweep.js';
 import { cleanSiret, isValidSiret, searchSirene } from '../api/sirene.js';
 import { norm } from '../core/utils.js';
@@ -100,6 +100,8 @@ export function createSearchController(ctx) {
   }
 
   async function runCity(slot, city, job) {
+    // Métiers sans catégorie Google (TEXT_JOBS) : la recherche texte est la seule précise.
+    if (slot === 'nl' && job && TEXT_JOBS.includes(job)) return runNl(`${job} ${city}`);
     const g = gen;
     s.last = { type: 'city', slot, city, job };
     s[slot] = { ...s[slot], status: 'loading', more: false, rows: [], sweep: null, msg: 'Localisation de la ville…', error: '', errKind: '' };
@@ -226,7 +228,7 @@ export function createSearchController(ctx) {
   // ----- ajout au portefeuille (avec contrôle des doublons) -----
   async function add(row, key) {
     if (s.adding) return;
-    if (!row.name) { s.notice = { kind: 'error', text: 'Le nom du commerce est obligatoire.' }; refresh(); return; }
+    if (!row.name) { s.notice = { kind: 'error', text: 'Le nom du commerce ou de l’entreprise est obligatoire.' }; refresh(); return; }
     const g = gen, uid = ctx.getUser().id;
     s.adding = true; s.notice = null; refresh();
     try {
@@ -291,7 +293,7 @@ export function createSearchController(ctx) {
       const ad = t.closest('[data-ps-add]');
       if (ad) {
         const src = ad.dataset.psSrc, p = rowsFor(src)[Number(ad.dataset.psAdd)];
-        if (p) add(clientRowFromPlace(p, ctx.getUser().id, {}, src === 'nearby' ? 'Google Places — commerces à proximité' : 'Google Places — recherche'), p.placeId);
+        if (p) add(clientRowFromPlace(p, ctx.getUser().id, {}, src === 'nearby' ? 'Google Places — commerces et entreprises à proximité' : 'Google Places — recherche'), p.placeId);
         return true;
       }
       return false;

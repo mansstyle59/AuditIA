@@ -1,4 +1,4 @@
-// AuditIA — recherche complète de commerces dans une zone.
+// AuditIA — recherche complète de commerces et d’entreprises dans une zone.
 // Google renvoie au plus 20 fiches par demande : on interroge famille de métiers par famille, et une zone qui
 // en renvoie 20 est redécoupée en quatre, jusqu'à ce que chaque morceau en contienne moins de 20.
 // Le nombre de demandes par passage est plafonné (quota du serveur : 10 par minute, 150 par jour) ; le reste attend l'accord de l'utilisateur.
@@ -16,8 +16,15 @@ export const FAMILIES = [
   ['store'],
 ];
 export const JOB_TYPES = {
-  Restaurants: ['restaurant'], Boulangeries: ['bakery'], 'Cafés': ['cafe', 'bar'], Coiffeurs: ['hair_salon', 'barber_shop'], 'Instituts de beauté': ['beauty_salon', 'nail_salon', 'spa'],
-  Fleuristes: ['florist'], Garages: ['car_repair', 'tire_shop'], Plombiers: ['plumber'], 'Électriciens': ['electrician'], 'Hôtels': ['lodging'], Pharmacies: ['pharmacy'], 'Salles de sport': ['gym'], 'Agences immobilières': ['real_estate_agency'],
+  Restaurants: ['restaurant'], 'Pâtisseries': ['bakery'], Boulangeries: ['bakery'], 'Cafés': ['cafe', 'bar'], Bars: ['bar'], Boucheries: ['butcher_shop'],
+  'Épiceries': ['grocery_store', 'convenience_store', 'food_store'], Traiteurs: ['meal_takeaway', 'meal_delivery'],
+  Coiffeurs: ['hair_salon', 'barber_shop'], Barbiers: ['barber_shop'], 'Instituts de beauté': ['beauty_salon', 'nail_salon', 'spa'], Ongleries: ['nail_salon'],
+  Fleuristes: ['florist'], Garages: ['car_repair', 'tire_shop'], Carrossiers: ['car_repair'], Plombiers: ['plumber'], 'Électriciens': ['electrician'],
+  Peintres: ['painter'], 'Maçons': ['general_contractor'], Menuisiers: ['general_contractor'], Couvreurs: ['roofing_contractor'], Serruriers: ['locksmith'],
+  'Jardiniers et paysagistes': ['general_contractor'], 'Hôtels': ['lodging'], 'Gîtes et chambres d’hôtes': ['guest_house', 'bed_and_breakfast', 'lodging'],
+  Pharmacies: ['pharmacy'], Opticiens: ['store'], 'Vétérinaires': ['veterinary_care'], 'Salles de sport': ['gym'], 'Agences immobilières': ['real_estate_agency'],
+  Photographes: ['art_studio', 'store'], Bijouteries: ['jewelry_store'], Pressing: ['laundry'], 'Auto-écoles': ['school'], 'Déménageurs': ['moving_company'],
+  'Entreprises de nettoyage': ['store'], Tatoueurs: ['store'], 'Dépannage informatique': ['cell_phone_store', 'electronics_store'],
 };
 export const CALLS_PER_PASS = 9;
 const MIN_RADIUS = 250, PARALLEL = 3;

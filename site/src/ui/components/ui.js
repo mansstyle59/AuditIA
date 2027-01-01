@@ -64,11 +64,11 @@ const TOPICS = {
   'Vos notes sur 100': ['gauge', 'violet'], 'Votre rue': ['gauge', 'violet'], 'Ils progressent': ['chart', 'green'], 'Ce qui fait un bon prospect': ['star', 'yellow'],
   'Derniers audits': ['file', 'blue'], 'Audits de ce client': ['file', 'blue'], 'Historique des audits': ['clock', 'blue'],
   'À améliorer en priorité': ['bolt', 'yellow'], 'Plan d’action': ['bolt', 'yellow'], 'Recommandations': ['star', 'yellow'],
-  'Niveau des commerces': ['gauge', 'violet'], 'Score de visibilité': ['gauge', 'violet'], 'Performance du site (mobile)': ['gauge', 'pink'],
+  'Niveau des commerces et entreprises': ['gauge', 'violet'], 'Score de visibilité': ['gauge', 'violet'], 'Performance du site (mobile)': ['gauge', 'pink'],
   'À analyser': ['clock', 'yellow'], 'Analyse complète': ['search', 'violet'], 'Diagnostic détaillé par catégorie': ['chart', 'violet'],
   'Évolution du score': ['chart', 'green'], 'Points forts et points faibles': ['check', 'green'], 'Sources indisponibles': ['clock', 'violet'],
   'Concurrents proches': ['target', 'pink'], 'Mots-clés explorés': ['search', 'green'], 'Présence en ligne': ['globe', 'blue'],
-  'Informations': ['shop', 'violet'], 'Fiche complète du commerce': ['shop', 'violet'],
+  'Informations': ['shop', 'violet'], 'Fiche complète': ['shop', 'violet'],
   'Compte': ['user', 'violet'], 'Apparence': ['spark', 'yellow'], 'Version de l’application': ['refresh', 'blue'], 'Marque et signature': ['star', 'yellow'], 'API et intégrations': ['share', 'blue'],
 };
 const topicTile = title => { const t = TOPICS[title]; return t ? `<span class="ds-tile ds-tile--sm ds-tile--${t[1]}">${icon(t[0])}</span>` : ''; };

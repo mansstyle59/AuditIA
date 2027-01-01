@@ -1,4 +1,4 @@
-// AuditIA — logique pure de la recherche de commerces (aucun réseau, aucun affichage).
+// AuditIA — logique pure de la recherche de commerces et d’entreprises (aucun réseau, aucun affichage).
 import { norm } from '../core/utils.js';
 import { nearbyOpportunity, parseNaturalLanguageTarget } from '../api/places-model.js';
 
@@ -17,7 +17,11 @@ export function parseTarget(raw) {
 }
 
 // Recherche guidée (métier, ville)
-export const JOBS = ['Restaurants', 'Boulangeries', 'Cafés', 'Coiffeurs', 'Instituts de beauté', 'Fleuristes', 'Garages', 'Plombiers', 'Électriciens', 'Hôtels', 'Pharmacies', 'Salles de sport', 'Agences immobilières'];
+export const JOBS = ['Restaurants', 'Pâtisseries', 'Boulangeries', 'Cafés', 'Bars', 'Boucheries', 'Épiceries', 'Traiteurs', 'Coiffeurs', 'Barbiers', 'Instituts de beauté', 'Ongleries', 'Fleuristes', 'Garages', 'Carrossiers', 'Plombiers', 'Électriciens', 'Peintres', 'Maçons', 'Menuisiers', 'Couvreurs', 'Serruriers', 'Jardiniers et paysagistes', 'Hôtels', 'Gîtes et chambres d’hôtes', 'Pharmacies', 'Opticiens', 'Vétérinaires', 'Salles de sport', 'Agences immobilières', 'Photographes', 'Bijouteries', 'Pressing', 'Auto-écoles', 'Déménageurs', 'Entreprises de nettoyage', 'Tatoueurs', 'Dépannage informatique'];
+// Métiers sans catégorie Google exploitable pour le balayage par types : la recherche guidée par ville passe
+// alors par la recherche texte (« Photographes Narbonne »), précise. Leurs catégories JOB_TYPES ne servent
+// qu’à l’onglet « Près de moi », où le résultat reste approximatif pour ces métiers-là.
+export const TEXT_JOBS = ['Jardiniers et paysagistes', 'Opticiens', 'Photographes', 'Auto-écoles', 'Entreprises de nettoyage', 'Tatoueurs'];
 // Tri des résultats déjà reçus : aucun nouvel appel à Google
 export const VIEWS = [['', 'Tous', () => true], ['noSite', 'Sans site web', p => !p.website], ['low', 'Note sous 4', p => p.rating != null && p.rating < 4], ['few', 'Moins de 30 avis', p => Number(p.reviews || 0) < 30]];
 

@@ -20,7 +20,7 @@ function neighboursChart(n) {
   const max = Math.max(1, ...n.rows.map(r => r.reviews));
   return `<ul class="ds-nb">${n.rows.map(r => `<li${r.isSelf ? ' class="is-self"' : ''}><span class="ds-nb__name">${e(r.isSelf ? 'Vous' : r.name)}</span><span class="ds-nb__bar"><i style="width:${Math.max(2, r.reviews / max * 100).toFixed(1)}%"></i></span><b>${r.reviews}</b></li>`).join('')}</ul>`;
 }
-const neighboursNote = n => `${n.avgReviews != null ? `${n.avgReviews} avis Google en moyenne chez les ${n.count} autres commerces comparés. ` : ''}Comparaison du nombre d’avis, pas du classement Google Maps.`;
+const neighboursNote = n => `${n.avgReviews != null ? `${n.avgReviews} avis Google en moyenne chez les ${n.count} autres commerces et entreprises comparés. ` : ''}Comparaison du nombre d’avis, pas du classement Google Maps.`;
 
 // **gras** du modèle commun → balise, après échappement
 const md = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');

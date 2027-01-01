@@ -20,14 +20,14 @@ export function heroBand({ withReload = false, clients = [], audits = [], max = 
   const hello = h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
   const shops = streetFor(clients, audits, max);
   const label = shops.length
-    ? 'Vos commerces : ' + shops.map(s => s.name + (s.score == null ? ', à analyser' : ', ' + Math.round(s.score) + ' sur 100')).join(' ; ')
+    ? 'Vos commerces et entreprises : ' + shops.map(s => s.name + (s.score == null ? ', à analyser' : ', ' + Math.round(s.score) + ' sur 100')).join(' ; ')
     : 'Une rue dont les boutiques attendent leur premier audit';
   const street = shops.length ? shops : [{ id: 'boulangerie', score: null }, { id: 'coiffure', score: null }, { id: 'restaurant', score: null }].slice(0, max);
   return `<section class="ds-hero" aria-label="Présentation">
     <div class="ds-hero__text">
       <h2 class="ds-hero__title">${!shops.length ? `${hello}, prêt à auditer&nbsp;?` : todo ? `${hello}, ${todo} chose${todo > 1 ? 's' : ''} à faire` : `${hello}, tout est à jour`}</h2>
-      <p class="ds-hero__lead">${shops.length ? (todo ? escHtml(first) : 'Rien ne presse : c’est le bon moment pour trouver un nouveau commerce.') : 'Trouvez un commerce, lancez un audit complet et remettez un rapport PDF professionnel.'}</p>
-    <div class="ds-hero__actions">${btn({ label: 'Trouver des commerces', variant: 'primary', ico: 'search', attrs: 'data-nav="prospects"' })}${withReload ? btn({ label: 'Actualiser', ico: 'refresh', attrs: 'data-reload' }) : ''}</div>
+      <p class="ds-hero__lead">${shops.length ? (todo ? escHtml(first) : 'Rien ne presse : c’est le bon moment pour trouver un nouveau commerce ou une nouvelle entreprise.') : 'Trouvez un commerce ou une entreprise, lancez un audit complet et remettez un rapport PDF professionnel.'}</p>
+    <div class="ds-hero__actions">${btn({ label: 'Trouver des commerces et entreprises', variant: 'primary', ico: 'search', attrs: 'data-nav="prospects"' })}${withReload ? btn({ label: 'Actualiser', ico: 'refresh', attrs: 'data-reload' }) : ''}</div>
     </div>
     ${streetSvg(street, { label })}
   </section>`;

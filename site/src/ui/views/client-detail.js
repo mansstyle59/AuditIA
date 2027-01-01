@@ -60,5 +60,5 @@ export function clientDetailView(c, audits, ctl, fs) {
       <div class="ds-d-stack ds-detail__main">${followCard(c, fs)}${stats}${auditsCard(info.audits, c, ctl)}</div>
       <div class="ds-d-stack ds-detail__side">${evo}${infoCard(c)}</div>
     </div>
-    <div class="ds-d-actions">${btn({ label: 'Supprimer ce commerce', attrs: `data-client-delete="${escHtml(c.id)}"` })}</div>`;
+    <div class="ds-d-actions">${btn({ label: 'Supprimer ce commerce ou cette entreprise', attrs: `data-client-delete="${escHtml(c.id)}"` })}</div>`;
 }

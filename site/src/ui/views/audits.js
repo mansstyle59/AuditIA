@@ -41,15 +41,15 @@ function auditRow(g, runningId) {
 
 export function auditsResultsHtml(d, f, runningId) {
   const { rows, counts } = auditGroups(d.clients, d.audits, f);
-  if (!counts.all) return emptyState({ title: 'Aucun audit', text: 'Ajoutez un commerce depuis Prospects : il apparaîtra ici, prêt à être analysé.' });
-  if (!rows.length) return emptyState({ title: 'Aucun résultat', text: f.q ? `Aucun commerce pour « ${f.q} ».` : f.state === 'old' ? 'Aucun audit de plus de 60 jours : tout est récent.' : f.state === 'todo' ? 'Tous vos commerces ont été analysés.' : 'Aucun audit dans ce filtre.' });
+  if (!counts.all) return emptyState({ title: 'Aucun audit', text: 'Ajoutez un commerce ou une entreprise depuis Prospects : il apparaîtra ici, prêt à être analysé.' });
+  if (!rows.length) return emptyState({ title: 'Aucun résultat', text: f.q ? `Aucun commerce ni entreprise pour « ${f.q} ».` : f.state === 'old' ? 'Aucun audit de plus de 60 jours : tout est récent.' : f.state === 'todo' ? 'Tous vos commerces et entreprises ont été analysés.' : 'Aucun audit dans ce filtre.' });
   return `<ul class="ds-shoprows">${rows.map(g => auditRow(g, runningId)).join('')}</ul>`;
 }
 
 export function auditsView(d, f, notice, snap) {
   const { counts: n } = auditGroups(d.clients, d.audits);
   const mk = (v, label, k) => `<button type="button" class="ds-chip${f.state === v ? ' is-on' : ''}" data-audit-state="${v}" aria-pressed="${f.state === v}">${label} <b>${k}</b></button>`;
-  return `${pageBand({ title: n.done ? `${n.done} commerce${n.done > 1 ? 's' : ''} analysé${n.done > 1 ? 's' : ''}` : 'Aucune analyse pour l’instant', text: n.todo ? (n.todo > 1 ? `${n.todo} attendent encore leur score.` : 'Un seul attend encore son score.') : n.old ? 'Certains audits datent : refaites-les pour suivre l’évolution.' : n.all ? 'Tout est à jour : les rapports sont prêts à remettre.' : 'Ajoutez un commerce, puis lancez son premier audit.', shop: 'restaurant' })}
+  return `${pageBand({ title: n.done ? `${n.done} commerce${n.done > 1 ? 's' : ''} ${n.done > 1 ? 'et' : 'ou'} entreprise${n.done > 1 ? 's' : ''} analysé${n.done > 1 ? 's' : ''}` : 'Aucune analyse pour l’instant', text: n.todo ? (n.todo > 1 ? `${n.todo} attendent encore leur score.` : 'Un seul attend encore son score.') : n.old ? 'Certains audits datent : refaites-les pour suivre l’évolution.' : n.all ? 'Tout est à jour : les rapports sont prêts à remettre.' : 'Ajoutez un commerce ou une entreprise, puis lancez son premier audit.', shop: 'restaurant' })}
     ${bannerSlot(snap)}${noticeBlock(notice)}
     <div class="ds-filters">${searchField({ value: f.q, placeholder: 'Commerce, ville…', label: 'Rechercher un audit', attrs: 'data-audit-filter' })}
       <div class="ds-chips" role="group" aria-label="Filtrer les audits">${mk('', 'Tous', n.all)}${mk('todo', 'À analyser', n.todo)}${mk('done', 'Rapports prêts', n.done)}${mk('old', 'À refaire', n.old)}</div></div>
@@ -184,7 +184,7 @@ function lighthouseCard(an) {
 function competitorsCard(an) {
   const cp = an.site && an.site.competitors;
   if (!cp || !Array.isArray(cp.list) || !cp.list.length) return '';
-  const rows = cp.list.map(x => `<li class="ds-cp${x.isSelf ? ' is-self' : ''}"><span class="ds-cp__rank">${escHtml(x.rank)}</span><span class="ds-cp__name">${escHtml(x.name)}${x.isSelf ? ' (ce commerce)' : ''}</span><span class="ds-row__meta">${x.rating != null ? '★ ' + escHtml(x.rating) + ' · ' : ''}${escHtml(x.reviews)} avis</span></li>`).join('');
+  const rows = cp.list.map(x => `<li class="ds-cp${x.isSelf ? ' is-self' : ''}"><span class="ds-cp__rank">${escHtml(x.rank)}</span><span class="ds-cp__name">${escHtml(x.name)}${x.isSelf ? ' (le vôtre)' : ''}</span><span class="ds-row__meta">${x.rating != null ? '★ ' + escHtml(x.rating) + ' · ' : ''}${escHtml(x.reviews)} avis</span></li>`).join('');
   return card({
     title: 'Concurrents proches',
     body: `<ul class="ds-cps">${rows}</ul><p class="ds-row__meta">${cp.selfRank ? 'Rang par nombre d’avis : n°' + escHtml(cp.selfRank) + ' sur ' + escHtml(cp.total) + '. ' : ''}Ce n’est pas le classement de Google Maps.</p>`,
@@ -242,7 +242,7 @@ function clientCard(c) {
     ['Horaires Google', Array.isArray(d.hours) ? d.hours.join(' · ') : '']
   ].filter(r => r[1] != null && String(r[1]).trim() !== '');
   const legal = s.siren ? '<p class="ds-row__meta">Source : <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/' + encodeURIComponent(s.siren) + '" target="_blank" rel="noopener noreferrer">Annuaire des Entreprises ↗</a> · Correspondance ' + escHtml(s.matchConfidence || 'à vérifier') + '</p>' : '<p class="ds-row__meta">Informations légales non confirmées : lancez une analyse complète pour interroger le registre public. Aucune donnée n’est déduite.</p>';
-  return card({ title: 'Fiche complète du commerce', body: '<dl class="ds-info">' + rows.map(([k, v]) => '<div><dt>' + escHtml(k) + '</dt><dd>' + escHtml(Array.isArray(v) ? v.join(' · ') : v) + '</dd></div>').join('') + '</dl>' + legal + btn({ label: 'Ouvrir la fiche client', attrs: 'data-open-client="' + escHtml(c.id) + '"' }) });
+  return card({ title: 'Fiche complète', body: '<dl class="ds-info">' + rows.map(([k, v]) => '<div><dt>' + escHtml(k) + '</dt><dd>' + escHtml(Array.isArray(v) ? v.join(' · ') : v) + '</dd></div>').join('') + '</dl>' + legal + btn({ label: 'Ouvrir la fiche client', attrs: 'data-open-client="' + escHtml(c.id) + '"' }) });
 }
 
 export function auditDossierView(a, c, d, ctl, fs) {
@@ -272,7 +272,7 @@ export function auditDossierView(a, c, d, ctl, fs) {
     const site = String((c && c.website) || '').trim();
     const intro = card({
       title: 'Analyse complète',
-      body: `<p class="ds-row__meta">${site ? 'Lecture du site, réseaux et annuaires, informations légales, photos Google, âge du domaine, capture, concurrents, PageSpeed, mots-clés et fichiers IA : 10 sources interrogées en parallèle, chacune avec un délai maximum.' : 'Ce commerce n’a pas de site web : l’analyse s’appuie sur la fiche Google, la présence web, les concurrents et les mots-clés. Ajoutez un site pour l’analyse complète.'}</p>
+      body: `<p class="ds-row__meta">${site ? 'Lecture du site, réseaux et annuaires, informations légales, photos Google, âge du domaine, capture, concurrents, PageSpeed, mots-clés et fichiers IA : 10 sources interrogées en parallèle, chacune avec un délai maximum.' : 'Ce commerce ou cette entreprise n’a pas de site web : l’analyse s’appuie sur la fiche Google, la présence web, les concurrents et les mots-clés. Ajoutez un site pour l’analyse complète.'}</p>
         <p class="ds-row__meta">Une source indisponible n’arrête pas l’audit : elle est signalée comme non mesurée.</p>
         ${canRun ? btn({ label: 'Lancer l’analyse', variant: 'primary', attrs: `data-audit-run="${escHtml(a.id)}"` }) : '<p class="ds-row__meta">Une autre analyse est en cours.</p>'}`,
     });

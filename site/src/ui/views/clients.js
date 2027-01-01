@@ -10,12 +10,12 @@ const SORTS = [['urgence', 'Plus faibles'], ['recent', 'Récents'], ['nom', 'De 
 // Barre de recherche et de tri : reste en place quand les résultats changent
 export function clientsToolbarHtml(ui) {
   const sort = `<label class="ds-field ds-sort"><span class="ds-sr-only">Trier les commerces</span><select class="ds-input" data-client-sort>${SORTS.map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
-  return `<div class="ds-toolbar">${searchField({ value: ui.q, placeholder: 'Nom, ville, métier…', label: 'Rechercher un commerce', attrs: 'data-client-filter' })}${sort}</div>`;
+  return `<div class="ds-toolbar">${searchField({ value: ui.q, placeholder: 'Nom, ville, métier…', label: 'Rechercher un commerce ou une entreprise', attrs: 'data-client-filter' })}${sort}</div>`;
 }
 
 export function clientsResultsHtml(data, ui) {
   const p = portfolio(data.clients, data.audits, ui);
-  if (!p.total) return emptyState({ title: 'Aucun client pour le moment', text: 'Recherchez un commerce pour l’ajouter à votre portefeuille.' });
+  if (!p.total) return emptyState({ title: 'Aucun client pour le moment', text: 'Recherchez un commerce ou une entreprise pour l’ajouter à votre portefeuille.' });
   const all = pipeline(data.clients, data.audits), by = new Map(all.rows.map(r => [r.client.id, r]));
   const rows = p.rows.map(r => by.get(r.client.id)).filter(r => !ui.step || r.step.id === ui.step);
   const filtered = !!(ui.q || ui.tier || ui.step);
@@ -24,7 +24,7 @@ export function clientsResultsHtml(data, ui) {
     <div class="ds-chips" role="group" aria-label="Filtrer par score">${p.tiers.map(([k, l, n]) => `<button type="button" class="ds-chip${ui.tier === k ? ' is-on' : ''}" data-client-tier="${k}" aria-pressed="${ui.tier === k}">${l} <b>${n}</b></button>`).join('')}${lost}</div>
     ${p.categories.length ? chips({ items: p.categories, current: ui.q, attr: 'data-client-chip', allLabel: 'Tous les métiers', ariaLabel: 'Filtrer par métier' }) : ''}</div></details>`;
   const list = rows.length ? `<ul class="ds-shoprows ds-shoprows--cols">${rows.map(r => clientRow(r)).join('')}</ul>`
-    : emptyState({ title: 'Aucun commerce ici', text: ui.q ? `Rien pour « ${ui.q} » avec ces filtres.` : 'Aucun commerce à cette étape pour le moment.' });
+    : emptyState({ title: 'Aucun commerce ni entreprise ici', text: ui.q ? `Rien pour « ${ui.q} » avec ces filtres.` : 'Aucun commerce ni entreprise à cette étape pour le moment.' });
   return `${stepStrip(all.count, { current: ui.step, attr: 'data-client-step' })}${more}
     <p class="ds-countline" aria-live="polite"><span>${rows.length} commerce${rows.length > 1 ? 's' : ''}${filtered ? ` sur ${p.total}` : ''}</span>${filtered ? '<button type="button" class="ds-linkbtn" data-client-clear>Tout afficher</button>' : ''}</p>${list}`;
 }

@@ -32,7 +32,7 @@ function frame(inner) {
   return `<div class="ds-auth">
     <aside class="ds-auth__hero" aria-hidden="true">
       <p class="ds-auth__hero-title">${TAGLINE}</p>
-      <p class="ds-auth__hero-text">Audits de visibilité numérique pour les commerces locaux : un espace privé pour suivre vos clients, vos audits et vos rapports.</p>
+      <p class="ds-auth__hero-text">Audits de visibilité numérique pour les commerces et les entreprises locales : un espace privé pour suivre vos clients, vos audits et vos rapports.</p>
       ${streetSvg(EXAMPLE_STREET)}
     </aside>
     <main class="ds-auth__main">${brand()}${inner}<p class="ds-auth__foot">AuditIA · ${TAGLINE}</p></main>

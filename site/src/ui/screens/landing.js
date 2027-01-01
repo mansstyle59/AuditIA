@@ -25,7 +25,7 @@ const FOR_WHO = [
 ];
 
 const STEPS = [
-  ['Vous choisissez un créneau', 'WebbIA vous appelle à l’heure choisie. Vous parlez de votre commerce et de ce que vous attendez.'],
+  ['Vous choisissez un créneau', 'WebbIA vous appelle à l’heure choisie. Vous parlez de votre commerce ou de votre entreprise et de ce que vous attendez.'],
   ['Nous faisons l’analyse', 'Fiche Google, avis, site, annuaires, recherches locales et réponses des IA : tout ce qu’un client peut voir de vous.'],
   ['Vous recevez votre rapport', 'Un PDF en mots simples, avec votre note, les constats et les actions à faire dans l’ordre.'],
 ];
@@ -60,7 +60,7 @@ function hero() {
   return `<section class="ds-l-hero" aria-labelledby="lTitle"><div class="ds-l-wrap ds-l-hero__in">
     <div class="ds-l-hero__text">
       <h1 id="lTitle" class="ds-l-title">Votre vitrine est-elle allumée sur Google et dans les IA&nbsp;?</h1>
-      <p class="ds-l-lead">À Narbonne et dans l’Aude, AuditIA mesure la visibilité de votre commerce, lui donne une note sur 100 et vous dit quoi corriger en premier.</p>
+      <p class="ds-l-lead">À Narbonne et dans l’Aude, AuditIA mesure la visibilité de votre commerce ou de votre entreprise, lui donne une note sur 100 et vous dit quoi corriger en premier.</p>
       <div class="ds-l-actions">${askBtn('ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}${scrollBtn('exemples', 'Voir un exemple', 'ds-btn ds-btn--ghost ds-l-btn ds-l-btn--lg')}</div>
     </div>
     <div class="ds-l-hero__visual">${streetSvg(EXAMPLE_STREET, { cls: 'ds-street--wide', label: 'Illustration : une rue de cinq commerces. Les plus visibles ont leur vitrine allumée. Scores fictifs.' })}${streetSvg(EXAMPLE_STREET.slice(0, 3), { cls: 'ds-street--narrow', label: 'Illustration : une rue de trois commerces. Les plus visibles ont leur vitrine allumée. Scores fictifs.' })}</div>
@@ -95,7 +95,7 @@ function process() {
 
 function cta() {
   return `<section class="ds-l-wrap"><div class="ds-l-banner">
-    <div class="ds-l-banner__text"><h2>Et votre commerce, on le voit&nbsp;?</h2><p>Choisissez un créneau. WebbIA vous appelle et prépare votre audit.</p></div>
+    <div class="ds-l-banner__text"><h2>Et votre commerce ou votre entreprise, on les voit&nbsp;?</h2><p>Choisissez un créneau. WebbIA vous appelle et prépare votre audit.</p></div>
     ${storefrontSvg('fleuriste', 80)}
     ${askBtn('ds-btn ds-btn--sun ds-l-btn ds-l-btn--lg')}
   </div></section>`;
@@ -105,7 +105,7 @@ function about() {
   return `<section class="ds-l-wrap ds-l-about" id="apropos" aria-labelledby="lAbout">
     <h2 id="lAbout" class="ds-l-h2">À propos</h2>
     <p>AuditIA est l’outil d’audit de WebbIA. Il analyse ce que vos clients voient de vous en ligne : fiche Google, avis, site web, annuaires, recherches locales et réponses des assistants comme ChatGPT ou Gemini.</p>
-    <p>WebbIA travaille avec les commerces, les artisans et les restaurants de Narbonne, de Ginestas et du reste de l’Aude.</p>
+    <p>WebbIA travaille avec les commerces, les artisans, les restaurants et les entreprises de services de Narbonne, de Ginestas et du reste de l’Aude.</p>
   </section>`;
 }
 
