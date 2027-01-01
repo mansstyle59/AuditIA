@@ -17,10 +17,16 @@ const questionLine = x => `<li class="ds-q ds-q--${x.tone}"><div class="ds-q__ro
 const priorityRow = (p, i) => `<li class="ds-prio"><span class="ds-prio__n">${i + 1}</span><div><h3>${e(p.title)}</h3><p>${e(p.why)}</p><p class="ds-prio__fix">${icon('check')}<span>${e(p.fix)}${p.time ? ` <em>${e(p.time)}</em>` : ''}</span></p></div></li>`;
 
 function neighboursChart(n) {
-  const max = Math.max(1, ...n.rows.map(r => r.reviews));
-  return `<ul class="ds-nb">${n.rows.map(r => `<li${r.isSelf ? ' class="is-self"' : ''}><span class="ds-nb__name">${e(r.isSelf ? 'Vous' : r.name)}</span><span class="ds-nb__bar"><i style="width:${Math.max(2, r.reviews / max * 100).toFixed(1)}%"></i></span><b>${r.reviews}</b></li>`).join('')}</ul>`;
+  const max = Math.max(1, ...n.rows.filter(r => !r.gap).map(r => r.reviews));
+  return `<ul class="ds-nb">${n.rows.map(r => r.gap
+    ? '<li class="ds-nb__gap" aria-hidden="true">⋯</li>'
+    : `<li${r.isSelf ? ' class="is-self"' : ''}><span class="ds-nb__name">${r.rank ? `<span class="ds-nb__rank">N°${r.rank}</span> ` : ''}${e(r.isSelf ? 'Vous' : r.name)}</span><span class="ds-nb__bar"><i style="width:${Math.max(2, r.reviews / max * 100).toFixed(1)}%"></i></span><b>${r.reviews}</b></li>`).join('')}</ul>`;
 }
-const neighboursNote = n => `${n.avgReviews != null ? `${n.avgReviews} avis Google en moyenne chez les ${n.count} autres commerces et entreprises comparés. ` : ''}Comparaison du nombre d’avis, pas du classement Google Maps.`;
+const neighboursHead = n => n.rank ? `<p class="ds-nb__head">Vous êtes <b>N° ${n.rank}</b> sur ${n.total} commerces et entreprises comparés.</p>` : '';
+const neighboursPitch = n => n.inTop10
+  ? '<p class="ds-nb__pitch">Vous êtes dans les 10 premiers : l’objectif, y rester et continuer de grimper.</p>'
+  : n.gapToTop10 > 0 ? `<p class="ds-nb__pitch">Il vous manque ${n.gapToTop10} avis pour entrer dans les 10 premiers (le N° 10 en a ${n.reviewsAtRank10}).</p>` : '';
+const neighboursNote = n => `${n.avgReviews != null ? `${n.avgReviews} avis Google en moyenne chez les ${n.count} autres commerces et entreprises comparés. ` : ''}Classement par nombre d’avis Google, pas le classement Google Maps.`;
 
 // **gras** du modèle commun → balise, après échappement
 const md = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -36,7 +42,7 @@ export function briefView(b, auditId, s = null) {
     ${notes}${card({ title: 'Ce que voit un client', body: `<ul class="ds-qs">${b.questions.map(questionRow).join('')}</ul><p class="ds-row__meta">Touchez une ligne pour voir le détail.</p>` })}
     ${card({ title: 'À faire en premier', body: prios })}
   </div><div class="ds-d-stack">
-    ${b.neighbours ? card({ title: 'Vous et vos voisins', body: neighboursChart(b.neighbours) + `<p class="ds-row__meta">${e(neighboursNote(b.neighbours))}</p>` }) : ''}
+    ${b.neighbours ? card({ title: 'Vous et vos voisins', body: neighboursHead(b.neighbours) + neighboursChart(b.neighbours) + neighboursPitch(b.neighbours) + `<p class="ds-row__meta">${e(neighboursNote(b.neighbours))}</p>` }) : ''}
     ${card({ title: 'Message prêt à envoyer', body: `<label class="ds-field"><span class="ds-sr-only">Message, modifiable avant l’envoi</span><textarea class="ds-input ds-brief__msg" id="briefMsg" rows="9">${e(b.message)}</textarea></label><div class="ds-d-actions">${btn({ label: 'Copier', ico: 'copy', attrs: 'data-brief-copy' })}${btn({ label: 'Partager', ico: 'share', attrs: 'data-brief-share' })}</div><p class="ds-row__meta" id="briefMsgState" role="status">Relisez et modifiez avant d’envoyer.</p>` })}
     ${card({ title: 'S’il vous demande…', body: `<div class="ds-recos">${b.answers.map(([q, a]) => `<details class="ds-reco"><summary><span>${e(q)}</span></summary><div class="ds-reco__body"><p>${e(a)}</p></div></details>`).join('')}</div>` })}
   </div></div>`;
@@ -47,7 +53,7 @@ function slides(b, category) {
   const out = [];
   out.push(`<div class="ds-pres__shop">${storefrontSvg(tradeId(b.name, category), b.score, { pin: true })}</div><h2>${e(b.name)}</h2><p class="ds-pres__big">${e(b.headline)}</p><p>${b.score != null ? `Score de visibilité : ${Math.round(b.score)} sur 100` : 'Score non calculable avec les données reçues'}</p>`);
   out.push(`<h2>Ce que voit un client</h2><ul class="ds-qs">${b.questions.map(questionLine).join('')}</ul>`);
-  if (b.neighbours) out.push(`<h2>Vous et vos voisins</h2><p>Nombre d’avis Google</p>${neighboursChart(b.neighbours)}<p class="ds-pres__note">${e(neighboursNote(b.neighbours))}</p>`);
+  if (b.neighbours) out.push(`<h2>Vous et vos voisins</h2>${b.neighbours.rank ? `<p class="ds-pres__big">Vous êtes N° ${b.neighbours.rank} sur ${b.neighbours.total}</p>` : ''}<p>Nombre d’avis Google</p>${neighboursChart(b.neighbours)}${neighboursPitch(b.neighbours)}<p class="ds-pres__note">${e(neighboursNote(b.neighbours))}</p>`);
   if (b.priorities.length) out.push(`<h2>À faire en premier</h2><ol class="ds-prios">${b.priorities.map(priorityRow).join('')}</ol>`);
   const offer = offerCards(b.priorities.map(p => ({ title: p.fix.replace(/\.$/, '') })));
   if (offer.length) out.push(`<h2>La suite, si vous le souhaitez</h2><ul class="ds-pres__offer">${offer.slice(1).map(o => `<li><h3>${e(o.name.replace(/^\d+\.\s*/, ''))}</h3><b>${e(o.price)}</b><p>${e(o.sub)}</p><ul>${o.items.map(i => `<li>${e(i)}</li>`).join('')}</ul></li>`).join('')}</ul><p class="ds-pres__note">Aucun résultat n’est garanti : on corrige, puis on mesure à nouveau.</p>`);

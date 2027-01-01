@@ -11,6 +11,7 @@ import { secureApi } from './secure-api.js';
 import { placePhotoCount } from './places.js';
 import { SOCIAL_RX, businessInUrl } from '../audit/site-analysis.js';
 import { targetKeywords } from '../audit/scoring.js';
+import { rankCompetitors } from '../audit/competitors-model.js';
 
 export function createAuditSources(deps0){
   const deps=Object.assign({
@@ -70,6 +71,7 @@ export function createAuditSources(deps0){
         if(!placeId) return null;
         try{ return await placePhotoCount(deps.getClient, placeId); }catch(e){ return null; }
       }
+      const sameBiz = (a, b) => { if (!a || !b) return false; if (a === b) return true; const ta = a.split(' '), tb = b.split(' '); const [s1, l1] = ta.length <= tb.length ? [ta, tb] : [tb, ta]; return s1.length >= 2 && s1.every(t => l1.includes(t)); };
       /* Concurrents locaux : commerces du même type dans la ville (Google Places), classés par avis */
       async function fetchCompetitors(c){
         const d=(c&&c.details)||{}; const city=String((c&&c.city)||'').trim();
@@ -84,21 +86,15 @@ export function createAuditSources(deps0){
             const id=p.id||'', nm=(p.displayName&&p.displayName.text)||'';
             if(!nm||(id&&seen.has(id))) return; if(id) seen.add(id);
             const website=String(p.websiteUri||'').startsWith('http')?p.websiteUri:'';
-            all.push({placeId:id,name:nm,rating:(typeof p.rating==='number')?p.rating:null,reviews:Number(p.userRatingCount)||0,website,primaryType:(p.primaryTypeDisplayName&&p.primaryTypeDisplayName.text)||'',businessStatus:p.businessStatus||'',mapsUrl:p.googleMapsUri||'',isSelf:(!!selfId&&id===selfId)||(!selfId&&!!selfName&&norm(nm)===selfName)});
+            all.push({placeId:id,name:nm,rating:(typeof p.rating==='number')?p.rating:null,reviews:Number(p.userRatingCount)||0,website,primaryType:(p.primaryTypeDisplayName&&p.primaryTypeDisplayName.text)||'',businessStatus:p.businessStatus||'',mapsUrl:p.googleMapsUri||'',isSelf:(!!selfId&&id===selfId)||(!!selfName&&sameBiz(norm(nm),selfName))});
           });
           if(selfName&&!all.some(x=>x.isSelf)&&city){
             try{
               const d2=await secureApi(deps.getClient,{action:'places_searchText',textQuery:String((c&&c.name)||'')+' '+city,maxResultCount:10,mask:'competitors'},12000,'Google refuse la recherche des concurrents.');
-              { (d2.places||[]).forEach(p=>{ const id=p.id||'', nm=(p.displayName&&p.displayName.text)||''; if(!nm||(id&&seen.has(id))) return; if(id) seen.add(id); const website=String(p.websiteUri||'').startsWith('http')?p.websiteUri:''; all.push({placeId:id,name:nm,rating:(typeof p.rating==='number')?p.rating:null,reviews:Number(p.userRatingCount)||0,website,primaryType:(p.primaryTypeDisplayName&&p.primaryTypeDisplayName.text)||'',businessStatus:p.businessStatus||'',mapsUrl:p.googleMapsUri||'',isSelf:(!!selfId&&id===selfId)||(!selfId&&!!selfName&&norm(nm)===selfName)}); }); }
+              { (d2.places||[]).forEach(p=>{ const id=p.id||'', nm=(p.displayName&&p.displayName.text)||''; if(!nm||(id&&seen.has(id))) return; if(id) seen.add(id); const website=String(p.websiteUri||'').startsWith('http')?p.websiteUri:''; all.push({placeId:id,name:nm,rating:(typeof p.rating==='number')?p.rating:null,reviews:Number(p.userRatingCount)||0,website,primaryType:(p.primaryTypeDisplayName&&p.primaryTypeDisplayName.text)||'',businessStatus:p.businessStatus||'',mapsUrl:p.googleMapsUri||'',isSelf:(!!selfId&&id===selfId)||(!!selfName&&sameBiz(norm(nm),selfName))}); }); }
             }catch(e){}
           }
-          all.sort((a,b)=>(b.reviews-a.reviews)||((b.rating||0)-(a.rating||0))||a.name.localeCompare(b.name,'fr'));
-          all.forEach((x,i)=>x.rank=i+1);
-          const self=all.find(x=>x.isSelf)||null, top=all.slice(0,8);
-          if(self&&!top.some(x=>x.isSelf)){top.pop();top.push(self);top.sort((a,b)=>a.rank-b.rank);}
-          const ahead=self?all.filter(x=>x.rank<self.rank).sort((a,b)=>a.rank-b.rank):[];
-          const nextAhead=ahead.length?ahead[ahead.length-1]:null, rated=all.filter(x=>x.rating!=null);
-          return {query,total:all.length,selfRank:self?self.rank:null,selfFound:!!self,leader:all[0]||null,nextAhead,averageRating:rated.length?rated.reduce((n,x)=>n+x.rating,0)/rated.length:null,averageReviews:all.length?Math.round(all.reduce((n,x)=>n+x.reviews,0)/all.length):0,list:top};
+          return { query, ...rankCompetitors(all) };
         }catch(e){ return null; }
       }
       /* Classement : pour chaque mot-clé client, à quelle position apparaît le commerce (recherche web réelle) */

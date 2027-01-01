@@ -407,6 +407,10 @@ button.ds-tier { cursor: pointer; }
 .ds-nb__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-nb__bar { height: 14px; } .ds-nb__bar i { display: block; height: 100%; border-radius: 4px; background: var(--ds-line); }
 .ds-nb b { text-align: right; font-variant-numeric: tabular-nums; }
+.ds-nb__rank { color: var(--ds-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ds-nb li.ds-nb__gap { display: block; text-align: center; color: var(--ds-muted); letter-spacing: .35em; }
+.ds-nb__head { font-size: var(--ds-fs-md); margin: 0 0 var(--ds-s-3); }
+.ds-nb__pitch { font-weight: 600; margin: 0 0 var(--ds-s-3); }
 .ds-nb .is-self { font-weight: 700; } .ds-nb .is-self i { background: var(--ds-sun); }
 
 /* Mode présentation : plein écran, toujours clair (lisible dehors et facile à montrer), même si le téléphone est en sombre.

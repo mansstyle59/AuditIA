@@ -52,10 +52,24 @@ function neighbours(si, d) {
   // Moyenne des AUTRES commerces : on retire le commerce audité quand il fait partie du groupe comparé
   const count = selfIn ? total - 1 : total;
   const avgReviews = avgAll == null || count < 1 ? null : Math.max(0, Math.round((avgAll * total - (selfIn ? mine : 0)) / count));
+  const rank = num(cp.selfRank);
+  const rowOf = x => ({ name: String(x.name || 'Commerce'), reviews: num(x.reviews) || 0, rating: num(x.rating), isSelf: !!x.isSelf, rank: num(x.rank) });
+  // Schéma lisible en rendez-vous : les 3 premiers, puis les voisins directs du commerce audité, avec son rang.
+  let rows;
+  if (rank && rank > 4 && Array.isArray(cp.around) && cp.around.length) {
+    const tops = cp.list.filter(x => (num(x.rank) || 99) <= 3).map(rowOf);
+    const around = cp.around.map(rowOf).sort((a, b) => (a.rank || 0) - (b.rank || 0)).filter(x => !tops.some(t => t.rank === x.rank));
+    rows = around.length ? [...tops, { gap: true }, ...around] : cp.list.slice(0, 8).map(rowOf);
+  } else {
+    rows = cp.list.slice(0, 8).map(rowOf);
+  }
+  const r10 = num(cp.reviewsAtRank10);
   return {
-    count, avgReviews, rank: num(cp.selfRank), total,
+    count, avgReviews, rank, total,
     withSite: others.filter(x => x.website).length, shown: others.length,
-    rows: cp.list.slice(0, 8).map(x => ({ name: String(x.name || 'Commerce'), reviews: num(x.reviews) || 0, rating: num(x.rating), isSelf: !!x.isSelf })),
+    rows, reviewsAtRank10: r10,
+    gapToTop10: rank && rank > 10 && r10 != null && mine != null ? Math.max(0, r10 - mine) : 0,
+    inTop10: !!(rank && rank <= 10),
   };
 }
 
