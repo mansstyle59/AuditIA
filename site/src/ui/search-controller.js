@@ -5,7 +5,8 @@
 import { PlacesError, searchText, autocomplete, placeDetails, getBrowserPosition } from '../api/places.js';
 import { parseTarget, sortProspects, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene, TEXT_JOBS } from '../data/places-search.js';
 import { startSweep, runPass, findTown, CALLS_PER_PASS } from '../api/places-sweep.js';
-import { cleanSiret, isValidSiret, searchSirene } from '../api/sirene.js';
+import { cleanSiret, isValidSiret, searchSirene, searchAnnuaire } from '../api/sirene.js';
+import { createAuditSources } from '../api/audit-sources.js';
 import { norm } from '../core/utils.js';
 import { insertClient, dataErrorMessage } from '../data/queries.js';
 import { prospectsView, outHtml, noticeHtml } from './views/prospects.js';
@@ -16,6 +17,8 @@ const fresh = () => ({
   nl: { q: '', status: 'idle', rows: [], parsed: null, raw: 0, removed: 0, error: '', errKind: '', sweep: null, where: '', msg: '' },
   nearby: { status: 'idle', rows: [], raw: 0, error: '', errKind: '', city: '', msg: '', sweep: null, where: '' },
   siret: { q: '', status: 'idle', business: null, googleRows: [], error: '' },
+  annuaire: { job: '', city: '', status: 'idle', rows: [], error: '', errKind: '', page: 0, pages: 0, total: 0, town: '', townObj: null },
+  social: {},
   manual: { q: '', status: 'idle', suggestions: [], error: '', picked: null, pickStatus: 'idle', pickError: '' },
 });
 
@@ -134,6 +137,67 @@ export function createSearchController(ctx) {
       s.nearby = { ...s.nearby, status: 'denied', error: msgOf(e), errKind: 'geo' };
       ctx.rerender(); showOut();
     }
+  }
+
+  // ----- annuaire officiel : métier + ville dans le registre de l'État (mécanique de Help FormIA) -----
+  async function runAnnuaire(more = false) {
+    const a = s.annuaire;
+    if (a.status === 'loading') return;
+    if (!more) {
+      if (!a.job) { s.notice = { kind: 'error', text: 'Choisissez un métier : l’annuaire cherche par activité.' }; refresh(); return; }
+      if (!a.city) { s.notice = { kind: 'error', text: 'Indiquez une ville pour lancer la recherche.' }; refresh(); return; }
+    }
+    const g = gen; s.last = { type: 'annuaire' }; s.notice = null;
+    s.annuaire = { ...a, status: 'loading', error: '', errKind: '', rows: more ? a.rows : [] };
+    ctx.rerender();
+    try {
+      let town = more ? a.townObj : null;
+      if (!town) {
+        town = await findTown(a.city);
+        if (!live(g)) return;
+        if (!town || !town.code) {
+          s.annuaire = { ...s.annuaire, status: 'error', errKind: 'town', error: `« ${a.city} » n’est pas une commune connue. Vérifiez l’orthographe, ou indiquez son code postal.` };
+          ctx.rerender(); showOut(); return;
+        }
+      }
+      const page = more ? a.page + 1 : 1;
+      const r = await searchAnnuaire({ job: a.job, commune: town.code, page });
+      if (!live(g)) return;
+      const rows = more ? [...s.annuaire.rows, ...r.rows.filter(b => !s.annuaire.rows.some(x => x.siret === b.siret))] : r.rows;
+      s.annuaire = { ...s.annuaire, status: 'done', rows, page, pages: r.pages, total: r.total, townObj: town, town: town.name };
+    } catch (e) {
+      if (!live(g)) return;
+      s.annuaire = { ...s.annuaire, status: 'error', errKind: 'network', error: e.message || 'Une erreur est survenue. Réessayez.' };
+    }
+    ctx.rerender(); if (!more) showOut();
+  }
+
+  // ----- « Chercher sa page » : Facebook et Instagram sont vérifiés avant d'ouvrir -----
+  // Même vérification que l'audit (recherche web ciblée) : page trouvée, elle s'ouvre ; sinon, la carte dit « introuvable ».
+  let sources = null;
+  async function checkSocial(t) {
+    const net = t.dataset.psSocial, key = t.dataset.psKey, name = t.dataset.psName || '', city = t.dataset.psCity || '';
+    const cur = s.social[key];
+    if (cur && cur.status === 'checking') return;
+    if (cur && cur.status === 'found' && cur.net === net && cur.url) { window.open(cur.url, '_blank', 'noopener'); return; }
+    const w = window.open('', '_blank');
+    s.social = { ...s.social, [key]: { status: 'checking', net } };
+    refresh();
+    try {
+      sources = sources || createAuditSources({ getClient });
+      const r = await sources.findSocialProfile({ name, city }, net === 'facebook' ? 'Facebook' : 'Instagram');
+      if (r && r.found && r.url) {
+        s.social = { ...s.social, [key]: { status: 'found', net, url: r.url } };
+        if (w) w.location = r.url;
+      } else {
+        s.social = { ...s.social, [key]: { status: 'missing', net } };
+        if (w) w.close();
+      }
+    } catch (e) {
+      s.social = { ...s.social, [key]: { status: 'missing', net } };
+      if (w) w.close();
+    }
+    refresh();
   }
 
   // ----- recherche par SIRET : registre officiel, puis fiche Google correspondante -----
@@ -279,9 +343,18 @@ export function createSearchController(ctx) {
       if (t.closest('[data-ps-keyretry]')) { s.key = { status: 'idle', error: '' }; ensureKey(); ctx.rerender(); return true; }
       if (t.closest('[data-ps-retry]')) {
         const l = s.last || { type: s.tab };
-        if (l.type === 'city') runCity(l.slot, l.city, l.job); else if (l.type === 'sweep') begin(l.slot, l.zone, l.where, l.town); else if (l.type === 'nearby') runNearby(); else if (l.type === 'siret') runSiret(l.arg); else runNl(l.arg || s.nl.q);
+        if (l.type === 'city') runCity(l.slot, l.city, l.job); else if (l.type === 'sweep') begin(l.slot, l.zone, l.where, l.town); else if (l.type === 'nearby') runNearby(); else if (l.type === 'siret') runSiret(l.arg); else if (l.type === 'annuaire') runAnnuaire(); else runNl(l.arg || s.nl.q);
         return true;
       }
+      const soc = t.closest('[data-ps-social]');
+      if (soc) { checkSocial(soc); return true; }
+      const aa = t.closest('[data-ps-add-annuaire]');
+      if (aa) {
+        const b = s.annuaire.rows[Number(aa.dataset.psAddAnnuaire)];
+        if (b) add(clientRowFromSirene(b, ctx.getUser().id), 'annuaire:' + (b.siret || b.name));
+        return true;
+      }
+      if (t.closest('[data-ps-annuaire-more]')) { runAnnuaire(true); return true; }
       if (t.closest('[data-ps-add-siret]')) {
         if (s.siret.business) add(clientRowFromSirene(s.siret.business, ctx.getUser().id), 'siret:' + (s.siret.business.siret || s.siret.business.name));
         return true;
@@ -307,6 +380,10 @@ export function createSearchController(ctx) {
       }
       if (form.id === 'psNlForm') { runNl(form.elements.query.value); return true; }
       if (form.id === 'psSiretForm') { runSiret(form.elements.siret.value); return true; }
+      if (form.id === 'psAnnuaireForm') {
+        s.annuaire = { ...s.annuaire, job: form.elements.job.value, city: form.elements.city.value.trim() };
+        runAnnuaire(); return true;
+      }
       if (form.id === 'psCityForm') { const c = form.elements.city.value.trim(); s.nearby.city = c; if (c) runCity('nearby', c, s.near.job); return true; }
       if (form.id === 'psNearForm') { s.near = { job: form.elements.job.value, km: Number(form.elements.km.value) || 5 }; runNearby(); return true; }
       if (form.id === 'psAddForm') {
@@ -322,6 +399,7 @@ export function createSearchController(ctx) {
       if (el.matches('[data-psn]')) { s.near[el.dataset.psn] = el.dataset.psn === 'km' ? Number(el.value) : el.value; return true; }
       if (el.matches('[data-ps-nlq]')) { s.nl.q = el.value; return true; }
       if (el.matches('[data-ps-siretq]')) { s.siret.q = el.value; return true; }
+      if (el.matches('[data-psa]')) { s.annuaire[el.dataset.psa] = el.value; return true; }
       if (el.matches('[data-ps-ac]')) { onAcInput(el.value); return true; }
       return false;
     },

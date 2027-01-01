@@ -73,13 +73,13 @@ export async function findTown(input, get = fetch) {
   const cp = (String(input).match(/\b\d{5}\b/) || [])[0], name = String(input).replace(/\d+|[()]/g, ' ').trim();
   const u = new URL('https://geo.api.gouv.fr/communes');
   if (name) u.searchParams.set('nom', name); if (cp) u.searchParams.set('codePostal', cp);
-  u.searchParams.set('fields', 'nom,centre,surface,codeDepartement'); u.searchParams.set('boost', 'population'); u.searchParams.set('limit', '10');
+  u.searchParams.set('fields', 'nom,code,centre,surface,codeDepartement'); u.searchParams.set('boost', 'population'); u.searchParams.set('limit', '10');
   const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
   try {
     const r = await get(u.toString(), { signal: c.signal }); if (!r.ok) throw new Error('http');
     const list = await r.json(), plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const x = list.find(v => plain(v.nom) === plain(name)) || (cp && !name ? list[0] : null);
     if (!x || !x.centre) return null;
-    return { name: x.nom, dep: x.codeDepartement, lng: x.centre.coordinates[0], lat: x.centre.coordinates[1], radius: Math.round(Math.min(12000, Math.max(1500, Math.sqrt((x.surface || 1000) / 100 / Math.PI) * 1350))) };
+    return { name: x.nom, code: x.code || '', dep: x.codeDepartement, lng: x.centre.coordinates[0], lat: x.centre.coordinates[1], radius: Math.round(Math.min(12000, Math.max(1500, Math.sqrt((x.surface || 1000) / 100 / Math.PI) * 1350))) };
   } catch (e) { throw new PlacesError('network', 'La ville n’a pas pu être localisée. Vérifiez votre connexion puis réessayez.'); } finally { clearTimeout(t); }
 }

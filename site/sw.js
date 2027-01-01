@@ -2,7 +2,7 @@
    Stratégie « cache d'abord, mise à jour en arrière-plan » (stale-while-revalidate) :
    l'app s'affiche tout de suite depuis le cache, et la dernière version est
    récupérée en arrière-plan pour la prochaine ouverture. */
-const CACHE = 'auditia-v170';
+const CACHE = 'auditia-v171';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './auditia-icon.svg', './favicon-32.png',
@@ -30,6 +30,7 @@ const ASSETS = [
   './src/report/simple-render.js',
   './src/audit/simple-audit.js',
   './assets/webbia-logo.png',
+  './assets/logos/google.svg', './assets/logos/googlemaps.svg', './assets/logos/facebook.svg', './assets/logos/instagram.svg',
   './src/report/report-view.js',
   './src/ui/report-controller.js',
   './src/ui/settings-controller.js',

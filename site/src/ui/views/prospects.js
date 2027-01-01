@@ -8,12 +8,41 @@ import { topCities } from '../../data/pipeline.js';
 import { clientStat } from '../../data/portfolio.js';
 import { CATEGORIES, JOBS, VIEWS, filterLabels, findDuplicate } from '../../data/places-search.js';
 
-const TABS = [['nl', 'Par métier', 'search'], ['nearby', 'Près de moi', 'target'], ['siret', 'Par SIRET', 'file'], ['manual', 'Ajouter', 'plus']];
+const TABS = [['nl', 'Par métier', 'search'], ['nearby', 'Près de moi', 'target'], ['siret', 'Par SIRET', 'file'], ['annuaire', 'Annuaire', 'shop'], ['manual', 'Ajouter', 'plus']];
 const EXAMPLES = ['Restaurants à Narbonne sans site web', 'Plombiers dans l’Aude avec au moins 20 avis', 'Coiffeurs près de Carcassonne mal notés'];
 
 function tabsHtml(tab) {
   return `<div class="ds-setnav ds-setnav--row" role="tablist" aria-label="Façon de chercher">${TABS.map(([id, label, ico]) =>
     `<button type="button" role="tab" class="ds-setnav__btn${tab === id ? ' is-on' : ''}" aria-selected="${tab === id}" data-ps-tab="${id}">${icon(ico)}<b>${escHtml(label)}</b></button>`).join('')}</div>`;
+}
+
+// ---------- peluches des métiers : les mêmes que dans Help FormIA ----------
+const MASCOT_BASE = 'https://maitriser-claude.dewulf-denis.workers.dev/help/assets/peluches/metiers/';
+const JOB_MASCOTS = { Restaurants: 'restaurant', 'Pâtisseries': 'patissier', Boulangeries: 'boulangerie', 'Cafés': 'barista', Bars: 'barista', Traiteurs: 'restaurant', Coiffeurs: 'coiffeur', Barbiers: 'coiffeur', 'Instituts de beauté': 'beaute', Ongleries: 'beaute', Fleuristes: 'fleuriste', Garages: 'garage', Carrossiers: 'garage', Plombiers: 'plombier', 'Électriciens': 'electricien', Peintres: 'peintre', 'Maçons': 'macon', Menuisiers: 'bricolage', Couvreurs: 'macon', Serruriers: 'bricolage', 'Jardiniers et paysagistes': 'jardin', Pharmacies: 'sante', 'Vétérinaires': 'animaux', 'Salles de sport': 'sport', 'Agences immobilières': 'immobilier', Photographes: 'photo', Bijouteries: 'bijoutier', 'Auto-écoles': 'formation', 'Dépannage informatique': 'informatique' };
+export function mascotImg(job) {
+  const slug = JOB_MASCOTS[job];
+  return slug ? `<img class="ds-place__mascot" src="${MASCOT_BASE}${slug}.webp?v=26" alt="" width="56" height="56" loading="lazy" decoding="async">` : '';
+}
+
+// ---------- « Chercher sa page » : Google et Maps ouvrent la fiche exacte ;
+// Facebook et Instagram sont d'abord vérifiés par le contrôleur (même vérification que l'audit) :
+// la page s'ouvre si elle existe, sinon la carte affiche « introuvable ». ----------
+const PAGE_LOGOS = { google: './assets/logos/google.svg', maps: './assets/logos/googlemaps.svg', facebook: './assets/logos/facebook.svg', instagram: './assets/logos/instagram.svg' };
+export const socialKeyOf = x => String(x.placeId || '') || (String(x.name || '') + '|' + String(x.city || ''));
+export function pageLinksRow(x, social = {}) {
+  const name = String(x.name || ''), city = String(x.city || ''), key = socialKeyOf(x), st = social[key] || {};
+  const gq = encodeURIComponent('"' + name + '"' + (city ? ' ' + city : ''));
+  const mq = encodeURIComponent([name, x.address || city].filter(Boolean).join(' '));
+  const maps = 'https://www.google.com/maps/search/?api=1&query=' + mq + (x.placeId ? '&query_place_id=' + encodeURIComponent(x.placeId) : '');
+  const socBtn = (net, label, logo) => st.status === 'found' && st.net === net && st.url
+    ? `<a class="ds-pages__btn" href="${escHtml(st.url)}" target="_blank" rel="noopener noreferrer"><img src="${logo}" alt="" width="20" height="20"><em>${label}</em></a>`
+    : `<button type="button" class="ds-pages__btn" data-ps-social="${net}" data-ps-key="${escHtml(key)}" data-ps-name="${escHtml(name)}" data-ps-city="${escHtml(city)}"${st.status === 'checking' && st.net === net ? ' disabled' : ''}><img src="${logo}" alt="" width="20" height="20"><em>${st.status === 'checking' && st.net === net ? 'Recherche…' : label}</em></button>`;
+  const note = st.status === 'missing' ? `<p class="ds-note ds-note--warn" role="status">Page ${st.net === 'facebook' ? 'Facebook' : 'Instagram'} introuvable pour ce commerce ou cette entreprise.</p>` : '';
+  return `<div class="ds-pages"><span class="ds-pages__label">Chercher sa page</span><div class="ds-pages__row">
+    <a class="ds-pages__btn" href="https://www.google.com/search?q=${gq}" target="_blank" rel="noopener noreferrer"><img src="${PAGE_LOGOS.google}" alt="" width="20" height="20"><em>Google</em></a>
+    <a class="ds-pages__btn" href="${maps}" target="_blank" rel="noopener noreferrer"><img src="${PAGE_LOGOS.maps}" alt="" width="20" height="20"><em>Maps</em></a>
+    ${socBtn('facebook', 'Facebook', PAGE_LOGOS.facebook)}${socBtn('instagram', 'Instagram', PAGE_LOGOS.instagram)}
+  </div>${note}</div>`;
 }
 
 // ---------- fiche d'un commerce trouvé ----------
@@ -27,7 +56,7 @@ function knownActions(client, audits) {
   return `<span class="ds-place__dup">${badge(done ? 'Déjà suivi et analysé' : 'Dans votre portefeuille', 'good')}</span>${done ? '' : btn({ label: 'Lancer l’audit', variant: 'primary', ico: 'search', attrs: `data-audit-launch="${id}"` })}${btn({ label: 'Voir la fiche', attrs: `data-open-client="${id}"` })}`;
 }
 
-export function placeCard(p, index, src, clients, adding, audits = []) {
+export function placeCard(p, index, src, clients, adding, audits = [], social = {}, job = '') {
   const opp = nearbyOpportunity(p);
   const dup = findDuplicate(clients, p);
   const tone = opp.closed ? 'danger' : opp.score >= 60 ? 'good' : opp.score >= 30 ? 'warn' : 'neutral';
@@ -40,18 +69,19 @@ export function placeCard(p, index, src, clients, adding, audits = []) {
     ? knownActions(dup.client, audits)
     : btn({ label: adding ? 'Ajout…' : 'Ajouter au portefeuille', variant: 'primary', ico: 'plus', attrs: `data-ps-add="${index}" data-ps-src="${src}"${adding ? ' disabled' : ''}` });
   const tel = String(p.phone || '').replace(/[^\d+]/g, '');
-  const contact = `${tel ? linkBtn({ label: 'Appeler', ico: 'phone', href: 'tel:' + tel }) : ''}${linkBtn({ label: 'Voir sur Google', ico: 'globe', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p.name, p.address].filter(Boolean).join(' ')) + (p.placeId ? '&query_place_id=' + encodeURIComponent(p.placeId) : ''), external: true })}`;
+  const contact = tel ? linkBtn({ label: 'Appeler', ico: 'phone', href: 'tel:' + tel }) : '';
   const level = opp.closed ? 'Fermé' : opp.score >= 60 ? 'Fort potentiel' : opp.score >= 30 ? 'Potentiel moyen' : 'Peu à améliorer';
   return `<article class="ds-card ds-place">
-    <div class="ds-place__head">${avatar(p.name, p.category)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(p.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
+    <div class="ds-place__head">${mascotImg(job) || avatar(p.name, p.category)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(p.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
     <div class="ds-place__badges">${badge(level, tone)}${badge(rating)}${site ? badge('Site web') : badge('Sans site web', 'warn')}${closed ? badge(closed, 'danger') : ''}</div>
     ${reasons}
-    <div class="ds-place__actions">${action}</div><div class="ds-place__contact">${contact}</div>
+    <div class="ds-place__actions">${action}</div>${contact ? `<div class="ds-place__contact">${contact}</div>` : ''}
+    ${pageLinksRow(p, social)}
   </article>`;
 }
 
-function resultsList(rows, src, clients, adding, audits) {
-  return `<div class="ds-places">${rows.map((p, i) => placeCard(p, i, src, clients, adding, audits)).join('')}</div>`;
+function resultsList(rows, src, clients, adding, audits, social = {}, job = '') {
+  return `<div class="ds-places">${rows.map((p, i) => placeCard(p, i, src, clients, adding, audits, social, job)).join('')}</div>`;
 }
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
@@ -62,7 +92,7 @@ function sweepOut(n, src, s, clients, audits) {
   const why = { rate: 'Votre limite de 10 demandes par minute est atteinte : attendez une minute, puis continuez.', day: 'Votre limite de 150 demandes par jour est atteinte : la suite sera possible demain.', error: 'Google n’a pas répondu à certaines demandes : continuez pour les reprendre.' }[stop] || 'Certains secteurs comptent plus de 20 commerces et entreprises : il faut les découper pour tout voir.';
   const rest = left || loading ? `<div class="ds-card ds-more"><b>${loading ? 'Recherche en cours' : 'La liste n’est pas encore complète'}</b><p class="ds-hint" role="status" data-ps-progress>${escHtml(loading ? n.msg : why)}</p>${loading || stop === 'day' ? '' : btn({ label: 'Continuer la recherche', variant: 'primary', block: true, ico: 'refresh', attrs: 'data-ps-continue' }) + `<p class="ds-hint">${plural(Math.min(9, left), 'demande')} à Google, sur ${left} en attente. Choisir un seul métier va plus vite.</p>`}</div>`
     : `<p class="ds-note ds-note--ok" role="status">Liste complète : tous les secteurs ont été explorés${n.sweep.dense ? ', sauf quelques rues très denses' : ''}.</p>`;
-  const cards = list.slice(0, s.shown).map(([p, i]) => placeCard(p, i, src, clients, s.adding, audits)).join('');
+  const cards = list.slice(0, s.shown).map(([p, i]) => placeCard(p, i, src, clients, s.adding, audits, s.social, src === 'nearby' ? s.near.job : s.guide.job)).join('');
   return `<p class="ds-countline" aria-live="polite"><span><b>${n.rows.length} résultat${n.rows.length > 1 ? 's' : ''}</b> ${escHtml(n.where)}, le meilleur potentiel d’abord</span></p>
     ${rest}<div class="ds-chips" role="group" aria-label="Trier les résultats">${VIEWS.map(([k, l, f]) => `<button type="button" class="ds-chip${s.view === k ? ' is-on' : ''}" data-ps-view="${k}" aria-pressed="${s.view === k}">${l} <b>${n.rows.filter(f).length}</b></button>`).join('')}</div>
     ${list.length ? `<div class="ds-places">${cards}</div>` : emptyState({ title: 'Aucun résultat', text: n.rows.length ? 'Aucun résultat dans ce tri.' : 'Google ne connaît aucun commerce ni entreprise de ce type ici.' })}
@@ -119,7 +149,7 @@ function nlOut(s, clients, audits) {
   if (n.raw >= 20) extra.push('Google limite cette recherche libre à 20 établissements. Pour une liste complète, choisissez un métier et une ville plus haut.');
   const head = notes(filterLabels(n.parsed), extra);
   if (!n.rows.length) return head + emptyState({ title: 'Aucun résultat', text: 'Aucun établissement ne correspond. Essayez une formulation plus courte, ou retirez un critère.' });
-  return head + `<p class="ds-row__meta" aria-live="polite">${n.rows.length} établissement${n.rows.length > 1 ? 's' : ''} trouvé${n.rows.length > 1 ? 's' : ''}, le meilleur potentiel d’abord</p>` + resultsList(n.rows, 'nl', clients, s.adding, audits);
+  return head + `<p class="ds-row__meta" aria-live="polite">${n.rows.length} établissement${n.rows.length > 1 ? 's' : ''} trouvé${n.rows.length > 1 ? 's' : ''}, le meilleur potentiel d’abord</p>` + resultsList(n.rows, 'nl', clients, s.adding, audits, s.social, s.guide.job);
 }
 
 // ---------- onglet 2 : commerces proches ----------
@@ -156,7 +186,7 @@ function siretForm(s) {
   </form>`;
 }
 
-function siretBusinessCard(b, clients, adding, audits) {
+function siretBusinessCard(b, clients, adding, audits, social = {}) {
   const dup = findDuplicate(clients, { name: b.name, city: b.city });
   const meta = [b.activity || b.category, b.address].filter(Boolean).join(' · ');
   const action = dup
@@ -167,6 +197,7 @@ function siretBusinessCard(b, clients, adding, audits) {
     <div class="ds-place__badges">${badge('Registre officiel')}${badge('SIRET ' + b.siret)}${b.closed ? badge('Fermé', 'danger') : ''}${badge('Aucune fiche Google trouvée', 'warn')}</div>
     <p class="ds-note">Entreprise trouvée au registre officiel, mais Google ne remonte pas sa fiche : l’audit Google complet n’est pas possible pour le moment. Vous pouvez quand même l’ajouter à votre portefeuille avec ses coordonnées officielles.</p>
     <div class="ds-place__actions">${action}</div>
+    ${pageLinksRow(b, social)}
   </article>`;
 }
 
@@ -179,14 +210,52 @@ function siretOut(s, clients, audits) {
   const parts = [];
   if (n.googleRows && n.googleRows.length) {
     parts.push(`<p class="ds-row__meta" aria-live="polite">Entreprise retrouvée au registre officiel, fiche Google correspondante ci-dessous</p>`);
-    parts.push(resultsList(n.googleRows, 'siret', clients, s.adding, audits));
+    parts.push(resultsList(n.googleRows, 'siret', clients, s.adding, audits, s.social));
   } else {
-    parts.push(siretBusinessCard(n.business, clients, s.adding, audits));
+    parts.push(siretBusinessCard(n.business, clients, s.adding, audits, s.social));
   }
   return parts.join('');
 }
 
-// ---------- onglet 4 : ajout manuel ----------
+// ---------- onglet 4 : annuaire officiel (métier + ville, comme Help FormIA) ----------
+function annuaireForm(s) {
+  const a = s.annuaire, busy = a.status === 'loading';
+  return `<form class="ds-card ds-psearch" id="psAnnuaireForm" novalidate>
+    <div class="ds-form-grid">${jobSelect(a.job, 'data-psa="job"')}
+    <label class="ds-field"><span class="ds-field__label">Dans quelle ville ?</span><input class="ds-input" name="city" type="text" autocomplete="off" maxlength="80" placeholder="Nom ou code postal" value="${escHtml(a.city || '')}" data-psa="city"></label></div>
+    <p class="ds-note">L’annuaire officiel de l’État liste toutes les entreprises, même sans fiche Google : nom, dirigeant, adresse et SIRET. Il complète la recherche Google, il ne la remplace pas.</p>
+    ${btn({ label: busy ? 'Recherche…' : 'Rechercher dans l’annuaire', variant: 'primary', block: true, ico: 'search', type: 'submit', attrs: busy ? 'disabled' : '' })}
+  </form>`;
+}
+
+function annuaireCard(b, index, clients, adding, audits, social, job) {
+  const dup = findDuplicate(clients, { name: b.name, city: b.city });
+  const meta = [b.activity || job, b.leader].filter(Boolean).join(' · ');
+  const action = dup
+    ? knownActions(dup.client, audits)
+    : btn({ label: adding ? 'Ajout…' : 'Ajouter au portefeuille', variant: 'primary', ico: 'plus', attrs: `data-ps-add-annuaire="${index}"${adding ? ' disabled' : ''}` });
+  return `<article class="ds-card ds-place">
+    <div class="ds-place__head">${mascotImg(job) || avatar(b.name, b.category)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(b.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p><p class="ds-row__meta">${escHtml(b.address || '')}</p></div></div>
+    <div class="ds-place__badges">${badge('Registre officiel')}${b.siret ? badge('SIRET ' + b.siret) : ''}${b.closed ? badge('Fermé', 'danger') : ''}</div>
+    <div class="ds-place__actions">${action}</div>
+    ${pageLinksRow(b, social)}
+  </article>`;
+}
+
+function annuaireOut(s, clients, audits) {
+  const a = s.annuaire;
+  if (a.status === 'loading' && !a.rows.length) return spinnerCard('Recherche dans l’annuaire officiel…');
+  if (a.status === 'error') return errorCard({ title: a.errKind === 'town' ? 'Ville introuvable' : 'Recherche impossible', text: a.error, attrs: 'data-ps-retry="annuaire"' });
+  if (a.status !== 'done') return emptyState({ title: 'Toutes les entreprises d’une ville, par métier', text: 'Le registre officiel de l’État, comme dans Help FormIA : pratique pour les entreprises que Google ne montre pas.' });
+  if (!a.rows.length) return emptyState({ title: 'Aucun résultat', text: 'L’annuaire ne connaît aucune entreprise de ce métier dans cette ville. Essayez la ville d’à côté.' });
+  const cards = a.rows.slice(0, s.shown).map((b, i) => annuaireCard(b, i, clients, s.adding, audits, s.social, a.job)).join('');
+  return `<p class="ds-countline" aria-live="polite"><span><b>${a.rows.length} entreprise${a.rows.length > 1 ? 's' : ''}</b> ${escHtml(a.town ? 'à ' + a.town : '')}, par ordre alphabétique</span></p>
+    <div class="ds-places">${cards}</div>
+    ${a.rows.length > s.shown ? btn({ label: `Afficher ${Math.min(30, a.rows.length - s.shown)} résultats de plus`, block: true, attrs: 'data-ps-showmore' }) : ''}
+    ${a.page < a.pages ? btn({ label: a.status === 'loading' ? 'Recherche…' : 'Voir plus d’entreprises dans l’annuaire', block: true, attrs: 'data-ps-annuaire-more', ico: 'refresh' }) : ''}`;
+}
+
+// ---------- onglet 5 : ajout manuel ----------
 function addForm(s, clients) {
   const p = s.manual.picked;
   const dup = p.placeId || p.name ? findDuplicate(clients, p) : null;
@@ -245,6 +314,7 @@ export function outHtml(s, clients, audits = []) {
   if (s.tab === 'nl') return s.key.status === 'missing' ? configCard('') : nlOut(s, clients, audits);
   if (s.tab === 'nearby') return s.key.status === 'missing' ? configCard('') : nearbyOut(s, clients, audits);
   if (s.tab === 'siret') return siretOut(s, clients, audits);
+  if (s.tab === 'annuaire') return annuaireOut(s, clients, audits);
   return manualOut(s, clients);
 }
 
@@ -254,9 +324,10 @@ export function prospectsView(s, clients, audits = []) {
   const head = s.tab === 'nl' ? nlForm(s, clients)
     : s.tab === 'nearby' ? nearForm(s)
       : s.tab === 'siret' ? siretForm(s)
-        : manualHead(s);
-  const body = keyBusy && s.tab !== 'manual' && s.tab !== 'siret' ? spinnerCard('Préparation de la recherche…') : outHtml(s, clients, audits);
+        : s.tab === 'annuaire' ? annuaireForm(s)
+          : manualHead(s);
+  const body = keyBusy && s.tab !== 'manual' && s.tab !== 'siret' && s.tab !== 'annuaire' ? spinnerCard('Préparation de la recherche…') : outHtml(s, clients, audits);
   return `${pageBand({ title: 'Trouvez votre prochain client', text: 'Choisissez un métier et une ville : AuditIA repère les vitrines à rallumer.', shop: 'coiffure', score: 30 })}
     <div class="ds-d-stack">${tabsHtml(s.tab)}<div id="psNotice">${noticeHtml(s.notice)}</div>
-    <div class="ds-psplit"><div class="ds-psplit__form">${s.key.status === 'missing' && s.tab !== 'manual' && s.tab !== 'siret' ? '' : head}</div><div class="ds-psplit__out ds-d-stack" id="psOut">${body}</div></div></div>`;
+    <div class="ds-psplit"><div class="ds-psplit__form">${s.key.status === 'missing' && s.tab !== 'manual' && s.tab !== 'siret' && s.tab !== 'annuaire' ? '' : head}</div><div class="ds-psplit__out ds-d-stack" id="psOut">${body}</div></div></div>`;
 }

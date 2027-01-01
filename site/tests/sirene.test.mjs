@@ -1,7 +1,8 @@
 // Tests unitaires de la recherche par SIRET (fonctions pures). Lancer : node --test site/tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanSiret, isValidSiret, categoryFromNaf, sireneToBusiness } from '../src/api/sirene.js';
+import { cleanSiret, isValidSiret, categoryFromNaf, sireneToBusiness, leaderOf, JOB_NAF } from '../src/api/sirene.js';
+import { JOBS } from '../src/data/places-search.js';
 import { clientRowFromSirene } from '../src/data/places-search.js';
 
 test('le SIRET est nettoyé et validé (espaces ignorés, SIREN accepté)', () => {
@@ -65,4 +66,14 @@ test('la ligne client conserve SIRET, SIREN et la source registre', () => {
   assert.equal(row.details.siren, '509853396');
   assert.equal(row.details.source, 'Registre officiel (SIRET)');
   assert.equal(row.details.place_id, null);
+});
+
+test('chaque métier proposé a ses codes NAF pour l’annuaire', () => JOBS.forEach(j => assert.ok(JOB_NAF[j] && JOB_NAF[j].length, j)));
+
+test('le dirigeant du registre est extrait et remis en casse lisible', () => {
+  assert.equal(leaderOf({ dirigeants: [{ nom: 'LABOUCHEIX', prenoms: 'FRANCK' }] }), 'Franck Laboucheix');
+  assert.equal(leaderOf({ dirigeants: [] }), '');
+  assert.equal(leaderOf({}), '');
+  const b = sireneToBusiness({ siren: '1', nom_complet: 'X', dirigeants: [{ nom: 'DUPONT', prenoms: 'MARIE' }], siege: {} });
+  assert.equal(b.leader, 'Marie Dupont');
 });

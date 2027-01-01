@@ -42,6 +42,57 @@ const NAF_LABELS = {
   '55.10Z': 'Hôtels et hébergement similaire',
 };
 
+// Dirigeant principal du registre (personne physique) : « Prenoms NOM » remis en casse lisible.
+const titleCase = v => String(v || '').toLowerCase().replace(/(^|[\s'’-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
+export function leaderOf(result) {
+  const d = Array.isArray(result && result.dirigeants) ? result.dirigeants.find(x => x && x.nom) : null;
+  return d ? (titleCase(d.prenoms) + ' ' + titleCase(d.nom)).trim() : '';
+}
+
+// Codes activité (NAF) de l'annuaire pour chaque métier proposé par AuditIA : c'est la mécanique
+// « annuaire officiel » (la même que Help FormIA), à côté de la recherche Google Places.
+export const JOB_NAF = {
+  Restaurants: ['56.10A', '56.10B', '56.10C'], 'Pâtisseries': ['10.71D', '47.24Z'], Boulangeries: ['10.71C', '47.24Z'],
+  'Cafés': ['56.30Z'], Bars: ['56.30Z'], Boucheries: ['47.22Z', '10.13B'], 'Épiceries': ['47.11B', '47.11C', '47.11D'],
+  Traiteurs: ['56.21Z', '10.13B'], Coiffeurs: ['96.02A'], Barbiers: ['96.02A'], 'Instituts de beauté': ['96.02B'],
+  Ongleries: ['96.02B'], Fleuristes: ['47.76Z'], Garages: ['45.20A', '45.20B'], Carrossiers: ['45.20A'],
+  Plombiers: ['43.22A', '43.22B'], 'Électriciens': ['43.21A'], Peintres: ['43.34Z'], 'Maçons': ['43.99C', '41.20A'],
+  Menuisiers: ['43.32A'], Couvreurs: ['43.91B', '43.91A'], Serruriers: ['43.32B'], 'Jardiniers et paysagistes': ['81.30Z'],
+  'Hôtels': ['55.10Z'], 'Gîtes et chambres d’hôtes': ['55.20Z'], Pharmacies: ['47.73Z'], Opticiens: ['47.78A'],
+  'Vétérinaires': ['75.00Z'], 'Salles de sport': ['93.13Z', '85.51Z'], 'Agences immobilières': ['68.31Z'],
+  Photographes: ['74.20Z'], Bijouteries: ['47.77Z'], Pressing: ['96.01B'], 'Auto-écoles': ['85.53Z'],
+  'Déménageurs': ['49.42Z'], 'Entreprises de nettoyage': ['81.21Z', '81.22Z'], Tatoueurs: ['96.09Z'],
+  'Dépannage informatique': ['95.11Z', '95.12Z'],
+};
+
+// Recherche dans l'annuaire officiel : un métier (ses codes NAF) dans une commune (code INSEE), page par page.
+// Renvoie { rows, total, pages } ; les entreprises présentes sous deux codes ne sont gardées qu'une fois.
+export async function searchAnnuaire({ job, commune, page = 1 }) {
+  const codes = JOB_NAF[job] || [];
+  if (!codes.length || !commune) return { rows: [], total: 0, pages: 0 };
+  const lists = await Promise.all(codes.map(async code => {
+    let res;
+    try {
+      res = await fetch(SIRENE_BASE + '?activite_principale=' + encodeURIComponent(code) + '&code_commune=' + encodeURIComponent(commune) + '&etat_administratif=A&per_page=25&page=' + page, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(12000),
+      });
+    } catch (e) {
+      throw new Error('L’annuaire officiel ne répond pas. Vérifiez votre connexion, puis réessayez.');
+    }
+    if (!res.ok) throw new Error('L’annuaire officiel a refusé la recherche (' + res.status + '). Réessayez dans un instant.');
+    return (await res.json().catch(() => null)) || { results: [], total_results: 0, total_pages: 0 };
+  }));
+  const seen = new Set(), rows = [];
+  let total = 0, pages = 0;
+  lists.forEach(d => {
+    total += d.total_results || 0; pages = Math.max(pages, d.total_pages || 0);
+    (d.results || []).forEach(r => { const b = sireneToBusiness(r); if (b && b.siret && !seen.has(b.siret)) { seen.add(b.siret); rows.push(b); } });
+  });
+  rows.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  return { rows, total, pages };
+}
+
 // Transforme un résultat brut de l'API en fiche entreprise exploitable par l'interface.
 // Pur et testable : aucun réseau ici.
 export function sireneToBusiness(result) {
@@ -60,6 +111,7 @@ export function sireneToBusiness(result) {
   const closed = (etab.etat_administratif || result.etat_administratif || 'A') !== 'A';
   return {
     name,
+    leader: leaderOf(result),
     legalName: String(legalName || '').trim(),
     address: String(etab.adresse || '').trim(),
     city: String(etab.libelle_commune || '').trim(),
