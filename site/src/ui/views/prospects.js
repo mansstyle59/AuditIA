@@ -37,7 +37,7 @@ export function pageLinksRow(x, social = {}) {
   const socBtn = (net, label, logo) => st.status === 'found' && st.net === net && st.url
     ? `<a class="ds-pages__btn" href="${escHtml(st.url)}" target="_blank" rel="noopener noreferrer"><img src="${logo}" alt="" width="20" height="20"><em>${label}</em></a>`
     : `<button type="button" class="ds-pages__btn" data-ps-social="${net}" data-ps-key="${escHtml(key)}" data-ps-name="${escHtml(name)}" data-ps-city="${escHtml(city)}"${st.status === 'checking' && st.net === net ? ' disabled' : ''}><img src="${logo}" alt="" width="20" height="20"><em>${st.status === 'checking' && st.net === net ? 'Recherche…' : label}</em></button>`;
-  const note = st.status === 'missing' ? `<p class="ds-note ds-note--warn" role="status">Page ${st.net === 'facebook' ? 'Facebook' : 'Instagram'} introuvable pour ce commerce ou cette entreprise.</p>` : '';
+  const note = st.status === 'missing' ? `<p class="ds-note ds-note--warn" role="status">Pas de page ${st.net === 'facebook' ? 'Facebook' : 'Instagram'} trouvée automatiquement : la recherche ouverte vous montre ce qui existe.</p>` : '';
   return `<div class="ds-pages"><span class="ds-pages__label">Chercher sa page</span><div class="ds-pages__row">
     <a class="ds-pages__btn" href="https://www.google.com/search?q=${gq}" target="_blank" rel="noopener noreferrer"><img src="${PAGE_LOGOS.google}" alt="" width="20" height="20"><em>Google</em></a>
     <a class="ds-pages__btn" href="${maps}" target="_blank" rel="noopener noreferrer"><img src="${PAGE_LOGOS.maps}" alt="" width="20" height="20"><em>Maps</em></a>

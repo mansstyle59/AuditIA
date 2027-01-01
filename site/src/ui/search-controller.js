@@ -211,7 +211,10 @@ export function createSearchController(ctx) {
     const cur = s.social[key];
     if (cur && cur.status === 'checking') return;
     if (cur && cur.status === 'found' && cur.net === net && cur.url) { window.open(cur.url, '_blank', 'noopener'); return; }
-    const w = window.open('', '_blank');
+    // L'onglet part tout de suite sur la recherche Google ciblée (jamais un appui sans effet) ;
+    // si la vérification trouve la page exacte, l'onglet y est redirigé.
+    const host = net === 'facebook' ? 'facebook.com' : 'instagram.com';
+    const w = window.open('https://www.google.com/search?q=' + encodeURIComponent(`site:${host} "${name}" ${city}`), '_blank');
     s.social = { ...s.social, [key]: { status: 'checking', net } };
     refresh();
     try {
@@ -222,11 +225,9 @@ export function createSearchController(ctx) {
         if (w) w.location = r.url;
       } else {
         s.social = { ...s.social, [key]: { status: 'missing', net } };
-        if (w) w.close();
       }
     } catch (e) {
       s.social = { ...s.social, [key]: { status: 'missing', net } };
-      if (w) w.close();
     }
     refresh();
   }
