@@ -61,6 +61,7 @@ export function placeCard(p, index, src, clients, adding, audits = [], social = 
   const dup = findDuplicate(clients, p);
   const tone = opp.closed ? 'danger' : opp.score >= 60 ? 'good' : opp.score >= 30 ? 'warn' : 'neutral';
   const meta = [p.category, p.address].filter(Boolean).join(', ');
+  const distTxt = typeof p.dist === 'number' ? (p.dist < 1000 ? `à ${p.dist} m` : `à ${(p.dist / 1000).toFixed(1).replace('.', ',')} km`) : '';
   const rating = p.rating != null ? `★ ${p.rating} (${p.reviews || 0} avis)` : 'Pas de note';
   const closed = statusLabel(p.status);
   const site = safeHttpUrl(p.website);
@@ -72,7 +73,7 @@ export function placeCard(p, index, src, clients, adding, audits = [], social = 
   const contact = tel ? linkBtn({ label: 'Appeler', ico: 'phone', href: 'tel:' + tel }) : '';
   const level = opp.closed ? 'Fermé' : opp.score >= 60 ? 'Fort potentiel' : opp.score >= 30 ? 'Potentiel moyen' : 'Peu à améliorer';
   return `<article class="ds-card ds-place">
-    <div class="ds-place__head">${mascotImg(job) || avatar(p.name, p.category)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(p.name)}</h3><p class="ds-row__meta">${escHtml(meta)}</p></div></div>
+    <div class="ds-place__head">${mascotImg(job) || avatar(p.name, p.category)}<div class="ds-place__id"><h3 class="ds-place__name">${escHtml(p.name)}</h3><p class="ds-row__meta">${escHtml(meta)}${distTxt ? ' · ' + distTxt : ''}</p></div></div>
     <div class="ds-place__badges">${badge(level, tone)}${badge(rating)}${site ? badge('Site web') : badge('Sans site web', 'warn')}${closed ? badge(closed, 'danger') : ''}</div>
     ${reasons}
     <div class="ds-place__actions">${action}</div>${contact ? `<div class="ds-place__contact">${contact}</div>` : ''}

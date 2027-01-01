@@ -4,7 +4,7 @@
 // Si la clé n'est pas configurée côté serveur, le proxy répond 424 : l'erreur est affichée avec errKind 'config'.
 import { PlacesError, searchText, autocomplete, placeDetails, getBrowserPosition } from '../api/places.js';
 import { parseTarget, sortProspects, applyFilters, findDuplicate, clientRowFromPlace, clientRowFromForm, clientRowFromSirene, TEXT_JOBS } from '../data/places-search.js';
-import { startSweep, runPass, findTown, communeAt, CALLS_PER_PASS } from '../api/places-sweep.js';
+import { startSweep, runPass, findTown, communeAt, withinRadius, distMeters, CALLS_PER_PASS } from '../api/places-sweep.js';
 import { cleanSiret, isValidSiret, searchSirene, searchAnnuaire } from '../api/sirene.js';
 import { createAuditSources } from '../api/audit-sources.js';
 import { norm } from '../core/utils.js';
@@ -87,7 +87,7 @@ export function createSearchController(ctx) {
     const st = s[slot], g = gen, sw = st.sweep;
     if (!sw || st.status === 'loading') return;
     const first = !st.rows.length, total = Math.min(CALLS_PER_PASS, sw.queue.length), before = sw.calls;
-    const rows = () => sortProspects([...sw.found.values()].filter(keepTown(st.town)), clients());
+    const rows = () => sortProspects([...sw.found.values()].filter(keepTown(st.town)).filter(p => withinRadius(p, sw.origin)).map(p => ({ ...p, dist: distMeters(sw.origin, p) })), clients());
     const say = () => { callTimes.push(Date.now()); const leftCalls = sw.queue.length + Math.max(0, total - (sw.calls - before)); const eta = first ? '' : ` · fin estimée : ${leftCalls <= 9 ? 'moins d’1 minute' : '~' + Math.ceil(leftCalls / 9) + ' min'}`; s[slot].msg = `${rows().length} commerces et entreprises trouvés, demande ${Math.min(sw.calls - before + 1, total)} sur ${total}${eta}…`; const el = document.querySelector('[data-ps-progress]'); if (el) el.textContent = s[slot].msg; };
     s[slot] = { ...st, status: 'loading', more: !first, error: '', errKind: '', msg: first ? 'Google est interrogé métier par métier… Les résultats arrivent au fur et à mesure ; la liste complète prend en général 1 à 3 minutes.' : 'Google est interrogé métier par métier…' };
     ctx.rerender(); if (first) showOut();
@@ -124,7 +124,15 @@ export function createSearchController(ctx) {
   function begin(slot, zone, where, town = '') {
     stopAuto();
     s.view = ''; s.shown = 30; s.notice = null; s.last = { type: 'sweep', slot, zone, where, town };
-    s[slot] = { ...s[slot], status: 'idle', rows: [], sweep: startSweep(zone), where, town };
+    // Même recherche relancée : on reprend le balayage existant au lieu de tout redemander à Google.
+    const sig = `${zone.lat.toFixed(3)}|${zone.lng.toFixed(3)}|${zone.radius}|${zone.job || ''}`;
+    const cur = s[slot];
+    if (cur.sweep && cur.sig === sig) {
+      s[slot] = { ...cur, where, town };
+      if (!cur.sweep.queue.length) { s[slot] = { ...s[slot], status: 'done', more: false }; ctx.rerender(); showOut(); return Promise.resolve(); }
+      return pass(slot);
+    }
+    s[slot] = { ...s[slot], status: 'idle', rows: [], sweep: startSweep(zone), sig, where, town };
     return pass(slot);
   }
 

@@ -60,3 +60,12 @@ test('aucun type non filtrable n’est envoyé à Google', () => {
 test('Maçons et Menuisiers passent par la recherche texte en ville', () => {
   assert.ok(TEXT_JOBS.includes('Maçons')); assert.ok(TEXT_JOBS.includes('Menuisiers'));
 });
+
+test('distance et filtre de rayon : les fiches hors zone sont écartées', async () => {
+  const { distMeters, withinRadius } = await import('../src/api/places-sweep.js');
+  const centre = { lat: 43.28, lng: 2.65, radius: 10000 };
+  assert.ok(distMeters(centre, { lat: 43.28, lng: 2.65 }) === 0);
+  assert.ok(withinRadius({ lat: 43.30, lng: 2.66 }, centre));
+  assert.equal(withinRadius({ lat: 43.45, lng: 2.90 }, centre), false); // ~25 km : hors rayon malgré le découpage en sous-zones
+  assert.equal(withinRadius({ name: 'sans coordonnées' }, centre), true); // pas de coordonnées : on garde
+});

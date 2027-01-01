@@ -23,6 +23,8 @@ export function cityFromComponents(comps){
 export function normalizePlace(p){
       let website=p.websiteUri||''; if(website&&!/^https?:\/\//i.test(website)) website='https://'+website;
       return { placeId:p.id, name:(p.displayName&&p.displayName.text)||'', address:p.formattedAddress||'',
+        lat:(p.location&&typeof p.location.latitude==='number')?p.location.latitude:null,
+        lng:(p.location&&typeof p.location.longitude==='number')?p.location.longitude:null,
         city:cityFromComponents(p.addressComponents), category:mapCategory(p.primaryType,p.types),
         primaryType:p.primaryType||'', phone:p.nationalPhoneNumber||'', website:website,
         rating:typeof p.rating==='number'?p.rating:null, reviews:p.userRatingCount||0,

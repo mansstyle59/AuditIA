@@ -27,11 +27,24 @@ export const JOB_TYPES = {
   'Entreprises de nettoyage': ['store'], Tatoueurs: ['store'], 'Dépannage informatique': ['cell_phone_store', 'electronics_store'],
 };
 export const CALLS_PER_PASS = 9;
-const MIN_RADIUS = 250, PARALLEL = 3;
+const MIN_RADIUS = 250, PARALLEL = 5;
 
 export const startSweep = ({ lat, lng, radius, job = '' }) => ({
   queue: (JOB_TYPES[job] ? [JOB_TYPES[job]] : FAMILIES).map(types => ({ types, lat, lng, r: radius })), found: new Map(), calls: 0, dense: 0,
+  origin: { lat, lng, radius },
 });
+
+// Distance en mètres entre deux positions {lat, lng}.
+export function distMeters(a, b) {
+  if (!a || !b || typeof a.lat !== 'number' || typeof b.lat !== 'number') return null;
+  const dLat = (b.lat - a.lat) * 111320, dLng = (b.lng - a.lng) * 111320 * Math.cos(a.lat * Math.PI / 180);
+  return Math.round(Math.hypot(dLat, dLng));
+}
+// Vrai si la fiche est dans le rayon demandé autour du centre (+ 5 % de tolérance) ; sans coordonnées, on la garde.
+export const withinRadius = (place, origin) => {
+  const d = origin && place ? distMeters(origin, place) : null;
+  return d == null || d <= origin.radius * 1.05;
+};
 
 // Quatre cercles qui recouvrent entièrement le cercle d'origine
 export function splitZone(z) {
@@ -46,7 +59,7 @@ export async function runPass(getClient, sweep, { page = nearbyPage, onProgress 
   sweep.stop = '';
   const worker = async () => {
     while (left > 0 && !sweep.stop && sweep.queue.length && alive()) {
-      sweep.queue.sort((a, b) => b.r - a.r);
+      sweep.queue.sort((a, b) => (b.r - a.r) || ((distMeters(sweep.origin, a) ?? 0) - (distMeters(sweep.origin, b) ?? 0)));
       const z = sweep.queue.shift(); left--;
       try {
         const rows = await page(getClient, z); ok++; sweep.calls++;
