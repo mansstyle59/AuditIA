@@ -21,7 +21,7 @@ export const JOBS = ['Restaurants', 'Pâtisseries', 'Boulangeries', 'Cafés', 'B
 // Métiers sans catégorie Google exploitable pour le balayage par types : la recherche guidée par ville passe
 // alors par la recherche texte (« Photographes Narbonne »), précise. Leurs catégories JOB_TYPES ne servent
 // qu’à l’onglet « Près de moi », où le résultat reste approximatif pour ces métiers-là.
-export const TEXT_JOBS = ['Jardiniers et paysagistes', 'Opticiens', 'Photographes', 'Auto-écoles', 'Entreprises de nettoyage', 'Tatoueurs'];
+export const TEXT_JOBS = ['Maçons', 'Menuisiers', 'Jardiniers et paysagistes', 'Opticiens', 'Photographes', 'Auto-écoles', 'Entreprises de nettoyage', 'Tatoueurs'];
 // Tri des résultats déjà reçus : aucun nouvel appel à Google
 export const VIEWS = [['', 'Tous', () => true], ['noSite', 'Sans site web', p => !p.website], ['low', 'Note sous 4', p => p.rating != null && p.rating < 4], ['few', 'Moins de 30 avis', p => Number(p.reviews || 0) < 30]];
 

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startSweep, runPass, splitZone, findTown, JOB_TYPES, FAMILIES } from '../src/api/places-sweep.js';
-import { JOBS } from '../src/data/places-search.js';
+import { JOBS, TEXT_JOBS } from '../src/data/places-search.js';
+import { parseNaturalLanguageTarget } from '../src/api/places-model.js';
 import { PlacesError } from '../src/api/places.js';
 
 const dist = (a, b) => { const k = 111320, x = (a.lng - b.lng) * k * Math.cos(a.lat * Math.PI / 180), y = (a.lat - b.lat) * k; return Math.hypot(x, y); };
@@ -36,4 +37,19 @@ test('ville : centre, rayon et département ; inconnue : null', async () => {
   const get = async () => ({ ok: true, json: async () => [{ nom: 'Narbonne', centre: { coordinates: [3.0337, 43.1493] }, surface: 17477, codeDepartement: '11' }] });
   const t = await findTown('narbonne', get); assert.equal(t.name, 'Narbonne'); assert.equal(t.lat, 43.1493); assert.ok(t.radius > 7500 && t.radius <= 12000);
   assert.equal(await findTown('Zzz', get), null);
+});
+
+// Types filtrables officiels (Table A, Places API New) parmi ceux qu'AuditIA utilise — vérifiés sur la doc
+// Google le 2027-01-01. « general_contractor » n'en fait pas partie : il faisait échouer les recherches
+// Maçons et Menuisiers (« Unsupported types »). Aucun type hors de cette liste ne doit partir vers Google.
+const TYPES_GOOGLE_OK = new Set(['restaurant', 'cafe', 'bar', 'meal_takeaway', 'meal_delivery', 'pizza_restaurant', 'fast_food_restaurant', 'bakery', 'butcher_shop', 'grocery_store', 'supermarket', 'convenience_store', 'food_store', 'liquor_store', 'hair_salon', 'barber_shop', 'beauty_salon', 'nail_salon', 'spa', 'clothing_store', 'shoe_store', 'jewelry_store', 'gift_shop', 'book_store', 'florist', 'cosmetics_store', 'car_repair', 'car_dealer', 'car_wash', 'tire_shop', 'auto_parts_store', 'plumber', 'electrician', 'painter', 'roofing_contractor', 'locksmith', 'moving_company', 'laundry', 'tailor', 'lodging', 'guest_house', 'bed_and_breakfast', 'pharmacy', 'real_estate_agency', 'insurance_agency', 'veterinary_care', 'travel_agency', 'gym', 'physiotherapist', 'store', 'art_studio', 'school', 'cell_phone_store', 'electronics_store', 'home_improvement_store', 'garden_center', 'hotel', 'lawyer']);
+test('aucun type non filtrable n’est envoyé à Google', () => {
+  for (const types of [...FAMILIES, ...Object.values(JOB_TYPES)]) types.forEach(t => assert.ok(TYPES_GOOGLE_OK.has(t), t));
+  for (const q of ['maçons à Azille', 'menuisiers à Narbonne', 'plombiers à Azille', 'couvreurs à Azille', 'coiffeurs à Azille', 'hôtels à Azille', 'avocats à Azille', 'traiteurs à Azille', 'gîtes à Azille', 'serruriers à Azille']) {
+    const ty = parseNaturalLanguageTarget(q).type;
+    assert.ok(!ty || TYPES_GOOGLE_OK.has(ty), q + ' → ' + ty);
+  }
+});
+test('Maçons et Menuisiers passent par la recherche texte en ville', () => {
+  assert.ok(TEXT_JOBS.includes('Maçons')); assert.ok(TEXT_JOBS.includes('Menuisiers'));
 });
